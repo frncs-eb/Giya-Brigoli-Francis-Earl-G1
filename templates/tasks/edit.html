@@ -1,8 +1,8 @@
-{% extends "base.html" %}
+{% extends "tasks/base.html" %}
 
 {% block title %}Edit Task | Giya{% endblock %}
 
-{% block content %}
+{% block task_content %}
 <style>
   body:has(.task-edit-shell) { background:#f4f6fb; color:#282d38; }
   body:has(.task-edit-shell) > header { display:none; }
@@ -46,17 +46,8 @@
   @media(max-width:560px) { .task-form-page { width:calc(100% - 1.2rem); margin:1rem auto 2rem; } .task-edit-fields { grid-template-columns:1fr; } }
 </style>
 
-<div class="task-edit-shell">
-  <aside class="tasks-sidebar" aria-label="Giya navigation">
-    <a class="tasks-brand" href="{% url 'dashboard:home' %}"><span class="tasks-brand-mark">G</span> Giya</a>
-    <div class="tasks-nav-wrap"><p class="tasks-nav-title">Workspace</p><nav class="tasks-nav"><a href="{% url 'dashboard:home' %}"><span class="tasks-nav-icon">&#9635;</span>Overview</a><a href="{% url 'schedule:calendar' %}"><span class="tasks-nav-icon">&#9633;</span>Schedule</a><a class="active" href="{% url 'tasks:home' %}"><span class="tasks-nav-icon">&#10003;</span>Tasks</a><a href="{% url 'clinical:home' %}"><span class="tasks-nav-icon">&#43;</span>Clinical log</a></nav></div>
-    <div class="tasks-nav-wrap"><p class="tasks-nav-title">Personal</p><nav class="tasks-nav"><a href="{% url 'budget:home' %}"><span class="tasks-nav-icon">&#9678;</span>Budget</a><a href="{% url 'notifications:list' %}"><span class="tasks-nav-icon">&#9827;</span>Notifications</a><a href="{% url 'accounts:profile' %}"><span class="tasks-nav-icon">&#9675;</span>Profile</a></nav></div>
-    <div class="tasks-nav-wrap mobile"><nav class="tasks-nav" aria-label="Mobile navigation"><a href="{% url 'dashboard:home' %}">&#9635; Overview</a><a href="{% url 'schedule:calendar' %}">&#9633; Schedule</a><a class="active" href="{% url 'tasks:home' %}">&#10003; Tasks</a><a href="{% url 'clinical:home' %}">&#43; Clinical</a><a href="{% url 'budget:home' %}">&#9678; Budget</a></nav></div>
-    <div class="tasks-sidebar-bottom"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">&#8617; &nbsp; Log out</button></form></div>
-  </aside>
-  <div class="task-edit-content">
-    <div class="tasks-topbar"><span class="tasks-topbar-spacer"></span><span class="tasks-user"><span class="tasks-avatar">{% firstof user.first_name|first user.username|first %}</span>{% firstof user.get_full_name user.username %}</span></div>
-    <main class="task-form-page">
+<div class="task-edit-content">
+    <div class="task-form-page">
       <section class="task-form-card">
         <p class="task-form-eyebrow">Task details</p>
         <h1>Edit task</h1>
@@ -77,7 +68,6 @@
           <div class="task-form-actions"><button type="submit">Save changes</button><a href="{% url 'tasks:home' %}">Cancel</a></div>
         </form>
       </section>
-    </main>
-  </div>
+    </div>
 </div>
 {% endblock %}

@@ -1,12 +1,12 @@
-{% extends "base.html" %}
+{% extends "tasks/base.html" %}
 
 {% block title %}Tasks | Giya{% endblock %}
 
-{% block content %}
+{% block task_content %}
 <style>
   body:has(.tasks-shell) { background:#f4f6fb; color:#282d38; }
   body:has(.tasks-shell) > header { display:none; }
-  .tasks-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:218px minmax(0,1fr); }
+  .tasks-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:280px minmax(0,1fr); }
   .tasks-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.7rem; padding:1.4rem .9rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid var(--line); }
   .tasks-brand { display:flex; align-items:center; gap:.65rem; padding:.15rem .55rem; color:var(--ink); font-size:1.08rem; font-weight:750; text-decoration:none; }
   .tasks-brand-mark { display:grid; width:31px; height:31px; place-items:center; border-radius:10px; background:#eaf0ff; color:var(--blue); }
@@ -46,7 +46,7 @@
   .task-filter-advanced .advanced-field { min-width:140px; }
   .task-filter-advanced .advanced-field select { width:100%; }
   .view-switch { display:inline-flex; gap:.25rem; padding:.25rem; border:1px solid #edf0f5; border-radius:9px; background:#f5f6f9; }
-  .view-switch a { padding: .55rem .8rem; border-radius: 6px; text-decoration: none; font-weight: 700; }
+  .view-switch a { padding: .55rem .8rem; border-radius: 6px; color:#303644; text-decoration: none; font-weight: 700; }
   .view-switch a.active { background:#2864e8; color:#fff; }
   .group-toggle { display: flex; align-items: center; gap: .45rem; padding: .55rem 0; }
   .group-toggle input { width: auto; min-width: 0; }
@@ -112,9 +112,12 @@
   .board-column.drag-over { outline:2px dashed #2864e8; outline-offset:-4px; }
   .tasks-shell button,.tasks-shell .button-link { border-radius:8px; background:#2864e8; }
   .tasks-shell button:hover,.tasks-shell .button-link:hover { background:#1e54cb; }
-  .tasks-shell a { color:#386bd0; }
-  .tasks-shell .tasks-nav a { color:#606977; }
-  .tasks-shell .tasks-nav a.active { color:#fff; }
+  .tasks-shell .side-nav a { color:#606977; }
+  .tasks-shell .side-nav a.active { color:#fff; }
+  .tasks-shell .account-dropdown button { background:transparent; }
+  .tasks-shell .account-dropdown button:hover { background:#f5f7fb; }
+  .tasks-shell .account-dropdown .account-logout { color:#e4415e; }
+  .tasks-shell .account-dropdown .account-logout:hover { background:#fff4f5; }
   .tasks-shell .task-actions a,.tasks-shell .task-card-actions a { font-size:.78rem; }
   .tasks-shell .empty-state { border:1px dashed #d8deea; border-radius:13px; background:#fff; }
   .task-count-label { display:block; color:#89919f; font-size:.68rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
@@ -131,23 +134,14 @@
   .task-table th:nth-child(3) { width:18%; }
   .task-table th:nth-child(4) { width:18%; }
   .task-table th:nth-child(5) { width:10%; }
-  @media(max-width:980px) { .tasks-shell { grid-template-columns:180px minmax(0,1fr); } }
-  @media(max-width:720px) { .tasks-shell { grid-template-columns:1fr; } .tasks-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .tasks-sidebar > .tasks-nav-wrap { display:none; } .tasks-sidebar { display:grid; grid-template-columns:1fr; gap:.5rem; } .tasks-sidebar .tasks-nav-wrap.mobile { display:block; } .tasks-sidebar .tasks-nav-wrap.mobile .tasks-nav { display:flex; overflow-x:auto; } .tasks-sidebar .tasks-nav-wrap.mobile .tasks-nav a { flex:0 0 auto; } .tasks-sidebar-bottom { display:none; } .tasks-topbar { position:static; } }
+  @media(max-width:980px) { .tasks-shell { grid-template-columns:220px minmax(0,1fr); } }
+  @media(max-width:720px) { .tasks-shell { grid-template-columns:1fr; } }
   @media (max-width: 760px) { .quick-add-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .board { grid-template-columns: 1fr; } .board-column { min-height: 180px; } }
   @media (max-width: 520px) { .tasks-page { width:calc(100% - 1.2rem); margin-top:.8rem; } }
   @media (max-width: 480px) { .quick-add-fields { grid-template-columns: 1fr; } }
 </style>
 
-<div class="tasks-shell">
-  <aside class="tasks-sidebar" aria-label="Giya navigation">
-    <a class="tasks-brand" href="{% url 'dashboard:home' %}"><span class="tasks-brand-mark">G</span> Giya</a>
-    <div class="tasks-nav-wrap"><p class="tasks-nav-title">Workspace</p><nav class="tasks-nav"><a href="{% url 'dashboard:home' %}">▦ &nbsp; Overview</a><a href="{% url 'schedule:calendar' %}">▣ &nbsp; Schedule</a><a class="active" href="{% url 'tasks:home' %}">✓ &nbsp; Tasks</a><a href="{% url 'clinical:home' %}">＋ &nbsp; Clinical log</a></nav></div>
-    <div class="tasks-nav-wrap"><p class="tasks-nav-title">Personal</p><nav class="tasks-nav"><a href="{% url 'budget:home' %}">◉ &nbsp; Budget</a><a href="{% url 'notifications:list' %}">♧ &nbsp; Notifications</a><a href="{% url 'accounts:profile' %}">◯ &nbsp; Profile</a></nav></div>
-    <div class="tasks-nav-wrap mobile"><nav class="tasks-nav" aria-label="Mobile navigation"><a href="{% url 'dashboard:home' %}">▦ Overview</a><a href="{% url 'schedule:calendar' %}">▣ Schedule</a><a class="active" href="{% url 'tasks:home' %}">✓ Tasks</a><a href="{% url 'clinical:home' %}">＋ Clinical</a><a href="{% url 'budget:home' %}">◉ Budget</a></nav></div>
-    <div class="tasks-sidebar-bottom"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">↪ &nbsp; Log out</button></form></div>
-  </aside>
-  <div class="tasks-content"><div class="tasks-topbar"><span class="tasks-topbar-spacer"></span><span class="tasks-user"><span class="tasks-avatar">{% firstof user.first_name|first user.username|first %}</span>{% firstof user.get_full_name user.username %}</span></div>
-<main class="tasks-page">
+<div class="tasks-page">
   <div class="tasks-heading">
     <div><h1>Task Tracker</h1><p class="muted">Keep course activities and deadlines in one place.</p></div>
     <div class="view-switch" aria-label="Task view">
@@ -258,6 +252,5 @@
       </script>
     {% endif %}
   {% endif %}
-</main>
-</div></div>
+</div>
 {% endblock %}
