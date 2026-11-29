@@ -74,7 +74,6 @@ def home_context(request, quick_form=None):
 
     selected_course = request.GET.get("course", "")
     selected_status = request.GET.get("status", "")
-    selected_priority = request.GET.get("priority", "")
     search = request.GET.get("q", "").strip()
     sort = request.GET.get("sort", "deadline")
     if sort not in {"deadline", "course", "status"}:
@@ -87,10 +86,6 @@ def home_context(request, quick_form=None):
         tasks = tasks.filter(status=selected_status)
     else:
         selected_status = ""
-    if selected_priority in Task.Priority.values:
-        tasks = tasks.filter(priority=selected_priority)
-    else:
-        selected_priority = ""
     if search:
         tasks = tasks.filter(Q(title__icontains=search) | Q(course__icontains=search))
 
@@ -136,10 +131,8 @@ def home_context(request, quick_form=None):
         "courses": sorted(user_tasks.values_list("course", flat=True).distinct()),
         "course_suggestions": course_suggestions(request.user),
         "statuses": Task.Status.choices,
-        "priorities": Task.Priority.choices,
         "selected_course": selected_course,
         "selected_status": selected_status,
-        "selected_priority": selected_priority,
         "search": search,
         "sort": sort,
         "quick_form": quick_form or QuickTaskForm(course_suggestions=course_suggestions(request.user)),
