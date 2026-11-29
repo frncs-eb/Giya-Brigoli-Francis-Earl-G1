@@ -12,6 +12,11 @@ class ClinicalLog(models.Model):
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='clinical_logs')
     hospital = models.CharField(max_length=100)
+    patient_initials = models.CharField(max_length=24, blank=True, default='')
+    hospital_number = models.CharField(max_length=64, blank=True, default='')
+    gravida = models.PositiveSmallIntegerField(null=True, blank=True)
+    para = models.PositiveSmallIntegerField(null=True, blank=True)
+    procedure_details = models.CharField(max_length=100, blank=True, default='')
     duty_date = models.DateField()
     duty_time = models.TimeField()
     area = models.CharField(max_length=2, choices=Area.choices)
