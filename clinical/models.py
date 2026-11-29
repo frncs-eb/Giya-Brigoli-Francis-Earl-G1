@@ -10,6 +10,16 @@ class ClinicalLog(models.Model):
         OR = 'OR', 'OR'
         DR = 'DR', 'DR'
 
+    class OperationType(models.TextChoices):
+        MAJOR = 'MAJOR', 'Major'
+        MINOR = 'MINOR', 'Minor'
+
+    class ProcedureRole(models.TextChoices):
+        ASSIST = 'ASSIST', 'Assist'
+        SCRUB = 'SCRUB', 'Scrub'
+        CIRCULATE = 'CIRCULATE', 'Circulate'
+        OTHER = 'OTHER', 'Other'
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='clinical_logs')
     hospital = models.CharField(max_length=100)
     patient_initials = models.CharField(max_length=24, blank=True, default='')
@@ -17,6 +27,15 @@ class ClinicalLog(models.Model):
     gravida = models.PositiveSmallIntegerField(null=True, blank=True)
     para = models.PositiveSmallIntegerField(null=True, blank=True)
     procedure_details = models.CharField(max_length=100, blank=True, default='')
+    term_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    preterm_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    abortion_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    living_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    multiple_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    operation_type = models.CharField(max_length=8, choices=OperationType.choices, blank=True, default='')
+    procedure_role = models.CharField(max_length=12, choices=ProcedureRole.choices, blank=True, default='')
+    role_details = models.CharField(max_length=80, blank=True, default='')
+    end_time = models.TimeField(null=True, blank=True)
     duty_date = models.DateField()
     duty_time = models.TimeField()
     area = models.CharField(max_length=2, choices=Area.choices)

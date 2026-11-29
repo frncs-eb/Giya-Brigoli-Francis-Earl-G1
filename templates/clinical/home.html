@@ -11,7 +11,7 @@
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="clinical-form-errors">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}
-        <div class="clinical-field{% if field.name == 'para' %} clinical-obstetric-field{% endif %}"{% if field.name == 'para' %} data-obstetric-field{% endif %}{% if field.name == 'procedure_details' %} data-procedure-field hidden{% endif %}>
+        <div class="clinical-field{% if field.name == 'gravida' or field.name == 'term_count' or field.name == 'preterm_count' or field.name == 'abortion_count' or field.name == 'living_count' or field.name == 'multiple_count' %} clinical-obstetric-field{% endif %}"{% if field.name == 'gravida' or field.name == 'term_count' or field.name == 'preterm_count' or field.name == 'abortion_count' or field.name == 'living_count' or field.name == 'multiple_count' %} data-obstetric-field hidden{% endif %}{% if field.name == 'end_time' or field.name == 'operation_type' or field.name == 'procedure_role' %} data-or-field hidden{% endif %}{% if field.name == 'role_details' %} data-role-details-field hidden{% endif %}{% if field.name == 'procedure_details' %} data-procedure-field hidden{% endif %}>
           <label for="{{ field.id_for_label }}">{{ field.label }}</label>
           {{ field }}
           {% for error in field.errors %}<p class="clinical-field-errors">{{ error }}</p>{% endfor %}
@@ -34,14 +34,32 @@
     var area = document.getElementById('id_area');
     var caseSelect = document.getElementById('id_case_type');
     var obstetricFields = document.querySelectorAll('[data-obstetric-field]');
+    var operatingFields = document.querySelectorAll('[data-or-field]');
     var procedureField = document.querySelector('[data-procedure-field]');
-    var procedureSelect = document.getElementById('id_case_type');
-    var caseLabel = document.querySelector('label[for="id_case_type"]');
+    var roleDetailsField = document.querySelector('[data-role-details-field]');
+    var roleSelect = document.getElementById('id_procedure_role');
+    var gtpalFields = document.querySelectorAll('[data-obstetric-field] input');
+    var endTimeInput = document.getElementById('id_end_time');
+    var operationTypeSelect = document.getElementById('id_operation_type');
+    var roleDetailsInput = document.getElementById('id_role_details');
+    var procedureDetailsInput = document.getElementById('id_procedure_details');
+    var dateLabel = document.querySelector('label[for="id_duty_date"]');
+    var timeLabel = document.querySelector('label[for="id_duty_time"]');
     function syncAreaFields() {
       var isDR = area.value === 'DR';
+      var isOR = area.value === 'OR';
       obstetricFields.forEach(function (field) { field.hidden = !isDR; });
-      procedureField.hidden = isDR || procedureSelect.value !== 'Other';
-      caseLabel.textContent = isDR ? 'Case / delivery type' : 'Procedure performed';
+      operatingFields.forEach(function (field) { field.hidden = !isOR; });
+      procedureField.hidden = caseSelect.value !== 'Other';
+      roleDetailsField.hidden = !isOR || roleSelect.value !== 'OTHER';
+      gtpalFields.forEach(function (field) { field.required = isDR; });
+      endTimeInput.required = isOR;
+      operationTypeSelect.required = isOR;
+      roleSelect.required = isOR;
+      roleDetailsInput.required = isOR && roleSelect.value === 'OTHER';
+      procedureDetailsInput.required = caseSelect.value === 'Other';
+      dateLabel.textContent = isDR ? 'Date of delivery' : (isOR ? 'Operation date' : 'Date');
+      timeLabel.textContent = isDR ? 'Time of delivery' : (isOR ? 'Time started' : 'Time');
     }
     syncAreaFields();
     area.addEventListener('change', function () {
@@ -52,6 +70,7 @@
       syncAreaFields();
     });
     caseSelect.addEventListener('change', syncAreaFields);
+    roleSelect.addEventListener('change', syncAreaFields);
   }());
 </script>
 {% else %}
@@ -73,13 +92,17 @@
         <div class="clinical-case-details">
           <div><span class="clinical-detail-label">Patient initials</span><strong>{{ log.patient_initials|default:"Not provided" }}</strong></div>
           {% if log.area == 'DR' %}
-          <div><span class="clinical-detail-label">Labors / births (P)</span><strong>{{ log.para|default_if_none:"—" }}</strong></div>
-          <div><span class="clinical-detail-label">Case / delivery</span><strong>{{ log.case_type }}</strong></div>
+          <div><span class="clinical-detail-label">GTPALM</span><strong>G{{ log.gravida|default_if_none:"—" }} · T{{ log.term_count|default_if_none:"—" }} · P{{ log.preterm_count|default_if_none:"—" }} · A{{ log.abortion_count|default_if_none:"—" }} · L{{ log.living_count|default_if_none:"—" }} · M{{ log.multiple_count|default_if_none:"—" }}</strong></div>
+          <div><span class="clinical-detail-label">Procedure performed</span><strong>{% if log.case_type == 'Other' and log.procedure_details %}{{ log.procedure_details }}{% else %}{{ log.case_type }}{% endif %}</strong></div>
+          <div><span class="clinical-detail-label">Date of delivery</span><strong>{{ log.duty_date|date:"M j, Y" }}</strong></div>
+          <div><span class="clinical-detail-label">Time of delivery</span><strong>{{ log.duty_time|time:"g:i A" }}</strong></div>
           {% else %}
           <div><span class="clinical-detail-label">Procedure performed</span><strong>{% if log.case_type == 'Other' and log.procedure_details %}{{ log.procedure_details }}{% else %}{{ log.case_type }}{% endif %}</strong></div>
+          <div><span class="clinical-detail-label">Operation type</span><strong>{{ log.get_operation_type_display|default:"Not provided" }}</strong></div>
+          <div><span class="clinical-detail-label">Operating role</span><strong>{% if log.procedure_role == 'OTHER' and log.role_details %}{{ log.role_details }}{% else %}{{ log.get_procedure_role_display|default:"Not provided" }}{% endif %}</strong></div>
+          <div><span class="clinical-detail-label">Operation date</span><strong>{{ log.duty_date|date:"M j, Y" }}</strong></div>
+          <div><span class="clinical-detail-label">Time started – ended</span><strong>{{ log.duty_time|time:"g:i A" }} – {{ log.end_time|time:"g:i A"|default:"—" }}</strong></div>
           {% endif %}
-          <div><span class="clinical-detail-label">Duty date</span><strong>{{ log.duty_date|date:"M j, Y" }}</strong></div>
-          <div><span class="clinical-detail-label">Duty time</span><strong>{{ log.duty_time|time:"g:i A" }}</strong></div>
         </div>
       </article>
       </a>
