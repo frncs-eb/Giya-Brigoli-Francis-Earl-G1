@@ -21,7 +21,7 @@
   <div class="schedule-topbar">
     <form class="schedule-search" method="get" action="{% url 'schedule:calendar' %}"><span aria-hidden="true">&#8981;</span><input id="schedule-search" type="search" name="q" placeholder="Search classes..." aria-label="Search classes"><input type="hidden" name="view" value="{{ view|default:'week' }}"><input type="hidden" name="date" value="{{ current|date:'Y-m-d' }}"></form>
     <span class="schedule-top-spacer"></span>
-    <a class="schedule-top-icon" href="{% url 'notifications:list' %}" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{% if unread_count %}<span class="notification-badge">{{ unread_count }}</span>{% endif %}</a>
+    {% include "notifications/_popover.html" %}
     <details class="schedule-account">
       <summary><span class="schedule-avatar">{% firstof user.first_name|first user.username|first %}</span><span class="schedule-account-name">{% firstof user.get_full_name user.username %}</span><svg class="schedule-account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
       <div class="schedule-account-menu">
