@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from .forms import BudgetAllowanceForm, ExpenseFilterForm, ExpenseForm
+from .forms import BudgetAllowanceForm, ExpenseForm
 from .models import BudgetAllowance, Expense
 
 
@@ -43,6 +43,9 @@ def home(request):
             'active': allowance.start_date <= today <= allowance.end_date,
             'progress_percent': min(used_percent, Decimal('100')),
             'used_percent': used_percent,
+            'recent_spending': allowance.expenses.select_related(
+                'category',
+            ).order_by('-expense_date', '-created_at')[:3],
         })
     return render(request, 'budget/home.html', {'allowance_summaries': summaries})
 
@@ -101,32 +104,15 @@ def allowance_detail(request, pk):
         allowances_for(request.user).select_related('user'),
         pk=pk,
     )
-    expenses = allowance.expenses.select_related('category')
-    filter_form = ExpenseFilterForm(request.GET or None)
-    if filter_form.is_valid():
-        filters = filter_form.cleaned_data
-        if filters['category']:
-            expenses = expenses.filter(category=filters['category'])
-        if filters['start_date']:
-            expenses = expenses.filter(expense_date__gte=filters['start_date'])
-        if filters['end_date']:
-            expenses = expenses.filter(expense_date__lte=filters['end_date'])
-
-    category_totals = list(
-        expenses.values('category__name').annotate(total=Sum('amount')).order_by('-total')
+    expenses = allowance.expenses.select_related('category').order_by(
+        '-expense_date', '-created_at',
     )
-    filtered_total = sum((row['total'] for row in category_totals), Decimal('0.00'))
-    for row in category_totals:
-        row['percent'] = percentage(row['total'], filtered_total)
 
     total_spent = allowance.spent_total
     used_percent = percentage(total_spent, allowance.amount)
     context = {
         'allowance': allowance,
         'expenses': expenses,
-        'filter_form': filter_form,
-        'category_totals': category_totals,
-        'filtered_total': filtered_total,
         'total_spent': total_spent,
         'remaining': allowance.amount - total_spent,
         'used_percent': used_percent,

@@ -1,22 +1,25 @@
-{% extends "base.html" %}
+{% extends "budget/base.html" %}
 
 {% block title %}{{ title }} | Giya{% endblock %}
 
-{% block content %}
+{% block budget_content %}
 <main>
-  <section class="card">
+  <section class="card budget-form-card budget-allowance-form-card">
     <h1>{{ title }}</h1>
-    <form method="post">
+    <p class="budget-form-intro">{% if allowance %}Update the amount and period for this allowance.{% else %}Set the amount and date range you want to budget for.{% endif %}</p>
+    <form method="post" class="budget-form">
       {% csrf_token %}
-      {{ form.non_field_errors }}
+      {% if form.non_field_errors %}<div class="budget-form-errors">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {{ field.errors }}
+        <div class="budget-form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="budget-form-errors">{{ field.errors }}</div>{% endif %}
+        </div>
       {% endfor %}
       <button class="submit" type="submit">Save allowance</button>
     </form>
-    <p><a href="{% if allowance %}{% url 'budget:allowance_detail' allowance.pk %}{% else %}{% url 'budget:home' %}{% endif %}">Cancel</a></p>
+    <p class="budget-form-cancel"><a href="{% if allowance %}{% url 'budget:allowance_detail' allowance.pk %}{% else %}{% url 'budget:home' %}{% endif %}">Cancel</a></p>
   </section>
 </main>
 {% endblock %}
