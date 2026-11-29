@@ -16,6 +16,9 @@ CASES_BY_AREA = {
         'Breech delivery',
         'Postpartum care',
         'Newborn resuscitation',
+        'Assist',
+        'Handle',
+        'Newborn care',
         'Other',
     ],
 }
