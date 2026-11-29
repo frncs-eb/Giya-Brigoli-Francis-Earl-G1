@@ -44,19 +44,84 @@
  @media(max-width:980px){.schedule-shell{grid-template-columns:180px minmax(0,1fr)}}
  @media(max-width:720px){.schedule-shell{grid-template-columns:1fr}.schedule-sidebar{position:static;height:auto;display:grid;grid-template-columns:1fr auto;gap:.5rem;padding:.7rem .8rem;border-right:0;border-bottom:1px solid #e9edf4}.schedule-brand{padding:.1rem .3rem}.schedule-sidebar>.schedule-nav-wrap{display:none}.schedule-sidebar>.schedule-mobile-nav{display:block;grid-column:1/-1;overflow-x:auto}.schedule-mobile-nav .schedule-nav{display:flex;width:max-content}.schedule-mobile-nav .schedule-nav a{white-space:nowrap}.schedule-side-bottom{display:none}.schedule-mobile-logout{display:block}.schedule-topbar{position:static}.schedule-shell main.schedule-main{width:calc(100% - 1.2rem);margin-top:.8rem}}
  @media(max-width:520px){.schedule-search{width:min(230px,48vw)}.schedule-user span:last-child{display:none}.schedule-main .toolbar{align-items:flex-start}.schedule-main .toolbar>strong{width:100%;text-align:center}}
+  /* Dashboard-matched schedule navigation */
+  .schedule-shell { grid-template-columns:280px minmax(0,1fr); }
+  .schedule-sidebar { gap:2.35rem; padding:1.5rem 1.2rem 1rem; }
+  .schedule-brand { gap:.75rem; font-size:1.2rem; }
+  .schedule-brand-mark { width:38px; height:38px; border-radius:12px; }
+  .schedule-group-title { margin:0 0 .55rem .8rem; font-size:.72rem; }
+  .schedule-nav { gap:.85rem; }
+  .schedule-nav a { gap:.8rem; padding:.78rem .8rem; border-radius:10px; font-size:.95rem; }
+  .schedule-nav-icon { display:grid; width:20px; flex:0 0 20px; place-items:center; }
+  .schedule-nav-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .schedule-mobile-nav { display:none; }
+  .schedule-topbar { min-height:62px; background:rgba(255,255,255,.9); border-bottom-color:#e9edf4; }
+  .schedule-search { width:min(330px,45vw); }
+  .schedule-search input { min-width:0; width:100%; }
+  .schedule-top-icon { width:38px; height:38px; }
+  .schedule-top-icon svg { display:block; width:19px; height:19px; }
+  .schedule-top-icon .notification-badge { position:absolute; top:-5px; right:-5px; min-width:17px; padding:.08rem .25rem; background:#e45050; font-size:.65rem; }
+  .schedule-account { position:relative; }
+  .schedule-account summary { display:flex; align-items:center; gap:.55rem; padding:.35rem .5rem; border:1px solid transparent; border-radius:12px; color:#292e39; font-size:.82rem; font-weight:650; cursor:pointer; list-style:none; }
+  .schedule-account summary::-webkit-details-marker { display:none; }
+  .schedule-account[open] summary { border-color:#d9ddff; box-shadow:0 0 0 3px #6155ee22; }
+  .schedule-avatar { width:32px; height:32px; }
+  .schedule-account-name { white-space:nowrap; }
+  .schedule-account-chevron { width:16px; height:16px; color:#8291a8; transition:transform .15s ease; }
+  .schedule-account[open] .schedule-account-chevron { transform:rotate(180deg); }
+  .schedule-account-menu { position:absolute; top:calc(100% + .7rem); right:0; z-index:20; width:min(340px,calc(100vw - 1.5rem)); padding:.8rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 18px 42px #21304a20; }
+  .schedule-account-details { padding:.7rem .8rem .9rem; border-bottom:1px solid #edf0f5; }
+  .schedule-account-details strong,.schedule-account-details span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .schedule-account-details strong { color:#283448; font-size:.95rem; }
+  .schedule-account-details span { margin-top:.2rem; color:#71809a; font-size:.85rem; }
+  .schedule-account-links { display:grid; gap:.15rem; padding:.55rem 0; border-bottom:1px solid #edf0f5; }
+  .schedule-account-menu a,.schedule-account-menu button { display:flex; align-items:center; gap:.8rem; width:100%; padding:.68rem .75rem; border:0; border-radius:8px; background:transparent; color:#3f4b60; font:inherit; font-size:.88rem; text-align:left; text-decoration:none; cursor:pointer; }
+  .schedule-account-menu a:hover,.schedule-account-menu button:hover { background:#f5f7fb; }
+  .schedule-account-menu svg { width:19px; height:19px; flex:0 0 19px; color:#8b9cb5; }
+  .schedule-account-menu .schedule-account-logout { margin-top:.45rem; color:#e4415e; }
+  .schedule-account-menu .schedule-account-logout svg { color:#e4415e; }
+  .schedule-mobile-logout,.schedule-side-bottom { display:none !important; }
+  @media(max-width:980px) { .schedule-shell { grid-template-columns:220px minmax(0,1fr); } }
+  @media(max-width:720px) {
+    .schedule-shell { grid-template-columns:1fr; }
+    .schedule-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; }
+    .schedule-brand { padding:.1rem .3rem; }
+    .schedule-sidebar > .schedule-nav-wrap { display:none; }
+    .schedule-sidebar > .schedule-nav-wrap.schedule-mobile-nav { display:block; grid-column:1/-1; overflow-x:auto; }
+    .schedule-mobile-nav .schedule-nav { display:flex; width:max-content; gap:.4rem; }
+    .schedule-mobile-nav .schedule-nav a { flex:0 0 auto; white-space:nowrap; }
+    .schedule-topbar { position:static; }
+  }
+  @media(max-width:520px) { .schedule-search { width:min(230px,48vw); } .schedule-account-name { display:none; } }
+  .schedule-summary { display:grid; grid-template-columns:1.35fr repeat(3,minmax(0,.7fr)); gap:.75rem; margin:1rem 0; }
+  .schedule-summary article { display:flex; min-width:0; flex-direction:column; justify-content:center; gap:.25rem; padding:.85rem 1rem; border:1px solid #e7ecf4; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 4px 14px #34426308; }
+  .schedule-summary-label { color:#7b8392; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .schedule-summary article > strong { overflow:hidden; color:#303644; font-size:1.05rem; text-overflow:ellipsis; white-space:nowrap; }
+  .schedule-summary article > span:not(.schedule-summary-label),.schedule-summary article > small { color:#7b8392; font-size:.75rem; }
+  .schedule-summary-next { border-color:#d7e2fb !important; background:linear-gradient(120deg,#fff,#f7f9ff) !important; }
+  @media(max-width:980px) { .schedule-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:520px) { .schedule-summary { grid-template-columns:1fr; } .schedule-summary article { padding:.8rem .9rem; } }
 </style>
 <div class="schedule-shell">
-<aside class="schedule-sidebar" aria-label="Schedule navigation">
-  <a class="schedule-brand" href="{% url 'dashboard:home' %}"><span class="schedule-brand-mark">G</span> Giya</a>
-  <div class="schedule-nav-wrap"><p class="schedule-group-title">Workspace</p><nav class="schedule-nav"><a href="{% url 'dashboard:home' %}"><span class="schedule-nav-icon">▦</span> Overview</a><a class="active" href="{% url 'schedule:calendar' %}"><span class="schedule-nav-icon">▣</span> Schedule</a><a href="{% url 'tasks:home' %}"><span class="schedule-nav-icon">✓</span> Tasks</a><a href="{% url 'clinical:home' %}"><span class="schedule-nav-icon">＋</span> Clinical log</a></nav></div>
-  <div class="schedule-nav-wrap"><p class="schedule-group-title">Personal</p><nav class="schedule-nav"><a href="{% url 'budget:home' %}"><span class="schedule-nav-icon">◉</span> Budget</a><a href="{% url 'notifications:list' %}"><span class="schedule-nav-icon">♧</span> Notifications</a><a href="{% url 'accounts:profile' %}"><span class="schedule-nav-icon">○</span> Profile</a></nav></div>
-  <div class="schedule-mobile-nav"><nav class="schedule-nav" aria-label="Mobile navigation"><a href="{% url 'dashboard:home' %}">▦ Overview</a><a class="active" href="{% url 'schedule:calendar' %}">▣ Schedule</a><a href="{% url 'tasks:home' %}">✓ Tasks</a><a href="{% url 'clinical:home' %}">＋ Clinical</a><a href="{% url 'budget:home' %}">◉ Budget</a><a href="{% url 'notifications:list' %}">♧ Inbox</a></nav></div>
-  <div class="schedule-side-bottom"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">↪ &nbsp; Log out</button></form></div>
-</aside>
-<div class="schedule-content">
-<div class="schedule-topbar"><label class="schedule-search"><span aria-hidden="true">⌕</span><input id="schedule-search" type="search" placeholder="Search classes..." aria-label="Search classes"></label><span class="schedule-top-spacer"></span><a class="schedule-top-icon" href="{% url 'notifications:list' %}" aria-label="Notifications">♧</a><div class="schedule-user"><span class="schedule-avatar">{% firstof user.first_name|first user.username|first %}</span><span>{% firstof user.get_full_name user.username %}</span></div><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="schedule-mobile-logout" type="submit">Log out</button></form></div>
+{% include "schedule/_navigation.html" %}
 <main class="schedule-main">
   <div class="sched-head"><h1>Schedule</h1><button type="button" class="new-class" data-day="{{ current.isoweekday }}">+ New class</button></div>
+  <section class="schedule-summary" aria-label="Schedule overview">
+    <article class="schedule-summary-next">
+      <span class="schedule-summary-label">Next class</span>
+      {% if next_class %}
+        <strong>{{ next_class.item.subject_name }}</strong>
+        <span>{{ next_class.date|date:'D, M j' }} · {{ next_class.item.start_time|time:'g:i A' }}</span>
+        {% if next_class.item.room %}<small>Room {{ next_class.item.room }}</small>{% endif %}
+      {% else %}
+        <strong>No classes scheduled</strong>
+        <span>Add your first class to get started.</span>
+      {% endif %}
+    </article>
+    <article><span class="schedule-summary-label">Classes each week</span><strong>{{ class_count }}</strong><small>Recurring classes</small></article>
+    <article><span class="schedule-summary-label">Study days</span><strong>{{ study_day_count }}</strong><small>Days with classes</small></article>
+    <article><span class="schedule-summary-label">Class time</span><strong>{{ weekly_hours|floatformat:1 }} hrs</strong><small>Scheduled each week</small></article>
+  </section>
   <div class="toolbar">
     <div class="toolbar-actions"><div class="toggle"><a class="{% if view == 'week' %}selected{% endif %}" href="?view=week&amp;date={{ current|date:'Y-m-d' }}">Week</a><a class="{% if view == 'month' %}selected{% endif %}" href="?view=month&amp;date={{ current|date:'Y-m-d' }}">Month</a></div><a class="button-link" href="{{ previous_url }}" aria-label="Previous">‹</a><a class="button-link" href="{{ today_url }}">Today</a><a class="button-link" href="{{ next_url }}" aria-label="Next">›</a></div><strong>{{ title }}</strong>
   </div>
@@ -82,7 +147,7 @@
 </div></div>
 <script>
 (function(){const modal=document.getElementById('class-modal'),form=document.getElementById('class-form'),del=document.getElementById('delete-form'),delButton=modal.querySelector('.modal-delete'),close=modal.querySelector('.modal-close');function field(name){return form.querySelector('[name="'+name+'"]')}function open(day,hour){form.action='{{ create_url }}';del.action='';delButton.hidden=true;form.reset();field('day_of_week').value=day||1;if(hour!==undefined){field('start_time').value=String(hour).padStart(2,'0')+':00';field('end_time').value=String(hour+1).padStart(2,'0')+':00'}modal.classList.add('open');field('subject_name').focus()}function edit(a,e){e.preventDefault();form.action=a.dataset.editUrl;del.action=a.dataset.deleteUrl;delButton.hidden=false;field('subject_name').value=a.dataset.subject;field('day_of_week').value=a.dataset.day;field('start_time').value=a.dataset.start;field('end_time').value=a.dataset.end;field('room').value=a.dataset.room;modal.classList.add('open')}document.querySelectorAll('.new-class').forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.day))));document.querySelectorAll('.empty-slot').forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.day),Number(b.dataset.hour))));document.querySelectorAll('.class-block,.chip').forEach(a=>a.addEventListener('click',e=>edit(a,e)));close.addEventListener('click',()=>modal.classList.remove('open'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});})();
-const scheduleSearch=document.getElementById('schedule-search');if(scheduleSearch){scheduleSearch.addEventListener('input',()=>{const q=scheduleSearch.value.trim().toLowerCase();document.querySelectorAll('.class-block,.chip').forEach(item=>{item.style.display=!q||item.textContent.toLowerCase().includes(q)?'':'none'});});}
+const scheduleSearch=document.getElementById('schedule-search');if(scheduleSearch){scheduleSearch.value=new URLSearchParams(window.location.search).get('q')||'';const filterSchedule=()=>{const q=scheduleSearch.value.trim().toLowerCase();document.querySelectorAll('.class-block,.chip').forEach(item=>{item.style.display=!q||item.textContent.toLowerCase().includes(q)?'':'none'});};scheduleSearch.addEventListener('input',filterSchedule);filterSchedule();}
 </script>
 </div>
 </div>
