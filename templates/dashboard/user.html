@@ -7,20 +7,18 @@
 <style>
   body:has(.dashboard-shell) { background:#f4f6fb; color:#282d38; }
   body:has(.dashboard-shell) > header { display:none; }
-  .dashboard-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:218px minmax(0,1fr); }
-  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.7rem; padding:1.4rem .9rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
-  .dash-brand { display:flex; align-items:center; gap:.65rem; padding:.15rem .55rem; color:var(--ink); font-size:1.08rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
-  .brand-mark { display:grid; width:31px; height:31px; place-items:center; border-radius:10px; background:#eaf0ff; color:#2864e8; }
-  .side-group-title { margin:0 0 .45rem .65rem; color:#9aa1ad; font-size:.67rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
-  .side-nav { display:grid; gap:.18rem; }
+  .dashboard-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:280px minmax(0,1fr); }
+  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:2.35rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
+  .dash-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
+  .brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:#2864e8; }
+  .side-group-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .side-nav { display:grid; gap:.85rem; }
   .side-nav-wrap.mobile-nav { display:none; }
-  .side-nav a { display:flex; align-items:center; gap:.7rem; padding:.62rem .7rem; border-radius:8px; color:#606977; font-size:.85rem; text-decoration:none; }
+  .side-nav a { display:flex; align-items:center; gap:.8rem; padding:.78rem .8rem; border-radius:10px; color:#606977; font-size:.95rem; text-decoration:none; }
   .side-nav a:hover { background:#f4f6fa; color:#343b49; }
   .side-nav a.active { background:#2864e8; color:#fff; box-shadow:0 4px 10px #2864e833; }
-  .side-icon { width:18px; text-align:center; font-size:1rem; }
-  .side-bottom { margin-top:auto; }
-  .side-bottom button { width:100%; padding:.65rem .7rem; background:#fff7f6; color:#c34747; font-size:.85rem; text-align:left; }
-  .side-bottom button:hover { background:#ffebe8; }
+  .side-icon { display:grid; width:20px; flex:0 0 20px; place-items:center; }
+  .side-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .dashboard-content { min-width:0; }
   .dash-topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:1rem; min-height:62px; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); backdrop-filter:blur(14px); }
   .dash-search { width:min(330px,45vw); display:flex; align-items:center; gap:.5rem; padding:.55rem .75rem; background:#f5f6f8; border:1px solid #eff1f5; border-radius:8px; color:#87909d; }
@@ -28,9 +26,26 @@
   .dash-search input:focus { box-shadow:none; }
   .topbar-spacer { flex:1; }
   .top-icon { position:relative; display:grid; width:34px; height:34px; place-items:center; border:1px solid var(--line); border-radius:50%; background:#fff; color:#586171; text-decoration:none; }
+  .top-icon svg { display:block; width:18px; height:18px; }
   .top-icon .notification-badge { position:absolute; top:-5px; right:-5px; min-width:17px; padding:.08rem .25rem; background:#e45050; font-size:.65rem; }
-  .dash-user { display:flex; align-items:center; gap:.55rem; color:var(--ink); font-size:.78rem; font-weight:650; }
-  .top-logout { display:none; padding:.45rem .62rem; background:#fff7f6; color:#c34747; font-size:.73rem; }
+  .account-menu { position:relative; }
+  .dash-user { display:flex; align-items:center; gap:.55rem; padding:.35rem .5rem; border:1px solid transparent; border-radius:12px; color:var(--ink); font-size:.82rem; font-weight:650; cursor:pointer; list-style:none; }
+  .dash-user::-webkit-details-marker { display:none; }
+  .account-menu[open] .dash-user { border-color:#d9ddff; box-shadow:0 0 0 3px #6155ee22; }
+  .account-name { white-space:nowrap; }
+  .account-chevron { width:16px; height:16px; color:#8291a8; transition:transform .15s ease; }
+  .account-menu[open] .account-chevron { transform:rotate(180deg); }
+  .account-dropdown { position:absolute; top:calc(100% + .7rem); right:0; z-index:20; width:min(340px,calc(100vw - 1.5rem)); padding:.8rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 18px 42px #21304a20; }
+  .account-details { padding:.7rem .8rem .9rem; border-bottom:1px solid #edf0f5; }
+  .account-details strong,.account-details span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .account-details strong { color:#283448; font-size:.95rem; }
+  .account-details span { margin-top:.2rem; color:#71809a; font-size:.85rem; }
+  .account-links { display:grid; gap:.15rem; padding:.55rem 0; border-bottom:1px solid #edf0f5; }
+  .account-dropdown a,.account-dropdown button { display:flex; align-items:center; gap:.8rem; width:100%; padding:.68rem .75rem; border:0; border-radius:8px; background:transparent; color:#3f4b60; font:inherit; font-size:.88rem; text-align:left; text-decoration:none; cursor:pointer; }
+  .account-dropdown a:hover,.account-dropdown button:hover { background:#f5f7fb; }
+  .account-dropdown svg { width:19px; height:19px; flex:0 0 19px; color:#8b9cb5; }
+  .account-dropdown .account-logout { margin-top:.45rem; color:#e4415e; }
+  .account-dropdown .account-logout svg { color:#e4415e; }
   .avatar { display:grid; width:32px; height:32px; place-items:center; border-radius:50%; background:linear-gradient(135deg,#d6e4ff,#f7dce8); color:#3656a2; font-weight:750; }
   .dashboard-page { width:min(100% - 2.4rem, 1230px); margin:1.35rem auto 3rem; }
   .welcome-banner { position:relative; min-height:218px; overflow:hidden; display:grid; place-items:center; padding:2rem; border-radius:15px; background:linear-gradient(110deg,#3575d8 0%,#6eabe9 46%,#a8c8f2 100%); color:#fff; text-align:center; box-shadow:0 10px 25px #447cc526; }
@@ -44,9 +59,9 @@
   .banner-date { display:inline-block; padding:.32rem .65rem; border:1px solid #ffffff66; border-radius:999px; background:#ffffff1c; color:#fff; font-size:.72rem; }
   .action-dock { position:relative; z-index:2; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.6rem; width:min(760px,calc(100% - 2rem)); margin:-24px auto 1.55rem; padding:.75rem; border:1px solid #edf0f5; border-radius:12px; background:#fff; box-shadow:0 8px 25px #34426316; }
   .action-dock .dock-label { margin:0 auto 0 .3rem; color:#737c8a; font-size:.77rem; font-weight:650; }
-  .action-dock a { display:inline-flex; align-items:center; gap:.4rem; padding:.58rem .82rem; border:1px solid #e8ebf1; border-radius:8px; color:#465061; font-size:.77rem; text-decoration:none; }
+  .action-dock a { display:inline-flex; align-items:center; gap:.4rem; padding:.82rem 1.15rem; border:1px solid #e8ebf1; border-radius:8px; color:#465061; font-size:.9rem; text-decoration:none; }
   .action-dock a:hover { border-color:#c8d6f5; background:#f6f8ff; }
-  .action-dock a.primary { border-color:var(--blue); background:var(--blue); color:#fff; }
+  .content-columns > .dash-section:only-child { grid-column:1/-1; }
   .dash-section { margin:1.2rem 0; padding:1.15rem; border:1px solid #edf0f5; border-radius:13px; background:rgba(255,255,255,.94); box-shadow:0 4px 16px #34426308; }
   .section-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.85rem; }
   .section-head h2 { margin:0; color:#303644; font-size:.98rem; letter-spacing:-.02em; }
@@ -89,9 +104,9 @@
   .dashboard-page .muted { color:#858d9b; }
   .dashboard-page .button-link { display:inline-block; padding:.52rem .8rem; border-radius:7px; background:#2864e8; color:#fff; font-size:.72rem; text-decoration:none; }
   .dashboard-page .button-link:hover { background:#1e54cb; }
-  @media(max-width:980px) { .dashboard-shell { grid-template-columns:180px minmax(0,1fr); } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  @media(max-width:720px) { .dashboard-shell { grid-template-columns:1fr; } .dash-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; } .dash-sidebar { display:grid; grid-template-columns:1fr auto; gap:.5rem; } .dash-sidebar .side-nav-wrap.mobile-nav { grid-column:1/-1; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; overflow-x:auto; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { flex:0 0 auto; } .dash-sidebar .side-bottom { display:none; } .top-logout { display:block; } .dash-topbar { position:static; } .content-columns { grid-template-columns:1fr; } }
-  @media(max-width:520px) { .dash-user span:last-child { display:none; } .dashboard-page { width:calc(100% - 1.2rem); margin-top:.8rem; } .welcome-banner { min-height:190px; padding:1.2rem; } .banner-plane { right:-3%; width:66%; } .metric-grid { grid-template-columns:1fr; } .action-dock { width:calc(100% - 1rem); margin-top:-17px; justify-content:flex-start; } .action-dock .dock-label { width:100%; } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .dash-search { width:min(230px,55vw); } }
+  @media(max-width:980px) { .dashboard-shell { grid-template-columns:220px minmax(0,1fr); } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:720px) { .dashboard-shell { grid-template-columns:1fr; } .dash-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; } .dash-sidebar { display:grid; grid-template-columns:1fr auto; gap:.5rem; } .dash-sidebar .side-nav-wrap.mobile-nav { grid-column:1/-1; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; overflow-x:auto; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { flex:0 0 auto; } .dash-sidebar .side-bottom { display:none; } .dash-topbar { position:static; } .content-columns { grid-template-columns:1fr; } }
+  @media(max-width:520px) { .account-name { display:none; } .dashboard-page { width:calc(100% - 1.2rem); margin-top:.8rem; } .welcome-banner { min-height:190px; padding:1.2rem; } .banner-plane { right:-3%; width:66%; } .metric-grid { grid-template-columns:1fr; } .action-dock { width:calc(100% - 1rem); margin-top:-17px; justify-content:flex-start; } .action-dock .dock-label { width:100%; } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .dash-search { width:min(230px,55vw); } }
 </style>
 
 <div class="dashboard-shell">
@@ -100,32 +115,22 @@
     <div class="side-nav-wrap">
       <p class="side-group-title">Workspace</p>
       <nav class="side-nav">
-        <a class="active" href="{% url 'dashboard:home' %}"><span class="side-icon">▦</span> Overview</a>
-        <a href="{% url 'schedule:calendar' %}"><span class="side-icon">▣</span> Schedule</a>
-        <a href="{% url 'tasks:home' %}"><span class="side-icon">✓</span> Tasks</a>
-        <a href="{% url 'clinical:home' %}"><span class="side-icon">＋</span> Clinical log</a>
-      </nav>
-    </div>
-    <div class="side-nav-wrap">
-      <p class="side-group-title">Personal</p>
-      <nav class="side-nav">
-        <a href="{% url 'budget:home' %}"><span class="side-icon">◉</span> Budget</a>
-        <a href="{% url 'notifications:list' %}"><span class="side-icon">♧</span> Notifications{% if unread_notification_count %}<span class="notification-badge">{{ unread_notification_count }}</span>{% endif %}</a>
-        <a href="{% url 'accounts:profile' %}"><span class="side-icon">○</span> Profile</a>
+        <a class="active" href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+        <a href="{% url 'budget:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
+        <a href="{% url 'schedule:calendar' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
+        <a href="{% url 'clinical:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
+        <a href="{% url 'tasks:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
       </nav>
     </div>
     <div class="side-nav-wrap mobile-nav">
+      <p class="side-group-title">Workspace</p>
       <nav class="side-nav" aria-label="Mobile navigation">
-        <a class="active" href="{% url 'dashboard:home' %}">▦ Overview</a>
-        <a href="{% url 'schedule:calendar' %}">▣ Schedule</a>
-        <a href="{% url 'tasks:home' %}">✓ Tasks</a>
-        <a href="{% url 'clinical:home' %}">＋ Clinical</a>
-        <a href="{% url 'budget:home' %}">◉ Budget</a>
-        <a href="{% url 'notifications:list' %}">♧ Inbox</a>
+        <a class="active" href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+        <a href="{% url 'budget:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
+        <a href="{% url 'schedule:calendar' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
+        <a href="{% url 'clinical:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
+        <a href="{% url 'tasks:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
       </nav>
-    </div>
-    <div class="side-bottom">
-      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">↪ &nbsp; Log out</button></form>
     </div>
   </aside>
 
@@ -133,9 +138,18 @@
     <div class="dash-topbar">
       <label class="dash-search"><span aria-hidden="true">⌕</span><input type="search" id="dashboard-search" placeholder="Search your dashboard..." aria-label="Search dashboard"></label>
       <span class="topbar-spacer"></span>
-      <a class="top-icon" href="{% url 'notifications:list' %}" aria-label="Notifications">♧{% if unread_notification_count %}<span class="notification-badge">{{ unread_notification_count }}</span>{% endif %}</a>
-      <div class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span>{% firstof user.get_full_name user.username %}</span></div>
-      <form method="post" action="{% url 'accounts:logout' %}" class="top-logout-form">{% csrf_token %}<button class="top-logout" type="submit">Log out</button></form>
+      <a class="top-icon" href="{% url 'notifications:list' %}" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{% if unread_notification_count %}<span class="notification-badge">{{ unread_notification_count }}</span>{% endif %}</a>
+      <details class="account-menu">
+        <summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
+        <div class="account-dropdown">
+          <div class="account-details"><strong>{% firstof user.get_full_name user.username %}</strong><span>{{ user.email }}</span></div>
+          <div class="account-links">
+            <a href="{% url 'accounts:profile' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>My Profile</a>
+            <a href="{% url 'accounts:password_change' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>Change Password</a>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="account-logout" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Log out</button></form>
+        </div>
+      </details>
     </div>
 
     <main class="dashboard-page">
@@ -150,10 +164,10 @@
 
       <nav class="action-dock" aria-label="Quick actions">
         <span class="dock-label">What would you like to do?</span>
-        <a class="primary" href="{% url 'tasks:create' %}">＋ New task</a>
-        <a href="{% url 'schedule:class_create' %}">▣ Add class</a>
-        <a href="{% url 'budget:expense_create' %}">＋ Record expense</a>
-        <a href="{% url 'clinical:home' %}">＋ Clinical entry</a>
+        <a href="{% url 'tasks:create' %}">New task</a>
+        <a href="{% url 'schedule:class_create' %}">Add class</a>
+        <a href="{% url 'budget:expense_create' %}">Record expense</a>
+        <a href="{% url 'clinical:home' %}">Clinical entry</a>
       </nav>
 
       <section class="dash-section searchable-block">
@@ -165,17 +179,7 @@
         </div>
       </section>
 
-      <section class="dash-section searchable-block">
-        <div class="section-head"><div><h2>Your Giya workspace</h2><p>Jump back into the tools you use most</p></div></div>
-        <div class="workspace-grid">
-          <a class="workspace-card" href="{% url 'schedule:calendar' %}"><span class="workspace-icon">▣</span><strong>Class schedule</strong><small>View your upcoming classes</small></a>
-          <a class="workspace-card" href="{% url 'tasks:home' %}"><span class="workspace-icon">✓</span><strong>Task tracker</strong><small>{{ pending_task_count }} pending · {{ overdue_task_count }} overdue</small></a>
-          <a class="workspace-card" href="{% url 'budget:home' %}"><span class="workspace-icon">◉</span><strong>Budget tracker</strong><small>Keep spending on track</small></a>
-          <a class="workspace-card" href="{% url 'clinical:home' %}"><span class="workspace-icon">＋</span><strong>Clinical log</strong><small>Review your recent cases</small></a>
-        </div>
-      </section>
-
-      <div class="content-columns">
+<div class="content-columns">
         <section class="dash-section searchable-block">
           <div class="section-head"><div><h2>Upcoming classes</h2><p>Your next scheduled sessions</p></div><a href="{% url 'schedule:calendar' %}">See schedule →</a></div>
           <div class="dash-list">
@@ -192,27 +196,19 @@
 
       <div class="content-columns">
         <section class="dash-section searchable-block">
+          <div class="section-head"><div><h2>Clinical log</h2><p>Your latest case entries</p></div><a href="{% url 'clinical:home' %}">Open log →</a></div>
+          <div class="dash-list">{% for log in recent_clinical_logs %}<div class="dash-list-row"><strong>{{ log.hospital }} · {{ log.get_area_display }} · {{ log.case_type }}</strong><time>{{ log.duty_date|date:"M j" }} · {{ log.duty_time|time:"g:i A" }}</time></div>{% empty %}<div class="dash-empty">No clinical cases logged yet.</div>{% endfor %}</div>
+        </section>
+</div>
+
+      <div class="content-columns">
+        <section class="dash-section searchable-block">
           <div class="section-head"><div><h2>Recent expenses</h2><p>Your latest budget activity</p></div><a href="{% url 'budget:home' %}">View all →</a></div>
           <div class="dash-table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th>Date</th><th>Amount</th></tr></thead><tbody>
           {% for expense in recent_expenses %}<tr><td>{{ expense.item_name }}</td><td>{{ expense.category.name }}</td><td>{{ expense.expense_date|date:"M j" }}</td><td>{{ expense.amount|money }}</td></tr>{% empty %}<tr><td colspan="4">No expenses recorded yet.</td></tr>{% endfor %}
           </tbody></table></div>
         </section>
-        <section class="dash-section searchable-block">
-          <div class="section-head"><div><h2>Spending by category</h2><p>Month to date</p></div><a href="{% url 'budget:home' %}">Budget →</a></div>
-          {% for category in category_spending %}<div class="dash-list-row" style="display:block"><div class="budget-head"><strong>{{ category.category__name }}</strong><span>{{ category.total|money }} · {{ category.percent|floatformat:1 }}%</span></div><div class="dash-progress"><span style="width:{{ category.percent }}%"></span></div></div>{% empty %}<div class="dash-empty">Your category breakdown will appear after you record expenses this month.</div>{% endfor %}
-        </section>
-      </div>
-
-      <div class="content-columns">
-        <section class="dash-section searchable-block">
-          <div class="section-head"><div><h2>Clinical log</h2><p>Your latest case entries</p></div><a href="{% url 'clinical:home' %}">Open log →</a></div>
-          <div class="dash-list">{% for log in recent_clinical_logs %}<div class="dash-list-row"><strong>{{ log.hospital }} · {{ log.get_area_display }} · {{ log.case_type }}</strong><time>{{ log.duty_date|date:"M j" }} · {{ log.duty_time|time:"g:i A" }}</time></div>{% empty %}<div class="dash-empty">No clinical cases logged yet.</div>{% endfor %}</div>
-        </section>
-        <section class="dash-section searchable-block">
-          <div class="section-head"><div><h2>Notifications</h2><p>{{ unread_notification_count }} unread</p></div><a href="{% url 'notifications:list' %}">View inbox →</a></div>
-          <div class="dash-list">{% for n in dashboard_notifications %}<a class="dash-list-row" href="{% url 'notifications:open' n.pk %}" style="text-decoration:none"><strong>{{ n.title }}</strong><time>{{ n.created_at|timesince }} ago</time></a>{% empty %}<div class="dash-empty">You're all caught up.</div>{% endfor %}</div>
-        </section>
-      </div>
+</div>
     </main>
   </div>
 </div>
