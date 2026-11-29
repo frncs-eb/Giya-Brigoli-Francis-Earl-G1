@@ -93,6 +93,18 @@
     .schedule-topbar { position:static; }
   }
   @media(max-width:520px) { .schedule-search { width:min(230px,48vw); } .schedule-account-name { display:none; } }
+  body:has(.schedule-shell) { overflow:hidden; }
+  .schedule-shell { height:100vh; min-height:100vh; overflow:hidden; grid-template-rows:minmax(0,1fr); }
+  .schedule-content { min-width:0; min-height:0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .schedule-topbar { flex:0 0 79px; width:100%; height:79px; min-height:79px; box-sizing:border-box; }
+  .schedule-search { margin:1rem 0 .4rem; }
+  .schedule-scroll-area { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; }
+  @media(max-width:720px) {
+    body:has(.schedule-shell) { overflow:auto; }
+    .schedule-shell { height:auto; min-height:100vh; overflow:visible; grid-template-rows:auto; }
+    .schedule-content { height:auto; min-height:0; overflow:visible; }
+    .schedule-scroll-area { flex:initial; min-height:auto; overflow:visible; }
+  }
   .schedule-summary { display:grid; grid-template-columns:1.35fr repeat(3,minmax(0,.7fr)); gap:.75rem; margin:1rem 0; }
   .schedule-summary article { display:flex; min-width:0; flex-direction:column; justify-content:center; gap:.25rem; padding:.85rem 1rem; border:1px solid #e7ecf4; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 4px 14px #34426308; }
   .schedule-summary-label { color:#7b8392; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
@@ -138,6 +150,7 @@
   </div></section>
   {% else %}<section class="calendar-shell"><div class="month">{% for name in day_names %}<div class="month-label">{{ name|slice:':3' }}</div>{% endfor %}{% for cell in month_days %}<div class="month-cell {% if not cell.in_month %}outside{% endif %}"><div class="date-num {% if cell.date == today %}today{% endif %}">{{ cell.date|date:'j' }}</div>{% for item in cell.classes|slice:':3' %}<a class="chip" data-edit-url="{% url 'schedule:class_edit' item.pk %}" data-delete-url="{% url 'schedule:class_delete' item.pk %}" data-subject="{{ item.subject_name }}" data-day="{{ item.day_of_week }}" data-start="{{ item.start_time|time:'H:i' }}" data-end="{{ item.end_time|time:'H:i' }}" data-room="{{ item.room|default:'' }}" style="background:{{ item.color }}" href="{% url 'schedule:class_edit' item.pk %}?view={{ view }}&amp;date={{ current|date:'Y-m-d' }}">{{ item.start_time|time:'g:i A' }} {{ item.subject_name }}</a>{% endfor %}{% if cell.classes|length > 3 %}<span class="more">+{{ cell.classes|length|add:'-3' }} more</span>{% endif %}</div>{% endfor %}</div></section>{% endif %}
 </main>
+</div>
 <div class="modal-backdrop {% if modal_open %}open{% endif %}" id="class-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal"><div class="modal-actions"><h2 id="modal-title">{% if editing %}Edit class{% else %}New class{% endif %}</h2><button class="modal-close" type="button" aria-label="Close">Close</button></div>
   <form method="post" action="{{ form_action }}" id="class-form">{% csrf_token %}<input type="hidden" name="view" value="{{ redirect_view }}"><input type="hidden" name="date" value="{{ redirect_date }}">
     {% for field in form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}{% endfor %}{% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
