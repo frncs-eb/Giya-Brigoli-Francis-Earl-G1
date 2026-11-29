@@ -1,48 +1,92 @@
-{% extends "base.html" %}
-{% block title %}Clinical Log | Giya{% endblock %}
-{% block content %}
-<main>
-  <section class="card wide">
-    <h1>Clinical Log</h1>
-    <form method="post">
+{% extends "clinical/base.html" %}
+{% block title %}{% if is_edit %}Edit clinical case{% elif show_form %}Add clinical case{% else %}Clinical Log{% endif %} | Giya{% endblock %}
+{% block clinical_content %}
+{% if show_form %}
+<div class="clinical-form-page">
+  <p class="clinical-back"><a href="{% url 'clinical:home' %}"><span aria-hidden="true">←</span> Back to clinical log</a></p>
+  <section class="clinical-panel clinical-form-page-card">
+    <h1>{% if is_edit %}Edit clinical case{% else %}Add clinical case{% endif %}</h1>
+    <p class="clinical-form-intro">{% if is_edit %}Update the hospital, duty, and case details for this entry.{% else %}Record the hospital, duty, and case details for your clinical log.{% endif %}</p>
+    <form method="post" class="clinical-form">
       {% csrf_token %}
+      {% if form.non_field_errors %}<div class="clinical-form-errors">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% for error in field.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}
+        <div class="clinical-field{% if field.name == 'para' %} clinical-obstetric-field{% endif %}"{% if field.name == 'para' %} data-obstetric-field{% endif %}{% if field.name == 'procedure_details' %} data-procedure-field hidden{% endif %}>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<p class="clinical-field-errors">{{ error }}</p>{% endfor %}
+        </div>
       {% endfor %}
-      <button class="submit">Save log</button>
+      <button class="clinical-save" type="submit">{% if is_edit %}Save changes{% else %}Save clinical log{% endif %}</button>
     </form>
+    {% if is_edit %}
+    <form method="post" class="clinical-delete-form" onsubmit="return confirm('Delete this clinical case? This cannot be undone.');">
+      {% csrf_token %}
+      <button class="clinical-delete" type="submit" name="action" value="delete">Delete case</button>
+    </form>
+    {% endif %}
   </section>
-
-  <section class="panel">
-    <h2>Logged cases</h2>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Hospital</th><th>Date</th><th>Time</th><th>Area</th><th>Case</th></tr></thead>
-        <tbody>
-          {% for log in logs %}
-            <tr><td>{{ log.hospital }}</td><td>{{ log.duty_date|date:"M j, Y" }}</td><td>{{ log.duty_time|time:"g:i A" }}</td><td>{{ log.get_area_display }}</td><td>{{ log.case_type }}</td></tr>
-          {% empty %}
-            <tr><td colspan="5">No clinical cases logged yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
-</main>
+</div>
 {{ cases_by_area|json_script:"clinical-case-options" }}
 <script>
   (function () {
     var casesByArea = JSON.parse(document.getElementById('clinical-case-options').textContent);
     var area = document.getElementById('id_area');
     var caseSelect = document.getElementById('id_case_type');
+    var obstetricFields = document.querySelectorAll('[data-obstetric-field]');
+    var procedureField = document.querySelector('[data-procedure-field]');
+    var procedureSelect = document.getElementById('id_case_type');
+    var caseLabel = document.querySelector('label[for="id_case_type"]');
+    function syncAreaFields() {
+      var isDR = area.value === 'DR';
+      obstetricFields.forEach(function (field) { field.hidden = !isDR; });
+      procedureField.hidden = isDR || procedureSelect.value !== 'Other';
+      caseLabel.textContent = isDR ? 'Case / delivery type' : 'Procedure performed';
+    }
+    syncAreaFields();
     area.addEventListener('change', function () {
       caseSelect.replaceChildren(new Option('Choose a case', ''));
       (casesByArea[area.value] || []).forEach(function (caseName) {
         caseSelect.add(new Option(caseName, caseName));
       });
+      syncAreaFields();
     });
+    caseSelect.addEventListener('change', syncAreaFields);
   }());
 </script>
+{% else %}
+<div class="clinical-page-heading">
+  <div><h1>Your clinical logs</h1><p>Keep your hospital duties and case experience organized.</p></div>
+  <a class="clinical-primary-link" href="{% url 'clinical:home' %}?add=1">Add clinical case</a>
+</div>
+
+<section class="clinical-history-section" aria-label="Logged clinical cases">
+  <span class="clinical-case-count clinical-history-count">{{ logs|length }} case{{ logs|length|pluralize }}</span>
+  <div class="clinical-case-list">
+    {% for log in logs %}
+      <a class="clinical-case-link clinical-log-row" href="{% url 'clinical:edit' log.pk %}" aria-label="Edit clinical case at {{ log.hospital }}">
+      <article class="clinical-case-card">
+        <div class="clinical-case-card-head">
+          <div><span class="clinical-detail-label">Hospital</span><h3>{{ log.hospital }}</h3><p class="clinical-hospital-number">Hospital no. {{ log.hospital_number|default:"Not provided" }}</p></div>
+          <span class="clinical-area">{{ log.get_area_display }}</span>
+        </div>
+        <div class="clinical-case-details">
+          <div><span class="clinical-detail-label">Patient initials</span><strong>{{ log.patient_initials|default:"Not provided" }}</strong></div>
+          {% if log.area == 'DR' %}
+          <div><span class="clinical-detail-label">Labors / births (P)</span><strong>{{ log.para|default_if_none:"—" }}</strong></div>
+          <div><span class="clinical-detail-label">Case / delivery</span><strong>{{ log.case_type }}</strong></div>
+          {% else %}
+          <div><span class="clinical-detail-label">Procedure performed</span><strong>{% if log.case_type == 'Other' and log.procedure_details %}{{ log.procedure_details }}{% else %}{{ log.case_type }}{% endif %}</strong></div>
+          {% endif %}
+          <div><span class="clinical-detail-label">Duty date</span><strong>{{ log.duty_date|date:"M j, Y" }}</strong></div>
+          <div><span class="clinical-detail-label">Duty time</span><strong>{{ log.duty_time|time:"g:i A" }}</strong></div>
+        </div>
+      </article>
+      </a>
+    {% empty %}
+      <div class="clinical-empty"><strong>No clinical cases logged yet.</strong><span>Use Add clinical case above to create your first entry.</span></div>
+    {% endfor %}
+    <div class="clinical-no-results" role="status" hidden>No cases match your search.</div>
+  </div>
+{% endif %}
 {% endblock %}
