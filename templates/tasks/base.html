@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body:has(.tasks-shell) { overflow:hidden; background:#f4f6fb; color:#282d38; }
+  body:has(.tasks-shell) > header { display:none; }
+  .tasks-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; height:100vh; min-height:100vh; overflow:hidden; display:grid; grid-template-columns:280px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:2.35rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
+  .dash-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
+  .brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:#2864e8; }
+  .side-group-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .side-nav { display:grid; gap:.85rem; }
+  .mobile-nav { display:none; }
+  .side-nav a { display:flex; align-items:center; gap:.8rem; padding:.78rem .8rem; border-radius:10px; color:#606977; font-size:.95rem; text-decoration:none; }
+  .side-nav a:hover { background:#f4f6fa; color:#343b49; }
+  .side-nav a.active { background:#2864e8; color:#fff; box-shadow:0 4px 10px #2864e833; }
+  .side-icon { display:grid; width:20px; flex:0 0 20px; place-items:center; }
+  .side-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tasks-content { min-width:0; min-height:0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .dash-topbar { position:sticky; top:0; z-index:10; display:flex; flex:0 0 79px; align-items:center; gap:1rem; width:100%; height:79px; min-height:79px; box-sizing:border-box; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid #e9edf4; backdrop-filter:blur(14px); }
+  .tasks-scroll-area { flex:0 0 calc(100vh - 79px); height:calc(100vh - 79px); min-height:0; overflow-y:auto; overflow-x:hidden; }
+  .tasks-search { display:flex; align-items:center; gap:.5rem; width:min(330px,45vw); padding:.55rem .75rem; border:1px solid #eff1f5; border-radius:8px; background:#f5f6f8; color:#87909d; }
+  .tasks-search input { width:100%; min-width:0; padding:0; border:0; outline:0; background:transparent; color:#343b49; font-size:.82rem; }
+  .tasks-search input:focus { box-shadow:none; }
+  .topbar-spacer { flex:1; }
+  .top-icon { position:relative; display:grid; width:38px; height:38px; place-items:center; border:1px solid #e9edf4; border-radius:50%; background:#fff; color:#586171; text-decoration:none; }
+  .top-icon svg { width:19px; height:19px; }
+  .top-icon .notification-badge { position:absolute; top:-5px; right:-5px; min-width:17px; padding:.08rem .25rem; border-radius:999px; background:#e45050; color:#fff; font-size:.65rem; text-align:center; }
+  .account-menu { position:relative; }
+  .dash-user { display:flex; align-items:center; gap:.55rem; padding:.35rem .5rem; border:1px solid transparent; border-radius:12px; color:var(--ink); font-size:.82rem; font-weight:650; cursor:pointer; list-style:none; }
+  .dash-user::-webkit-details-marker { display:none; }
+  .account-menu[open] .dash-user { border-color:#d9ddff; box-shadow:0 0 0 3px #6155ee22; }
+  .avatar { display:grid; width:32px; height:32px; place-items:center; border-radius:50%; background:linear-gradient(135deg,#d6e4ff,#f7dce8); color:#3656a2; font-weight:750; }
+  .account-name { white-space:nowrap; }
+  .account-chevron { width:16px; height:16px; color:#8291a8; transition:transform .15s ease; }
+  .account-menu[open] .account-chevron { transform:rotate(180deg); }
+  .account-dropdown { position:absolute; top:calc(100% + .7rem); right:0; z-index:20; width:min(340px,calc(100vw - 1.5rem)); padding:.8rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 18px 42px #21304a20; }
+  .account-details { padding:.7rem .8rem .9rem; border-bottom:1px solid #edf0f5; }
+  .account-details strong,.account-details span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .account-details strong { color:#283448; font-size:.95rem; }
+  .account-details span { margin-top:.2rem; color:#71809a; font-size:.85rem; }
+  .account-links { display:grid; gap:.15rem; padding:.55rem 0; border-bottom:1px solid #edf0f5; }
+  .account-dropdown a,.account-dropdown button { display:flex; align-items:center; gap:.8rem; width:100%; padding:.68rem .75rem; border:0; border-radius:8px; background:transparent; color:#3f4b60; font:inherit; font-size:.88rem; text-align:left; text-decoration:none; cursor:pointer; }
+  .account-dropdown a:hover,.account-dropdown button:hover { background:#f5f7fb; }
+  .account-dropdown svg { width:19px; height:19px; color:#8b9cb5; }
+  .account-dropdown .account-logout,.account-dropdown .account-logout svg { color:#e4415e; }
+  .tasks-main { width:100%; max-width:none; min-width:0; margin:0; }
+  @media(max-width:980px) { .tasks-shell { grid-template-columns:220px minmax(0,1fr); } }
+  @media(max-width:720px) { body:has(.tasks-shell) { overflow:auto; } .tasks-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:1fr; grid-template-rows:auto; } .tasks-content { height:auto; min-height:0; overflow:visible; } .dash-topbar { flex:initial; height:auto; } .tasks-scroll-area { flex:initial; height:auto; min-height:auto; overflow:visible; } .dash-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; grid-column:1/-1; overflow-x:auto; } .mobile-nav .side-nav { display:flex; width:max-content; gap:.4rem; } .mobile-nav .side-nav a { flex:0 0 auto; white-space:nowrap; } .dash-topbar { position:static; } }
+  @media(max-width:520px) { .account-name { display:none; } .tasks-search { width:min(230px,48vw); } }
+</style>
+<div class="tasks-shell">
+  <aside class="dash-sidebar" aria-label="Dashboard navigation">
+    <a class="dash-brand" href="{% url 'dashboard:home' %}"><span class="brand-mark">G</span> Giya</a>
+    <div class="side-nav-wrap"><p class="side-group-title">Workspace</p><nav class="side-nav" aria-label="Workspace">
+      <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+      <a href="{% url 'budget:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
+      <a href="{% url 'schedule:calendar' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
+      <a href="{% url 'clinical:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
+      <a class="active" href="{% url 'tasks:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+    </nav></div>
+    <div class="side-nav-wrap mobile-nav"><p class="side-group-title">Workspace</p><nav class="side-nav" aria-label="Mobile workspace">
+      <a href="{% url 'dashboard:home' %}">Overview</a><a href="{% url 'budget:home' %}">Budget</a><a href="{% url 'schedule:calendar' %}">Schedule</a><a href="{% url 'clinical:home' %}">Clinical log</a><a class="active" href="{% url 'tasks:home' %}">Tasks</a>
+    </nav></div>
+  </aside>
+  <div class="tasks-content">
+    <div class="dash-topbar">
+      <form class="tasks-search" action="{% url 'tasks:home' %}" method="get"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search your tasks..." aria-label="Search tasks"></form>
+      <span class="topbar-spacer"></span>
+      <a class="top-icon" href="{% url 'notifications:list' %}" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{% if unread_notification_count %}<span class="notification-badge">{{ unread_notification_count }}</span>{% endif %}</a>
+      <details class="account-menu"><summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
+        <div class="account-dropdown"><div class="account-details"><strong>{% firstof user.get_full_name user.username %}</strong><span>{{ user.email }}</span></div><div class="account-links">
+          <a href="{% url 'accounts:profile' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>My Profile</a>
+          <a href="{% url 'accounts:password_change' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>Change Password</a>
+        </div><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="account-logout" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Log out</button></form></div>
+      </details>
+    </div>
+    <div class="tasks-scroll-area"><main class="tasks-main">{% block task_content %}{% endblock %}</main></div>
+  </div>
+</div>
+{% endblock %}

@@ -6,4 +6,5 @@ app_name = 'clinical'
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path('<int:pk>/edit/', views.edit, name='edit'),
 ]
