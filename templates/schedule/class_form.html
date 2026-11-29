@@ -24,18 +24,59 @@
   @media(max-width:980px){.schedule-shell{grid-template-columns:180px minmax(0,1fr)}}
   @media(max-width:720px){.schedule-shell{grid-template-columns:1fr}.schedule-sidebar{position:static;height:auto;display:grid;grid-template-columns:1fr auto;gap:.5rem;padding:.7rem .8rem;border-right:0;border-bottom:1px solid #e9edf4}.schedule-brand{padding:.1rem .3rem}.schedule-sidebar>.schedule-nav-wrap{display:none}.schedule-sidebar>.schedule-mobile-nav{display:block;grid-column:1/-1;overflow-x:auto}.schedule-mobile-nav .schedule-nav{display:flex;width:max-content}.schedule-mobile-nav .schedule-nav a{white-space:nowrap}.schedule-side-bottom{display:none}.schedule-mobile-logout{display:block}.schedule-topbar{position:static}.schedule-main{width:calc(100% - 1.2rem);margin-top:.8rem}}
   @media(max-width:520px){.schedule-search{width:min(230px,48vw)}.schedule-user span:last-child{display:none}}
+  /* Dashboard-matched schedule navigation */
+  .schedule-shell { grid-template-columns:280px minmax(0,1fr); }
+  .schedule-sidebar { gap:2.35rem; padding:1.5rem 1.2rem 1rem; }
+  .schedule-brand { gap:.75rem; font-size:1.2rem; }
+  .schedule-brand-mark { width:38px; height:38px; border-radius:12px; }
+  .schedule-group-title { margin:0 0 .55rem .8rem; font-size:.72rem; }
+  .schedule-nav { gap:.85rem; }
+  .schedule-nav a { gap:.8rem; padding:.78rem .8rem; border-radius:10px; font-size:.95rem; }
+  .schedule-nav-icon { display:grid; width:20px; flex:0 0 20px; place-items:center; }
+  .schedule-nav-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .schedule-mobile-nav { display:none; }
+  .schedule-topbar { min-height:62px; background:rgba(255,255,255,.9); border-bottom-color:#e9edf4; }
+  .schedule-search { width:min(330px,45vw); }
+  .schedule-search input { min-width:0; width:100%; }
+  .schedule-top-icon { width:38px; height:38px; }
+  .schedule-top-icon svg { display:block; width:19px; height:19px; }
+  .schedule-top-icon .notification-badge { position:absolute; top:-5px; right:-5px; min-width:17px; padding:.08rem .25rem; background:#e45050; font-size:.65rem; }
+  .schedule-account { position:relative; }
+  .schedule-account summary { display:flex; align-items:center; gap:.55rem; padding:.35rem .5rem; border:1px solid transparent; border-radius:12px; color:#292e39; font-size:.82rem; font-weight:650; cursor:pointer; list-style:none; }
+  .schedule-account summary::-webkit-details-marker { display:none; }
+  .schedule-account[open] summary { border-color:#d9ddff; box-shadow:0 0 0 3px #6155ee22; }
+  .schedule-avatar { width:32px; height:32px; }
+  .schedule-account-name { white-space:nowrap; }
+  .schedule-account-chevron { width:16px; height:16px; color:#8291a8; transition:transform .15s ease; }
+  .schedule-account[open] .schedule-account-chevron { transform:rotate(180deg); }
+  .schedule-account-menu { position:absolute; top:calc(100% + .7rem); right:0; z-index:20; width:min(340px,calc(100vw - 1.5rem)); padding:.8rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 18px 42px #21304a20; }
+  .schedule-account-details { padding:.7rem .8rem .9rem; border-bottom:1px solid #edf0f5; }
+  .schedule-account-details strong,.schedule-account-details span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .schedule-account-details strong { color:#283448; font-size:.95rem; }
+  .schedule-account-details span { margin-top:.2rem; color:#71809a; font-size:.85rem; }
+  .schedule-account-links { display:grid; gap:.15rem; padding:.55rem 0; border-bottom:1px solid #edf0f5; }
+  .schedule-account-menu a,.schedule-account-menu button { display:flex; align-items:center; gap:.8rem; width:100%; padding:.68rem .75rem; border:0; border-radius:8px; background:transparent; color:#3f4b60; font:inherit; font-size:.88rem; text-align:left; text-decoration:none; cursor:pointer; }
+  .schedule-account-menu a:hover,.schedule-account-menu button:hover { background:#f5f7fb; }
+  .schedule-account-menu svg { width:19px; height:19px; flex:0 0 19px; color:#8b9cb5; }
+  .schedule-account-menu .schedule-account-logout { margin-top:.45rem; color:#e4415e; }
+  .schedule-account-menu .schedule-account-logout svg { color:#e4415e; }
+  .schedule-mobile-logout,.schedule-side-bottom { display:none !important; }
+  @media(max-width:980px) { .schedule-shell { grid-template-columns:220px minmax(0,1fr); } }
+  @media(max-width:720px) {
+    .schedule-shell { grid-template-columns:1fr; }
+    .schedule-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; }
+    .schedule-brand { padding:.1rem .3rem; }
+    .schedule-sidebar > .schedule-nav-wrap { display:none; }
+    .schedule-sidebar > .schedule-nav-wrap.schedule-mobile-nav { display:block; grid-column:1/-1; overflow-x:auto; }
+    .schedule-mobile-nav .schedule-nav { display:flex; width:max-content; gap:.4rem; }
+    .schedule-mobile-nav .schedule-nav a { flex:0 0 auto; white-space:nowrap; }
+    .schedule-topbar { position:static; }
+  }
+  @media(max-width:520px) { .schedule-search { width:min(230px,48vw); } .schedule-account-name { display:none; } }
 </style>
 <div class="schedule-shell">
-  <aside class="schedule-sidebar" aria-label="Schedule navigation">
-    <a class="schedule-brand" href="{% url 'dashboard:home' %}"><span class="schedule-brand-mark">G</span> Giya</a>
-    <div class="schedule-nav-wrap"><p class="schedule-group-title">Workspace</p><nav class="schedule-nav"><a href="{% url 'dashboard:home' %}"><span class="schedule-nav-icon">▦</span> Overview</a><a class="active" href="{% url 'schedule:calendar' %}"><span class="schedule-nav-icon">▣</span> Schedule</a><a href="{% url 'tasks:home' %}"><span class="schedule-nav-icon">✓</span> Tasks</a><a href="{% url 'clinical:home' %}"><span class="schedule-nav-icon">＋</span> Clinical log</a></nav></div>
-    <div class="schedule-nav-wrap"><p class="schedule-group-title">Personal</p><nav class="schedule-nav"><a href="{% url 'budget:home' %}"><span class="schedule-nav-icon">◉</span> Budget</a><a href="{% url 'notifications:list' %}"><span class="schedule-nav-icon">♧</span> Notifications</a><a href="{% url 'accounts:profile' %}"><span class="schedule-nav-icon">○</span> Profile</a></nav></div>
-    <div class="schedule-mobile-nav"><nav class="schedule-nav" aria-label="Mobile navigation"><a href="{% url 'dashboard:home' %}">▦ Overview</a><a class="active" href="{% url 'schedule:calendar' %}">▣ Schedule</a><a href="{% url 'tasks:home' %}">✓ Tasks</a><a href="{% url 'clinical:home' %}">＋ Clinical</a><a href="{% url 'budget:home' %}">◉ Budget</a><a href="{% url 'notifications:list' %}">♧ Inbox</a></nav></div>
-    <div class="schedule-side-bottom"><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">↪ &nbsp; Log out</button></form></div>
-  </aside>
-  <div class="schedule-content">
-    <div class="schedule-topbar"><div class="schedule-search"><span aria-hidden="true">▣</span><span>Schedule</span></div><span class="schedule-top-spacer"></span><a class="schedule-top-icon" href="{% url 'notifications:list' %}" aria-label="Notifications">♧</a><div class="schedule-user"><span class="schedule-avatar">{% firstof user.first_name|first user.username|first %}</span><span>{% firstof user.get_full_name user.username %}</span></div><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="schedule-mobile-logout" type="submit">Log out</button></form></div>
-    <main class="schedule-main"><section class="schedule-form-card">
+  {% include "schedule/_navigation.html" %}
+<main class="schedule-main"><section class="schedule-form-card">
       <h1>{% if is_edit %}Edit class{% else %}New class{% endif %}</h1>
       <form method="post">{% csrf_token %}<input type="hidden" name="fallback" value="1"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="date" value="{{ current|date:'Y-m-d' }}">{% for field in form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% endfor %}<button class="submit" type="submit">Save class</button></form>
       <p><a href="{% url 'schedule:calendar' %}?view={{ view }}&amp;date={{ current|date:'Y-m-d' }}">← Back to calendar</a></p>
