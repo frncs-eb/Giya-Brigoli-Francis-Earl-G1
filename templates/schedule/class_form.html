@@ -73,15 +73,29 @@
     .schedule-topbar { position:static; }
   }
   @media(max-width:520px) { .schedule-search { width:min(230px,48vw); } .schedule-account-name { display:none; } }
+  body:has(.schedule-shell) { overflow:hidden; }
+  .schedule-shell { height:100vh; min-height:100vh; overflow:hidden; grid-template-rows:minmax(0,1fr); }
+  .schedule-content { min-width:0; min-height:0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .schedule-topbar { flex:0 0 79px; width:100%; height:79px; min-height:79px; box-sizing:border-box; }
+  .schedule-search { margin:1rem 0 .4rem; }
+  .schedule-scroll-area { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; }
+  @media(max-width:720px) {
+    body:has(.schedule-shell) { overflow:auto; }
+    .schedule-shell { height:auto; min-height:100vh; overflow:visible; grid-template-rows:auto; }
+    .schedule-content { height:auto; min-height:0; overflow:visible; }
+    .schedule-scroll-area { flex:initial; min-height:auto; overflow:visible; }
+  }
 </style>
 <div class="schedule-shell">
   {% include "schedule/_navigation.html" %}
+  <div class="schedule-scroll-area">
 <main class="schedule-main"><section class="schedule-form-card">
       <h1>{% if is_edit %}Edit class{% else %}New class{% endif %}</h1>
       <form method="post">{% csrf_token %}<input type="hidden" name="fallback" value="1"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="date" value="{{ current|date:'Y-m-d' }}">{% for field in form %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% endfor %}<button class="submit" type="submit">Save class</button></form>
       <p><a href="{% url 'schedule:calendar' %}?view={{ view }}&amp;date={{ current|date:'Y-m-d' }}">← Back to calendar</a></p>
       {% if is_edit %}<form method="post" action="{% url 'schedule:class_delete' object.pk %}" onsubmit="return confirm('Delete this class from your schedule?')">{% csrf_token %}<input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="date" value="{{ current|date:'Y-m-d' }}"><button class="delete-class" type="submit">Delete class</button></form>{% endif %}
     </section></main>
+  </div>
   </div>
 </div>
 {% endblock %}

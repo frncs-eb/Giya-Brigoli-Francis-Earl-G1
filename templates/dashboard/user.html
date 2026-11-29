@@ -5,9 +5,9 @@
 
 {% block content %}
 <style>
-  body:has(.dashboard-shell) { background:#f4f6fb; color:#282d38; }
+  body:has(.dashboard-shell) { overflow:hidden; background:#f4f6fb; color:#282d38; }
   body:has(.dashboard-shell) > header { display:none; }
-  .dashboard-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:280px minmax(0,1fr); }
+  .dashboard-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; height:100vh; min-height:100vh; overflow:hidden; display:grid; grid-template-columns:280px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
   .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:2.35rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
   .dash-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
   .brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:#2864e8; }
@@ -19,11 +19,12 @@
   .side-nav a.active { background:#2864e8; color:#fff; box-shadow:0 4px 10px #2864e833; }
   .side-icon { display:grid; width:20px; flex:0 0 20px; place-items:center; }
   .side-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .dashboard-content { min-width:0; }
-  .dash-topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:1rem; min-height:62px; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); backdrop-filter:blur(14px); }
+  .dashboard-content { min-width:0; min-height:0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .dash-topbar { position:sticky; top:0; z-index:10; display:flex; flex:0 0 79px; align-items:center; gap:1rem; width:100%; height:79px; min-height:79px; box-sizing:border-box; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); backdrop-filter:blur(14px); }
   .dash-search { width:min(330px,45vw); display:flex; align-items:center; gap:.5rem; padding:.55rem .75rem; background:#f5f6f8; border:1px solid #eff1f5; border-radius:8px; color:#87909d; }
   .dash-search input { min-width:0; padding:0; border:0; outline:0; background:transparent; color:#343b49; font-size:.82rem; }
   .dash-search input:focus { box-shadow:none; }
+  .dash-scroll-area { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; }
   .topbar-spacer { flex:1; }
   .top-icon { position:relative; display:grid; width:34px; height:34px; place-items:center; border:1px solid var(--line); border-radius:50%; background:#fff; color:#586171; text-decoration:none; }
   .top-icon svg { display:block; width:18px; height:18px; }
@@ -105,7 +106,7 @@
   .dashboard-page .button-link { display:inline-block; padding:.52rem .8rem; border-radius:7px; background:#2864e8; color:#fff; font-size:.72rem; text-decoration:none; }
   .dashboard-page .button-link:hover { background:#1e54cb; }
   @media(max-width:980px) { .dashboard-shell { grid-template-columns:220px minmax(0,1fr); } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  @media(max-width:720px) { .dashboard-shell { grid-template-columns:1fr; } .dash-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; } .dash-sidebar { display:grid; grid-template-columns:1fr auto; gap:.5rem; } .dash-sidebar .side-nav-wrap.mobile-nav { grid-column:1/-1; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; overflow-x:auto; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { flex:0 0 auto; } .dash-sidebar .side-bottom { display:none; } .dash-topbar { position:static; } .content-columns { grid-template-columns:1fr; } }
+  @media(max-width:720px) { body:has(.dashboard-shell) { overflow:auto; } .dashboard-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:1fr; grid-template-rows:auto; } .dashboard-content { height:auto; min-height:0; overflow:visible; } .dash-scroll-area { flex:initial; min-height:auto; overflow:visible; } .dash-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; } .dash-sidebar { display:grid; grid-template-columns:1fr auto; gap:.5rem; } .dash-sidebar .side-nav-wrap.mobile-nav { grid-column:1/-1; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; overflow-x:auto; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { flex:0 0 auto; } .dash-sidebar .side-bottom { display:none; } .dash-topbar { position:static; } .content-columns { grid-template-columns:1fr; } }
   @media(max-width:520px) { .account-name { display:none; } .dashboard-page { width:calc(100% - 1.2rem); margin-top:.8rem; } .welcome-banner { min-height:190px; padding:1.2rem; } .banner-plane { right:-3%; width:66%; } .metric-grid { grid-template-columns:1fr; } .action-dock { width:calc(100% - 1rem); margin-top:-17px; justify-content:flex-start; } .action-dock .dock-label { width:100%; } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .dash-search { width:min(230px,55vw); } }
 </style>
 
@@ -152,6 +153,7 @@
       </details>
     </div>
 
+    <div class="dash-scroll-area">
     <main class="dashboard-page">
       <section class="welcome-banner">
         <svg class="banner-plane" viewBox="0 0 600 180" fill="none" aria-hidden="true"><path d="M23 100 245 79 288 17q7-10 16 0l22 58 210-19q25-2 37 11l-216 43 49 37-7 9-84-28-183 30q-19 3-28-8l151-46-232 8Z" fill="currentColor"/><path d="m230 111 75 12 15 28-12 4-44-22-34 5Z" fill="currentColor" opacity=".65"/></svg>
@@ -210,6 +212,7 @@
         </section>
 </div>
     </main>
+    </div>
   </div>
 </div>
 
