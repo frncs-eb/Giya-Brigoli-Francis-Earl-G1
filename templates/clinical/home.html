@@ -20,10 +20,44 @@
       <button class="clinical-save" type="submit">{% if is_edit %}Save changes{% else %}Save clinical log{% endif %}</button>
     </form>
     {% if is_edit %}
-    <form method="post" class="clinical-delete-form" onsubmit="return confirm('Delete this clinical case? This cannot be undone.');">
+    <form method="post" class="clinical-delete-form">
       {% csrf_token %}
-      <button class="clinical-delete" type="submit" name="action" value="delete">Delete case</button>
+      <input type="hidden" name="action" value="delete">
+      <button class="clinical-delete" type="button" data-clinical-delete-open>Delete case</button>
     </form>
+    <dialog class="clinical-delete-dialog" aria-labelledby="clinical-delete-title" aria-describedby="clinical-delete-description">
+      <div class="clinical-delete-heading">
+        <span class="clinical-delete-icon" aria-hidden="true">!</span>
+        <div>
+          <h2 id="clinical-delete-title">Delete this clinical case?</h2>
+          <p id="clinical-delete-description">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="clinical-delete-actions">
+        <button class="clinical-delete-cancel" type="button" data-clinical-delete-cancel autofocus>Cancel</button>
+        <button class="clinical-delete-confirm" type="button" data-clinical-delete-confirm>Delete case</button>
+      </div>
+    </dialog>
+    <script>
+      (() => {
+        const dialog = document.querySelector('.clinical-delete-dialog');
+        const deleteForm = document.querySelector('.clinical-delete-form');
+        const deleteButton = document.querySelector('[data-clinical-delete-open]');
+        if (!dialog || !deleteForm || !deleteButton) return;
+
+        deleteButton.addEventListener('click', () => {
+          if (!dialog.open) dialog.showModal();
+        });
+        dialog.querySelector('[data-clinical-delete-cancel]').addEventListener('click', () => dialog.close());
+        dialog.querySelector('[data-clinical-delete-confirm]').addEventListener('click', () => {
+          dialog.close();
+          deleteForm.requestSubmit();
+        });
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      })();
+    </script>
     {% endif %}
   </section>
 </div>

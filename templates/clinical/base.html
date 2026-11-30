@@ -95,6 +95,18 @@
   .clinical-delete-form { margin-top:.75rem; }
   .clinical-delete { width:100%; padding:.7rem 1rem; border:1px solid #f1c9cf; border-radius:9px; background:#fff7f8; color:#d83f55; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; }
   .clinical-delete:hover { border-color:#eaa6b0; background:#fff0f2; }
+  .clinical-delete-dialog { width:min(420px,calc(100vw - 2rem)); margin:auto; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .clinical-delete-dialog::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
+  .clinical-delete-heading { display:flex; align-items:flex-start; gap:.85rem; }
+  .clinical-delete-icon { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:12px; background:#fff1f2; color:#c44750; font-size:1.2rem; font-weight:750; }
+  .clinical-delete-heading h2 { margin:.1rem 0 .35rem; color:#283448; font-size:1rem; }
+  .clinical-delete-heading p { margin:0; color:#626e80; font-size:.83rem; line-height:1.5; }
+  .clinical-delete-actions { display:flex; justify-content:flex-end; gap:.55rem; margin-top:1.25rem; }
+  .clinical-delete-actions button { padding:.62rem .9rem; border:1px solid #e1e6ef; border-radius:8px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+  .clinical-delete-cancel { background:#f6f8fc; color:#596579; }
+  .clinical-delete-cancel:hover { background:#eef3ff; }
+  .clinical-delete-confirm { border-color:#c44750; background:#c44750; color:#fff; }
+  .clinical-delete-confirm:hover { background:#ad3540; }
   .clinical-history-table { overflow-x:auto; }
   .clinical-history-table table { width:100%; min-width:620px; border-collapse:collapse; }
   .clinical-history-table th,.clinical-history-table td { padding:.75rem .65rem; border-bottom:1px solid #edf0f5; text-align:left; }
@@ -167,5 +179,14 @@
       if (noResults) noResults.hidden = !query || visibleCount > 0;
     });
   })();
+</script>
+<script>
+  const clinicalMessages = document.querySelector('body:has(.clinical-shell) .messages');
+  if (clinicalMessages) {
+    window.setTimeout(() => {
+      clinicalMessages.classList.add('is-dismissing');
+      window.setTimeout(() => clinicalMessages.remove(), 300);
+    }, 4000);
+  }
 </script>
 {% endblock %}
