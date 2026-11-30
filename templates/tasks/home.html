@@ -81,6 +81,18 @@
   .task-table .task-action-link:hover { border-color:#cbd8f5; background:#eef3ff; color:#2859bd; text-decoration:none; }
   .task-table .task-action-delete { border-color:#f0e1e1; background:#fffafa; color:#a65c62; }
   .task-table .task-action-delete:hover { border-color:#e9c7ca; background:#fff0f1; color:#a8323b; }
+  .tasks-page .task-delete-dialog { width:min(420px,calc(100vw - 2rem)); margin:auto; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .tasks-page .task-delete-dialog::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
+  .tasks-page .task-delete-heading { display:flex; align-items:flex-start; gap:.85rem; }
+  .tasks-page .task-delete-icon { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:12px; background:#fff1f2; color:#c44750; font-size:1.2rem; font-weight:750; }
+  .tasks-page .task-delete-heading h2 { margin:.1rem 0 .35rem; color:#283448; font-size:1rem; }
+  .tasks-page .task-delete-heading p { margin:0; color:#626e80; font-size:.83rem; line-height:1.5; }
+  .tasks-page .task-delete-actions { display:flex; justify-content:flex-end; gap:.55rem; margin-top:1.25rem; }
+  .tasks-page .task-delete-actions button { padding:.62rem .9rem; border:1px solid #e1e6ef; border-radius:8px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+  .tasks-page .task-delete-cancel { background:#f6f8fc !important; color:#596579; }
+  .tasks-page .task-delete-cancel:hover { background:#eef3ff !important; }
+  .tasks-page .task-delete-confirm { border-color:#c44750 !important; background:#c44750 !important; color:#fff; }
+  .tasks-page .task-delete-confirm:hover { background:#ad3540 !important; }
   .task-group { margin-bottom: 1rem; padding: 0; overflow: hidden; }
   .task-group-heading { padding: .8rem 1rem; background: #f7faf7; }
   .task-group-heading h2 { margin: 0; font-size: 1rem; }
@@ -212,7 +224,7 @@
                     <p class="muted">{{ task.due_date|date:"M j, Y, g:i A" }}</p>
                     <div class="task-card-actions">
                       <a href="{% url 'tasks:edit' task.pk %}?next={{ current_url|urlencode }}">Edit</a>
-                      <a href="{% url 'tasks:delete_confirm' task.pk %}?next={{ current_url|urlencode }}">Delete</a>
+                      <a href="{% url 'tasks:delete_confirm' task.pk %}?next={{ current_url|urlencode }}" data-task-delete-trigger data-delete-url="{% url 'tasks:delete' task.pk %}" data-delete-next="{{ current_url }}" data-task-title="{{ task.title }}" data-task-course="{{ task.course }}">Delete</a>
                       <form method="post" action="{% url 'tasks:set_status' task.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ current_url }}"><select class="task-move-select" name="status" aria-label="Move {{ task.title }} to another status" onchange="this.form.submit()">{% for target,label in status_columns %}<option value="{{ target }}"{% if target == task.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
                     </div>
                   </article>
@@ -258,5 +270,48 @@
       </script>
     {% endif %}
   {% endif %}
+  <dialog class="task-delete-dialog" aria-labelledby="task-delete-title" aria-describedby="task-delete-description">
+    <div class="task-delete-heading">
+      <span class="task-delete-icon" aria-hidden="true">!</span>
+      <div>
+        <h2 id="task-delete-title">Delete this task?</h2>
+        <p id="task-delete-description">This action cannot be undone.</p>
+      </div>
+    </div>
+    <form method="post" id="task-delete-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" id="task-delete-next">
+      <div class="task-delete-actions">
+        <button class="task-delete-cancel" type="button" data-task-delete-cancel autofocus>Cancel</button>
+        <button class="task-delete-confirm" type="submit" data-task-delete-confirm>Delete task</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    (() => {
+      const dialog = document.querySelector('.task-delete-dialog');
+      const form = document.getElementById('task-delete-form');
+      if (!dialog || !form) return;
+
+      const title = document.getElementById('task-delete-title');
+      const description = document.getElementById('task-delete-description');
+      const next = document.getElementById('task-delete-next');
+      document.querySelectorAll('[data-task-delete-trigger]').forEach((trigger) => {
+        trigger.addEventListener('click', (event) => {
+          event.preventDefault();
+          title.textContent = 'Delete "' + trigger.dataset.taskTitle + '"?';
+          description.textContent = 'Delete this task for ' + trigger.dataset.taskCourse + '? This action cannot be undone.';
+          form.action = trigger.dataset.deleteUrl;
+          next.value = trigger.dataset.deleteNext;
+          dialog.showModal();
+        });
+      });
+
+      dialog.querySelector('[data-task-delete-cancel]').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    })();
+  </script>
 </div>
 {% endblock %}

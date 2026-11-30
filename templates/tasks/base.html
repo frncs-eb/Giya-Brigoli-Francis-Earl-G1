@@ -78,4 +78,13 @@
     <div class="tasks-scroll-area"><main class="tasks-main">{% block task_content %}{% endblock %}</main></div>
   </div>
 </div>
+<script>
+  const taskMessages = document.querySelector('body:has(.tasks-shell) .messages');
+  if (taskMessages) {
+    window.setTimeout(() => {
+      taskMessages.classList.add('is-dismissing');
+      window.setTimeout(() => taskMessages.remove(), 300);
+    }, 4000);
+  }
+</script>
 {% endblock %}
