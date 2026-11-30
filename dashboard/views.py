@@ -80,22 +80,36 @@ def home(request):
             category['total'] * 100 / month_spent if month_spent else Decimal('0')
         )
 
-    active_allowance = allowance_spending(
-        BudgetAllowance.objects.filter(
-            user=user,
-            start_date__lte=today,
-            end_date__gte=today,
-        )
+    user_allowances = allowance_spending(
+        BudgetAllowance.objects.filter(user=user),
+    )
+    dashboard_allowance = user_allowances.filter(
+        start_date__lte=today,
+        end_date__gte=today,
     ).order_by('-start_date', '-created_at').first()
+    allowance_status = 'active'
+    if dashboard_allowance is None:
+        dashboard_allowance = user_allowances.filter(
+            start_date__gt=today,
+        ).order_by('start_date', '-created_at').first()
+        allowance_status = 'upcoming'
+    if dashboard_allowance is None:
+        dashboard_allowance = user_allowances.order_by(
+            '-end_date',
+            '-created_at',
+        ).first()
+        allowance_status = 'previous'
+
     budget_summary = None
-    if active_allowance:
+    if dashboard_allowance:
         budget_summary = {
-            'allowance': active_allowance,
+            'allowance': dashboard_allowance,
+            'status': allowance_status,
             'progress_percent': min(
-                active_allowance.spent_total * 100 / active_allowance.amount,
+                dashboard_allowance.spent_total * 100 / dashboard_allowance.amount,
                 100,
             ),
-            'used_percent': active_allowance.spent_total * 100 / active_allowance.amount,
+            'used_percent': dashboard_allowance.spent_total * 100 / dashboard_allowance.amount,
         }
     recent_expenses = user_expenses.select_related(
         'category',
