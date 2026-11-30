@@ -1,0 +1,87 @@
+<style>
+  body:has(.dashboard-error-shell) { overflow:hidden; background:#f4f6fb; color:#292e39; }
+  body:has(.dashboard-error-shell) > header { display:none; }
+  .dashboard-error-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:260px minmax(0,1fr); background:#f4f6fb; }
+  .error-sidebar { display:flex; flex-direction:column; gap:2.35rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid var(--line); }
+  .error-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; letter-spacing:-.03em; text-decoration:none; }
+  .error-brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:var(--blue); }
+  .error-nav-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .error-nav { display:grid; gap:.65rem; }
+  .error-nav a { display:flex; align-items:center; gap:.8rem; padding:.78rem .8rem; border-radius:10px; color:#606977; font-size:.92rem; text-decoration:none; }
+  .error-nav a:hover,.error-nav a[aria-current="page"] { background:#eef3ff; color:var(--blue); }
+  .error-nav svg { width:19px; height:19px; flex:0 0 19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .error-content { min-width:0; min-height:100vh; display:flex; flex-direction:column; }
+  .error-topbar { display:flex; flex:0 0 79px; align-items:center; gap:1rem; min-height:79px; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); }
+  .error-topbar-label { color:#303644; font-size:.9rem; font-weight:700; }
+  .error-topbar-spacer { flex:1; }
+  .error-topbar a { padding:.62rem .9rem; border:1px solid #dce5f8; border-radius:8px; background:#f6f8ff; color:var(--blue); font-size:.8rem; font-weight:700; text-decoration:none; }
+  .error-main { flex:1; display:grid; place-items:center; padding:clamp(1.25rem,4vw,3rem); }
+  .error-card { width:min(100%,650px); padding:clamp(1.5rem,4vw,2.75rem); border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.96); text-align:center; box-shadow:0 10px 32px #3442630d; }
+  .error-icon { display:grid; width:58px; height:58px; place-items:center; margin:0 auto 1.1rem; border-radius:17px; background:#eaf1ff; color:var(--blue); }
+  .error-icon svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .error-code { display:inline-flex; margin:0 0 .7rem; padding:.35rem .65rem; border-radius:999px; background:#eef3ff; color:var(--blue); font-size:.7rem; font-weight:750; letter-spacing:.09em; }
+  .error-card h1 { margin:.2rem 0 .65rem; color:#292e39; font-size:clamp(1.65rem,4vw,2.2rem); letter-spacing:-.04em; }
+  .error-card p:not(.error-code) { max-width:32rem; margin:0 auto 1.5rem; color:var(--muted); font-size:.9rem; line-height:1.6; }
+  .error-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.65rem; }
+  .error-actions a { display:inline-block; padding:.72rem .95rem; border:1px solid #e1e6ef; border-radius:8px; background:#fff; color:#596579; font-size:.8rem; font-weight:700; text-decoration:none; }
+  .error-actions a:first-child { border-color:var(--blue); background:var(--blue); color:#fff; }
+  .error-actions a:focus-visible,.error-topbar a:focus-visible,.error-nav a:focus-visible { outline:3px solid #2864e833; outline-offset:2px; }
+  @media(max-width:720px) {
+    body:has(.dashboard-error-shell) { overflow:auto; }
+    .dashboard-error-shell { grid-template-columns:1fr; }
+    .error-sidebar { gap:.7rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid var(--line); }
+    .error-brand { padding:.1rem .3rem; }
+    .error-nav { display:flex; overflow-x:auto; }
+    .error-nav-title { display:none; }
+    .error-nav a { flex:0 0 auto; padding:.65rem .7rem; }
+    .error-content { min-height:calc(100vh - 100px); }
+    .error-topbar { position:static; flex-basis:65px; min-height:65px; }
+    .error-main { min-height:60vh; }
+  }
+</style>
+
+<div class="dashboard-error-shell">
+  <aside class="error-sidebar" aria-label="Dashboard navigation">
+    <a class="error-brand" href="{% url 'dashboard:home' %}"><span class="error-brand-mark">G</span> Giya</a>
+    {% if user.is_staff %}
+      <div>
+        <p class="error-nav-title">Admin</p>
+        <nav class="error-nav" aria-label="Admin dashboard">
+          <a href="{% url 'dashboard:home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>Overview</a>
+          <a href="{% url 'dashboard:manage_users' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20"/></svg>Manage users</a>
+        </nav>
+      </div>
+    {% else %}
+      <div>
+        <p class="error-nav-title">Workspace</p>
+        <nav class="error-nav" aria-label="Workspace">
+          <a href="{% url 'dashboard:home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>Overview</a>
+          <a href="{% url 'budget:home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg>Budget</a>
+          <a href="{% url 'schedule:calendar' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg>Schedule</a>
+          <a href="{% url 'clinical:home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg>Clinical log</a>
+          <a href="{% url 'tasks:home' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>Tasks</a>
+        </nav>
+      </div>
+    {% endif %}
+  </aside>
+
+  <div class="error-content">
+    <header class="error-topbar">
+      <span class="error-topbar-label">{{ page_label }}</span>
+      <span class="error-topbar-spacer"></span>
+      <a href="{% url 'dashboard:home' %}">Back to dashboard</a>
+    </header>
+    <main class="error-main">
+      <section class="error-card" aria-labelledby="dashboard-error-heading">
+        <span class="error-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4M11 7.5v4M11 15h.01"/></svg></span>
+        <p class="error-code">{{ error_code }}</p>
+        <h1 id="dashboard-error-heading">{{ error_heading }}</h1>
+        <p>{{ error_message }}</p>
+        <div class="error-actions">
+          <a href="{% url 'dashboard:home' %}">Back to dashboard</a>
+          <a href="{% url secondary_url %}">{{ secondary_label }}</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

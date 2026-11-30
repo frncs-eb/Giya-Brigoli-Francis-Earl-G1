@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied | Giya{% endblock %}
+
+{% block content %}
+{% include "errors/dashboard_error.html" with page_label="Access denied" error_code="ERROR 403" error_heading="You don't have access to this page" error_message="Your account is signed in, but it doesn't have permission to view this page. Return to your dashboard or contact an administrator if you need access." secondary_url="accounts:profile" secondary_label="View my profile" %}
+{% endblock %}
