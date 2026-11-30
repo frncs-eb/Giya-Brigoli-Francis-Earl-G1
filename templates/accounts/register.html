@@ -53,7 +53,8 @@
         <div class="password-input">
           {{ form.password }}
           <button class="show-password" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="{{ form.password.id_for_label }}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M6.7 6.7C4 8.3 2.5 12 2.5 12s3.3 6 9.5 6c1.7 0 3.2-.4 4.5-1.1"/><path d="M9.8 5.2A10.7 10.7 0 0 1 12 5c6.2 0 9.5 7 9.5 7s-.9 1.8-2.7 3.4"/></svg>
           </button>
         </div>
         {% if form.password.errors %}<div class="form-errors" role="alert">{{ form.password.errors }}</div>{% endif %}
@@ -63,7 +64,8 @@
         <div class="password-input">
           {{ form.confirm_password }}
           <button class="show-password" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="{{ form.confirm_password.id_for_label }}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M6.7 6.7C4 8.3 2.5 12 2.5 12s3.3 6 9.5 6c1.7 0 3.2-.4 4.5-1.1"/><path d="M9.8 5.2A10.7 10.7 0 0 1 12 5c6.2 0 9.5 7 9.5 7s-.9 1.8-2.7 3.4"/></svg>
           </button>
         </div>
         {% if form.confirm_password.errors %}<div class="form-errors" role="alert">{{ form.confirm_password.errors }}</div>{% endif %}
