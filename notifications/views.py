@@ -2,23 +2,36 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from .forms import PreferenceForm
 from .models import Notification, NotificationPreference
 
 @login_required
 def notification_list(request):
-    qs = Notification.objects.filter(user=request.user).order_by('-created_at')
+    user_notifications = Notification.objects.filter(user=request.user)
+    qs = user_notifications.order_by('-created_at')
     category = request.GET.get('category', '')
     unread = request.GET.get('unread') == '1'
+    search = request.GET.get('q', '').strip()
     if category in Notification.Category.values:
         qs = qs.filter(category=category)
     else:
         category = ''
     if unread:
         qs = qs.filter(is_read=False)
-    return render(request, 'notifications/list.html', {'page_obj': Paginator(qs, 20).get_page(request.GET.get('page')), 'category': category, 'unread': unread, 'categories': Notification.Category.choices})
+    if search:
+        qs = qs.filter(title__icontains=search) | qs.filter(message__icontains=search)
+    return render(request, 'notifications/list.html', {
+        'page_obj': Paginator(qs, 20).get_page(request.GET.get('page')),
+        'category': category,
+        'unread': unread,
+        'search': search,
+        'unread_total': user_notifications.filter(is_read=False).count(),
+        'categories': Notification.Category.choices,
+    })
 
 @login_required
 def open_notification(request, pk):
@@ -42,7 +55,10 @@ def mark_read(request, pk):
 @require_POST
 def mark_all_read(request):
     Notification.objects.filter(user=request.user, is_read=False).update(is_read=True, read_at=timezone.now())
-    return redirect('notifications:list')
+    next_url = request.POST.get('next', '')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(next_url)
+    return redirect(reverse('notifications:list'))
 
 @login_required
 @require_POST

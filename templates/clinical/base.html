@@ -135,7 +135,7 @@
     <div class="clinical-topbar">
       <label class="clinical-search"><span aria-hidden="true">&#8981;</span><input id="clinical-search" type="search" placeholder="Search clinical logs..." aria-label="Search clinical logs"></label>
       <span class="clinical-topbar-spacer"></span>
-      <a class="clinical-bell" href="{% url 'notifications:list' %}" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{% if unread_count %}<span class="notification-badge">{{ unread_count }}</span>{% endif %}</a>
+      {% include "notifications/_popover.html" %}
       <details class="clinical-account">
         <summary><span class="clinical-avatar">{% firstof user.first_name|first user.username|first %}</span><span class="clinical-account-name">{% firstof user.get_full_name user.username %}</span><svg class="clinical-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
         <div class="clinical-account-menu">

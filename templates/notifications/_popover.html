@@ -1,0 +1,19 @@
+<div class="notification-menu app-notification-menu">
+  <button type="button" class="notification-toggle app-notification-toggle" aria-label="Notifications" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+    <span class="notification-badge" {% if not unread_count %}hidden{% endif %}>{{ unread_count }}</span>
+  </button>
+  <section class="notification-dropdown app-notification-panel" aria-label="Notifications" hidden>
+    <div class="app-notification-heading"><h2>Notifications</h2><form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" {% if not unread_count %}disabled{% endif %}>Mark all read</button></form></div>
+    <div class="app-notification-tabs" role="group" aria-label="Filter notifications"><button type="button" class="active" data-notification-filter="all" aria-pressed="true">All</button><button type="button" data-notification-filter="unread" aria-pressed="false">Unread</button></div>
+    <div class="app-notification-list">
+      {% for n in latest_notifications %}
+      <a class="notification-entry app-notification-entry {{ n.level|lower }}{% if not n.is_read %} is-unread{% endif %}" data-read="{{ n.is_read|yesno:'true,false' }}" href="{% url 'notifications:open' n.pk %}">
+        <span class="app-notification-dot" aria-hidden="true"></span><span class="app-notification-copy"><strong>{{ n.title }}</strong><small>{{ n.get_category_display }} · {{ n.created_at|timesince }} ago</small><span>{{ n.message }}</span></span>
+      </a>
+      {% empty %}<p class="app-notification-empty app-notification-all-empty">You're all caught up.</p>{% endfor %}
+      <p class="app-notification-empty app-notification-no-unread" hidden>No unread notifications.</p>
+    </div>
+    <a class="app-notification-all" href="{% url 'notifications:list' %}">See all notifications</a>
+  </section>
+</div>
