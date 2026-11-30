@@ -215,6 +215,37 @@ class BudgetViewTests(TestCase):
             f'{reverse("accounts:login")}?next={reverse("budget:home")}',
         )
 
+    def test_allowance_create_shows_success_message_in_budget_toast(self):
+        self.client.force_login(self.user)
+        start = timezone.localdate() + timedelta(days=1)
+        response = self.client.post(
+            reverse('budget:allowance_create'),
+            {
+                'amount': '250.00',
+                'period_type': BudgetAllowance.PeriodType.WEEKLY,
+                'start_date': start.isoformat(),
+                'end_date': (start + timedelta(days=6)).isoformat(),
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, 'Your allowance has been created.')
+        self.assertContains(response, 'body:has(.budget-shell) .messages')
+        self.assertContains(response, 'budgetMessages')
+
+    def test_allowance_detail_uses_in_app_delete_dialog_for_both_record_types(self):
+        allowance = self.make_allowance()
+        self.make_expense(allowance)
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse('budget:allowance_detail', args=(allowance.pk,)),
+        )
+
+        self.assertContains(response, '<dialog class="budget-delete-dialog"', html=False)
+        self.assertContains(response, 'data-confirm-title="Delete allowance?"')
+        self.assertContains(response, 'data-confirm-title="Delete expense?"')
+
     def test_delete_actions_only_delete_on_post(self):
         allowance = self.make_allowance()
         expense = self.make_expense(allowance)
