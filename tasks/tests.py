@@ -152,6 +152,34 @@ class TaskViewTests(TestCase):
         self.assertEqual(delete_response.status_code, 302)
         self.assertFalse(Task.objects.filter(pk=task.pk).exists())
 
+    def test_task_added_message_uses_timed_tasks_toast(self):
+        self.client.login(username="owner", password="pass")
+        response = self.client.post(
+            reverse("tasks:create"),
+            {
+                "course": "Pharmacology",
+                "title": "Quiz 3",
+                "due_date": (timezone.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, "Task added.")
+        self.assertContains(response, "body:has(.tasks-shell) .messages")
+        self.assertContains(response, "taskMessages")
+
+    def test_task_delete_links_use_in_app_confirmation_in_both_views(self):
+        self.client.login(username="owner", password="pass")
+        task = self.make_task()
+        delete_url = reverse("tasks:delete", args=[task.pk])
+
+        for query in ({}, {"view": "board"}):
+            with self.subTest(view=query.get("view", "table")):
+                response = self.client.get(reverse("tasks:home"), query)
+                self.assertContains(response, '<dialog class="task-delete-dialog"', html=False)
+                self.assertContains(response, f'data-delete-url="{delete_url}"')
+                self.assertContains(response, "data-task-delete-trigger")
+
     def test_filters_search_sort_and_summary_are_user_scoped(self):
         now = timezone.now()
         late = self.make_task(title="Late lab", course="Biology", due_date=now - timedelta(days=1))
