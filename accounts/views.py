@@ -11,7 +11,7 @@ from django.shortcuts import redirect, render
 
 class EmailAuthenticationForm(AuthenticationForm):
     username = forms.EmailField(label='Email address', widget=forms.EmailInput(attrs={
-        'autocomplete': 'email', 'placeholder': 'name@example.com',
+        'autocomplete': 'email',
     }))
 
     def clean(self):
