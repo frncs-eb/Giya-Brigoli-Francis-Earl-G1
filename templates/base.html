@@ -84,8 +84,7 @@
         {% include "notifications/_popover.html" %}
         <a href="{% url 'accounts:profile' %}">Profile</a>
         {% if user.is_staff %}
-          <a href="{% url 'admin:auth_user_changelist' %}">Manage Users</a>
-          <a href="{% url 'admin:index' %}">Django Admin</a>
+          <a href="{% url 'dashboard:manage_users' %}">Manage Users</a>
         {% endif %}
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
