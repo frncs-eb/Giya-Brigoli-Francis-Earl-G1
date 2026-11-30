@@ -72,6 +72,16 @@ class ScheduleViewTests(TestCase):
         self.client.force_login(self.user)
         self.assertEqual(self.client.get(reverse('schedule:class_delete', args=[self.obj.pk])).status_code, 405)
 
+    def test_delete_confirmation_uses_in_app_dialog(self):
+        self.client.force_login(self.user)
+        responses = (
+            self.client.get(reverse('schedule:calendar')),
+            self.client.get(reverse('schedule:class_edit', args=[self.obj.pk])),
+        )
+        for response in responses:
+            self.assertContains(response, '<dialog class="schedule-delete-dialog"', html=False)
+            self.assertNotContains(response, 'return confirm(')
+
     def test_calendar_views_filter_users_and_invalid_date(self):
         self.client.force_login(self.user)
         ClassSchedule.objects.create(user=self.other, subject_name='Secret', day_of_week=2, start_time=time(12), end_time=time(13))
