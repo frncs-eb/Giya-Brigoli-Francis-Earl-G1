@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  body:has(.dashboard-shell) { overflow:hidden; background:#f4f6fb; color:#282d38; }
+  body:has(.dashboard-shell) > header { display:none; }
+  body:has(.dashboard-shell) .messages { position:fixed; top:1rem; left:296px; right:1rem; z-index:40; width:auto; margin:0; padding:0; }
+  body:has(.dashboard-shell) .messages li { border:1px solid #d5e4ff; border-radius:10px; background:#edf4ff; color:#315ca8; }
+  .dashboard-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; height:100vh; min-height:100vh; overflow:hidden; display:grid; grid-template-columns:280px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:2.35rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
+  .dash-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
+  .brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:#2864e8; }
+  .side-group-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .side-nav { display:grid; gap:.85rem; }
+  .side-nav-wrap.mobile-nav { display:none; }
+  .side-nav a { display:flex; align-items:center; gap:.8rem; padding:.78rem .8rem; border-radius:10px; color:#606977; font-size:.95rem; text-decoration:none; }
+  .side-nav a:hover { background:#f4f6fa; color:#343b49; }
+  .side-nav a.active { background:#2864e8; color:#fff; box-shadow:0 4px 10px #2864e833; }
+  .side-icon { display:grid; width:20px; flex:0 0 20px; place-items:center; }
+  .side-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .dashboard-content { min-width:0; min-height:0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .dash-topbar { position:sticky; top:0; z-index:10; display:flex; flex:0 0 79px; align-items:center; gap:1rem; width:100%; height:79px; min-height:79px; box-sizing:border-box; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); backdrop-filter:blur(14px); }
+  .dash-search { width:min(330px,45vw); display:flex; align-items:center; gap:.5rem; padding:.55rem .75rem; background:#f5f6f8; border:1px solid #eff1f5; border-radius:8px; color:#87909d; }
+  .dash-search input { min-width:0; width:100%; padding:0; border:0; outline:0; background:transparent; color:#343b49; font-size:.82rem; }
+  .dash-search input:focus { box-shadow:none; }
+  .dash-scroll-area { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; }
+  .topbar-spacer { flex:1; }
+  .account-menu { position:relative; }
+  .dash-user { display:flex; align-items:center; gap:.55rem; padding:.35rem .5rem; border:1px solid transparent; border-radius:12px; color:var(--ink); font-size:.82rem; font-weight:650; cursor:pointer; list-style:none; }
+  .dash-user::-webkit-details-marker { display:none; }
+  .account-menu[open] .dash-user { border-color:#d9ddff; box-shadow:0 0 0 3px #6155ee22; }
+  .account-name { white-space:nowrap; }
+  .account-chevron { width:16px; height:16px; color:#8291a8; transition:transform .15s ease; }
+  .account-menu[open] .account-chevron { transform:rotate(180deg); }
+  .account-dropdown { position:absolute; top:calc(100% + .7rem); right:0; z-index:20; width:min(340px,calc(100vw - 1.5rem)); padding:.8rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 18px 42px #21304a20; }
+  .account-details { padding:.7rem .8rem .9rem; border-bottom:1px solid #edf0f5; }
+  .account-details strong,.account-details span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .account-details strong { color:#283448; font-size:.95rem; }
+  .account-details span { margin-top:.2rem; color:#71809a; font-size:.85rem; }
+  .account-links { display:grid; gap:.15rem; padding:.55rem 0; border-bottom:1px solid #edf0f5; }
+  .account-dropdown a,.account-dropdown button { display:flex; align-items:center; gap:.8rem; width:100%; padding:.68rem .75rem; border:0; border-radius:8px; background:transparent; color:#3f4b60; font:inherit; font-size:.88rem; text-align:left; text-decoration:none; cursor:pointer; }
+  .account-dropdown a:hover,.account-dropdown button:hover { background:#f5f7fb; }
+  .account-dropdown a[aria-current="page"] { background:#eef3ff; color:#2864e8; font-weight:700; }
+  .account-dropdown svg { width:19px; height:19px; flex:0 0 19px; color:#8b9cb5; }
+  .account-dropdown .account-logout { margin-top:.45rem; color:#e4415e; }
+  .account-dropdown .account-logout svg { color:#e4415e; }
+  .avatar { display:grid; width:32px; height:32px; place-items:center; border-radius:50%; background:linear-gradient(135deg,#d6e4ff,#f7dce8); color:#3656a2; font-weight:750; }
+  .profile-page { width:min(100% - 2.4rem,1230px); margin:1.35rem auto 3rem; }
+  .profile-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; max-width:860px; margin:0 auto 1.2rem; }
+  .profile-eyebrow { color:#2864e8; font-size:.69rem; font-weight:750; letter-spacing:.11em; text-transform:uppercase; }
+  .profile-heading h1 { margin:.3rem 0 .25rem; color:#292e39; font-size:clamp(1.6rem,3vw,2rem); letter-spacing:-.045em; }
+  .profile-heading p { margin:0; color:#7b8392; font-size:.84rem; }
+  .profile-layout { display:grid; grid-template-columns:minmax(0,1fr); max-width:860px; margin:0 auto; }
+  .profile-form-card { min-width:0; padding:1.35rem; border:1px solid #e9edf4; border-radius:13px; background:rgba(255,255,255,.96); box-shadow:0 4px 16px #34426308; }
+  .profile-card-heading { display:flex; align-items:center; gap:.75rem; margin-bottom:1.15rem; }
+  .profile-card-icon { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; border-radius:11px; background:#eaf1ff; color:#356add; }
+  .profile-card-icon svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .profile-card-heading h2 { margin:0; color:#303644; font-size:.98rem; }
+  .profile-card-heading p { margin:.2rem 0 0; color:#87909e; font-size:.74rem; }
+  .profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem .9rem; }
+  .profile-field { min-width:0; }
+  .profile-fields label { display:block; margin:0 0 .4rem; color:#414958; font-size:.76rem; font-weight:700; }
+  .profile-fields input { display:block; width:100%; min-height:45px; padding:.68rem .8rem; border:1px solid #dce2ec; border-radius:8px; background:#fff; color:#303644; font-size:.84rem; transition:border-color .15s,box-shadow .15s; }
+  .profile-fields input:focus { outline:0; border-color:#6d93ed; box-shadow:0 0 0 3px #2864e81a; }
+  .profile-fields .errorlist,.profile-form-errors { margin:.35rem 0 0; padding-left:1rem; color:#c44750; font-size:.74rem; }
+  .profile-fields .helptext { display:block; margin:.4rem 0 0; color:#7b8392; font-size:.72rem; line-height:1.45; }
+  .profile-fields .helptext ul { margin:.25rem 0 0; padding-left:1rem; }
+  .profile-fields.password-fields { grid-template-columns:1fr; }
+  .profile-form-actions { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1.3rem; padding-top:1rem; border-top:1px solid #edf0f5; }
+  .profile-form-actions .muted { margin:0; color:#858d9b; font-size:.78rem; }
+  .profile-form-actions a { color:#647084; text-decoration:none; }
+  .profile-form-actions a:hover { color:#2864e8; }
+  .profile-form-actions .back-to-dashboard { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:42px; padding:.65rem .85rem; border:1px solid #e1e6ef; border-radius:8px; background:#fff; color:#596579; font-size:.8rem; font-weight:650; text-decoration:none; transition:border-color .15s,background .15s,color .15s,box-shadow .15s; }
+  .profile-form-actions .back-to-dashboard:hover { border-color:#cbd8f2; background:#f6f8ff; color:#2864e8; box-shadow:0 3px 9px #3442630c; }
+  .profile-form-actions .back-to-dashboard:focus-visible { outline:3px solid #2864e833; outline-offset:2px; }
+  .profile-form-actions .back-to-dashboard svg { width:16px; height:16px; flex:0 0 16px; }
+  .profile-form-actions button { min-height:42px; padding:.65rem 1rem; border-radius:8px; background:#2864e8; font-size:.82rem; }
+  .profile-form-actions button:hover { background:#1e54cb; }
+  .profile-empty { display:none; padding:.75rem 0; color:#7b8392; font-size:.8rem; }
+  @media(max-width:980px) { .dashboard-shell { grid-template-columns:220px minmax(0,1fr); } body:has(.dashboard-shell) .messages { left:236px; } }
+  @media(max-width:720px) {
+    body:has(.dashboard-shell) { overflow:auto; }
+    body:has(.dashboard-shell) .messages { left:1rem; }
+    .dashboard-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:1fr; grid-template-rows:auto; }
+    .dashboard-content { height:auto; min-height:0; overflow:visible; }
+    .dash-scroll-area { flex:initial; min-height:auto; overflow:visible; }
+    .dash-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; }
+    .dash-brand { padding:.1rem .3rem; }
+    .dash-sidebar > .side-nav-wrap { display:none; }
+    .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; }
+    .dash-sidebar { display:grid; grid-template-columns:1fr auto; gap:.5rem; }
+    .dash-sidebar .side-nav-wrap.mobile-nav { grid-column:1/-1; }
+    .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; overflow-x:auto; }
+    .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { flex:0 0 auto; }
+    .dash-topbar { position:static; }
+  }
+  @media(max-width:520px) {
+    .account-name { display:none; }
+    .profile-page { width:calc(100% - 1.2rem); margin-top:.8rem; }
+    .dash-search { width:min(230px,55vw); }
+    .profile-fields { grid-template-columns:1fr; }
+    .profile-form-card { padding:1.1rem; }
+    .profile-form-actions { align-items:stretch; flex-direction:column-reverse; }
+    .profile-form-actions button { width:100%; }
+  }
+</style>
+
+<div class="dashboard-shell">
+  <aside class="dash-sidebar" aria-label="Dashboard navigation">
+    <a class="dash-brand" href="{% url 'dashboard:home' %}"><span class="brand-mark">G</span> Giya</a>
+    {% if user.is_staff %}
+      <div class="side-nav-wrap">
+        <p class="side-group-title">Admin</p>
+        <nav class="side-nav" aria-label="Admin dashboard">
+          <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+          <a href="{% url 'dashboard:manage_users' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20"/></svg></span> Manage all users</a>
+        </nav>
+      </div>
+      <div class="side-nav-wrap mobile-nav">
+        <p class="side-group-title">Admin</p>
+        <nav class="side-nav" aria-label="Admin dashboard mobile navigation">
+          <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+          <a href="{% url 'dashboard:manage_users' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20"/></svg></span> Manage all users</a>
+        </nav>
+      </div>
+    {% else %}
+      <div class="side-nav-wrap">
+        <p class="side-group-title">Workspace</p>
+        <nav class="side-nav">
+          <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+          <a href="{% url 'budget:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
+          <a href="{% url 'schedule:calendar' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
+          <a href="{% url 'clinical:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
+          <a href="{% url 'tasks:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+        </nav>
+      </div>
+      <div class="side-nav-wrap mobile-nav">
+        <p class="side-group-title">Workspace</p>
+        <nav class="side-nav" aria-label="Mobile navigation">
+          <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+          <a href="{% url 'budget:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
+          <a href="{% url 'schedule:calendar' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
+          <a href="{% url 'clinical:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
+          <a href="{% url 'tasks:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+        </nav>
+      </div>
+    {% endif %}
+  </aside>
+
+  <div class="dashboard-content">
+    <div class="dash-topbar">
+      <label class="dash-search"><span aria-hidden="true">⌕</span><input type="search" id="profile-search" placeholder="Search account settings..." aria-label="Search account settings"></label>
+      <span class="topbar-spacer"></span>
+      {% include "notifications/_popover.html" %}
+      <details class="account-menu">
+        <summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
+        <div class="account-dropdown">
+          <div class="account-details"><strong>{% firstof user.get_full_name user.username %}</strong><span>{{ user.email }}</span></div>
+          <div class="account-links">
+            <a href="{% url 'accounts:profile' %}" {% block profile_menu_current %}aria-current="page"{% endblock %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>My Profile</a>
+            <a href="{% url 'accounts:password_change' %}" {% block password_menu_current %}{% endblock %}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>Change Password</a>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="account-logout" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Log out</button></form>
+        </div>
+      </details>
+    </div>
+
+    <div class="dash-scroll-area">
+      <main class="profile-page">
+        <div class="profile-heading">{% block account_heading %}{% endblock %}</div>
+        <div class="profile-layout">
+          {% block account_form %}{% endblock %}
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const search = document.getElementById('profile-search');
+    const fields = [...document.querySelectorAll('.profile-field')];
+    const emptyState = document.getElementById('profile-no-results');
+    if (!search || !emptyState) return;
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      let visibleFields = 0;
+      fields.forEach((field) => {
+        const label = field.querySelector('label');
+        const input = field.querySelector('input');
+        const text = `${label?.textContent || ''} ${input?.value || ''} ${field.querySelector('.helptext')?.textContent || ''}`.toLowerCase();
+        field.hidden = !text.includes(query);
+        if (!field.hidden) visibleFields += 1;
+      });
+      emptyState.style.display = visibleFields ? 'none' : 'block';
+    });
+  })();
+</script>
+{% endblock %}
