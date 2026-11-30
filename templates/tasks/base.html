@@ -15,11 +15,13 @@
   .side-nav a.active { background:#2864e8; color:#fff; box-shadow:0 4px 10px #2864e833; }
   .side-icon { display:grid; width:20px; flex:0 0 20px; place-items:center; }
   .side-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .tasks-content { min-width:0; }
-  .dash-topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:1rem; min-height:62px; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid #e9edf4; backdrop-filter:blur(14px); }
+  .tasks-content { min-width:0; min-height:0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .dash-topbar { position:sticky; top:0; z-index:10; display:flex; flex:0 0 79px; align-items:center; gap:1rem; width:100%; height:79px; min-height:79px; box-sizing:border-box; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid #e9edf4; backdrop-filter:blur(14px); }
+  .tasks-scroll-area { flex:0 0 calc(100vh - 79px); height:calc(100vh - 79px); min-height:0; overflow-y:auto; overflow-x:hidden; }
   .tasks-search { display:flex; align-items:center; gap:.5rem; width:min(330px,45vw); padding:.55rem .75rem; border:1px solid #eff1f5; border-radius:8px; background:#f5f6f8; color:#87909d; }
   .tasks-search input { width:100%; min-width:0; padding:0; border:0; outline:0; background:transparent; color:#343b49; font-size:.82rem; }
   .tasks-search input:focus { box-shadow:none; }
+  .tasks-search > span, .tasks-search input { font-weight:700; }
   .topbar-spacer { flex:1; }
   .top-icon { position:relative; display:grid; width:38px; height:38px; place-items:center; border:1px solid #e9edf4; border-radius:50%; background:#fff; color:#586171; text-decoration:none; }
   .top-icon svg { width:19px; height:19px; }
@@ -63,7 +65,7 @@
   </aside>
   <div class="tasks-content">
     <div class="dash-topbar">
-      <form class="tasks-search" action="{% url 'tasks:home' %}" method="get"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search your tasks..." aria-label="Search tasks"></form>
+      <form class="tasks-search" action="{% url 'tasks:home' %}" method="get"><span aria-hidden="true">&#8981;</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search your tasks..." aria-label="Search tasks"></form>
       <span class="topbar-spacer"></span>
       <a class="top-icon" href="{% url 'notifications:list' %}" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{% if unread_notification_count %}<span class="notification-badge">{{ unread_notification_count }}</span>{% endif %}</a>
       <details class="account-menu"><summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
