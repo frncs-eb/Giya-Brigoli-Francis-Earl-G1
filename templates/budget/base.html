@@ -60,6 +60,18 @@
   .budget-page .budget-action-edit:hover { background:#1e54cb; color:#fff; }
   .budget-page .budget-action-delete { border-color:#f3cbd0; background:#fff4f4; color:#bd414b; }
   .budget-page .budget-action-delete:hover { border-color:#e9aeb5; background:#ffebed; color:#a8333d; }
+  .budget-page .budget-delete-dialog { width:min(420px,calc(100vw - 2rem)); margin:auto; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .budget-page .budget-delete-dialog::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
+  .budget-page .budget-delete-heading { display:flex; align-items:flex-start; gap:.85rem; }
+  .budget-page .budget-delete-icon { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:12px; background:#fff1f2; color:#c44750; font-size:1.2rem; font-weight:750; }
+  .budget-page .budget-delete-heading h2 { margin:.1rem 0 .35rem; color:#283448; font-size:1rem; }
+  .budget-page .budget-delete-heading p { margin:0; color:#626e80; font-size:.83rem; line-height:1.5; }
+  .budget-page .budget-delete-actions { display:flex; justify-content:flex-end; gap:.55rem; margin-top:1.25rem; }
+  .budget-page .budget-delete-actions button { padding:.62rem .9rem; border:1px solid #e1e6ef; border-radius:8px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+  .budget-page .budget-delete-cancel { background:#f6f8fc; color:#596579; }
+  .budget-page .budget-delete-cancel:hover { background:#eef3ff; }
+  .budget-page .budget-delete-confirm { border-color:#c44750; background:#c44750; color:#fff; }
+  .budget-page .budget-delete-confirm:hover { background:#ad3540; }
   .budget-page .budget-expenses-panel { padding:1.5rem; }
   .budget-page .budget-expenses-panel > .budget-head { margin-bottom:.75rem; }
   .budget-page .budget-expenses-panel > .budget-head h2 { margin:0; color:#303644; font-size:1.45rem; letter-spacing:-.025em; }
@@ -177,5 +189,14 @@
       blocks.forEach(block => { block.hidden = query && !block.textContent.toLowerCase().includes(query); });
     });
   })();
+</script>
+<script>
+  const budgetMessages = document.querySelector('body:has(.budget-shell) .messages');
+  if (budgetMessages) {
+    window.setTimeout(() => {
+      budgetMessages.classList.add('is-dismissing');
+      window.setTimeout(() => budgetMessages.remove(), 300);
+    }, 4000);
+  }
 </script>
 {% endblock %}
