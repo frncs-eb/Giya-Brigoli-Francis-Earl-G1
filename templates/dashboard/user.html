@@ -177,7 +177,20 @@
         <div class="metric-grid">
           <article class="metric-card"><span class="metric-label">Spent today</span><strong class="metric-number">{{ today_spent|money }}</strong><span class="metric-note">{{ today|date:"M j, Y" }}</span></article>
           <article class="metric-card"><span class="metric-label">Spent this month</span><strong class="metric-number">{{ month_spent|money }}</strong><span class="metric-note">Month to date</span></article>
-          <article class="metric-card"><span class="metric-label">Budget remaining</span>{% if budget_summary %}<strong class="metric-number">{{ budget_summary.allowance.remaining|money }}</strong><div class="dash-progress{% if budget_summary.allowance.remaining < 0 %} over{% endif %}"><span style="width:{{ budget_summary.progress_percent }}%"></span></div><span class="metric-note">{{ budget_summary.allowance.spent_total|money }} of {{ budget_summary.allowance.amount|money }} used</span>{% else %}<strong class="metric-number">—</strong><a class="metric-note" href="{% url 'budget:allowance_create' %}">Set up an allowance</a>{% endif %}</article>
+          <article class="metric-card">
+            {% if budget_summary %}
+              <span class="metric-label">{% if budget_summary.status == 'active' %}Budget remaining{% elif budget_summary.status == 'upcoming' %}Upcoming allowance{% else %}Latest allowance{% endif %}</span>
+              <strong class="metric-number">{{ budget_summary.allowance.remaining|money }}</strong>
+              <div class="dash-progress{% if budget_summary.allowance.remaining < 0 %} over{% endif %}"><span style="width:{{ budget_summary.progress_percent }}%"></span></div>
+              <span class="metric-note">{{ budget_summary.allowance.start_date|date:"M j, Y" }} – {{ budget_summary.allowance.end_date|date:"M j, Y" }}</span>
+              <span class="metric-note">{{ budget_summary.allowance.spent_total|money }} of {{ budget_summary.allowance.amount|money }} used</span>
+            {% else %}
+              <span class="metric-label">Budget remaining</span>
+              <strong class="metric-number">—</strong>
+              <span class="metric-note">No active allowance</span>
+              <a class="metric-note" href="{% url 'budget:allowance_create' %}">Set up an allowance</a>
+            {% endif %}
+          </article>
         </div>
       </section>
 
