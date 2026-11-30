@@ -14,7 +14,7 @@
       </div>
       <div class="budget-detail-actions">
         <a class="budget-action-edit" href="{% url 'budget:allowance_edit' allowance.pk %}">Edit allowance</a>
-        <a class="budget-action-delete" href="{% url 'budget:allowance_delete' allowance.pk %}">Delete</a>
+        <a class="budget-action-delete" href="{% url 'budget:allowance_delete' allowance.pk %}" data-budget-delete-trigger data-confirm-title="Delete allowance?" data-confirm-message="This will permanently delete the {{ allowance.get_period_type_display|lower }} allowance and its expenses." data-confirm-action="Delete allowance">Delete</a>
       </div>
     </div>
     <div class="budget-stats">
@@ -46,7 +46,7 @@
               <td>{{ expense.category.name }}</td>
               <td>{{ expense.amount|money }}</td>
               <td>
-                <span class="budget-expense-actions"><a class="budget-action-edit" href="{% url 'budget:expense_edit' expense.pk %}">Edit</a><a class="budget-action-delete" href="{% url 'budget:expense_delete' expense.pk %}">Delete</a></span>
+                <span class="budget-expense-actions"><a class="budget-action-edit" href="{% url 'budget:expense_edit' expense.pk %}">Edit</a><a class="budget-action-delete" href="{% url 'budget:expense_delete' expense.pk %}" data-budget-delete-trigger data-confirm-title="Delete expense?" data-confirm-message="Delete {{ expense.item_name }} ({{ expense.amount|money }})?" data-confirm-action="Delete expense">Delete</a></span>
               </td>
             </tr>
           {% empty %}
@@ -57,5 +57,47 @@
     </div>
   </section>
 
+  <dialog class="budget-delete-dialog" aria-labelledby="budget-delete-title" aria-describedby="budget-delete-description">
+    <div class="budget-delete-heading">
+      <span class="budget-delete-icon" aria-hidden="true">!</span>
+      <div>
+        <h2 id="budget-delete-title">Delete this item?</h2>
+        <p id="budget-delete-description">This action cannot be undone.</p>
+      </div>
+    </div>
+    <form method="post" id="budget-delete-form">
+      {% csrf_token %}
+      <div class="budget-delete-actions">
+        <button class="budget-delete-cancel" type="button" data-budget-delete-cancel autofocus>Cancel</button>
+        <button class="budget-delete-confirm" type="submit" data-budget-delete-confirm>Delete</button>
+      </div>
+    </form>
+  </dialog>
 </main>
+<script>
+  (() => {
+    const dialog = document.querySelector('.budget-delete-dialog');
+    const form = document.getElementById('budget-delete-form');
+    if (!dialog || !form) return;
+
+    const title = document.getElementById('budget-delete-title');
+    const description = document.getElementById('budget-delete-description');
+    const confirmButton = dialog.querySelector('[data-budget-delete-confirm]');
+    document.querySelectorAll('[data-budget-delete-trigger]').forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        title.textContent = trigger.dataset.confirmTitle;
+        description.textContent = trigger.dataset.confirmMessage;
+        confirmButton.textContent = trigger.dataset.confirmAction;
+        form.action = trigger.href;
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('[data-budget-delete-cancel]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
 {% endblock %}
