@@ -1,0 +1,49 @@
+<dialog class="schedule-delete-dialog" aria-labelledby="schedule-delete-title" aria-describedby="schedule-delete-description">
+  <div class="schedule-delete-heading">
+    <span class="schedule-delete-icon" aria-hidden="true">!</span>
+    <div>
+      <h2 id="schedule-delete-title">Delete this class?</h2>
+      <p id="schedule-delete-description">This will remove the class from your schedule.</p>
+    </div>
+  </div>
+  <div class="schedule-delete-actions">
+    <button class="schedule-delete-cancel" type="button" data-cancel-schedule-delete autofocus>Cancel</button>
+    <button class="schedule-delete-confirm" type="button" data-confirm-schedule-delete>Delete class</button>
+  </div>
+</dialog>
+<script>
+(() => {
+  const dialog = document.querySelector('.schedule-delete-dialog');
+  if (!dialog) return;
+
+  let pendingForm = null;
+  let confirmedForm = null;
+  document.querySelectorAll('[data-schedule-delete-form]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      if (confirmedForm === form) {
+        confirmedForm = null;
+        return;
+      }
+      event.preventDefault();
+      pendingForm = form;
+      if (!dialog.open) dialog.showModal();
+    });
+  });
+
+  dialog.querySelector('[data-cancel-schedule-delete]').addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-confirm-schedule-delete]').addEventListener('click', () => {
+    if (!pendingForm) return;
+    const form = pendingForm;
+    pendingForm = null;
+    confirmedForm = form;
+    dialog.close();
+    form.requestSubmit();
+  });
+  dialog.addEventListener('close', () => {
+    pendingForm = null;
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+})();
+</script>
