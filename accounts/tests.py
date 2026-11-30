@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
 
 class AccountFlowTests(TestCase):
@@ -38,3 +39,48 @@ class AccountFlowTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(get_user_model().objects.filter(username='giya-user').exists())
+
+    def test_profile_update_shows_timed_account_toast(self):
+        user = get_user_model().objects.create_user(
+            username='giya-user',
+            password='StrongPass!234',
+            email='old@example.com',
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse('accounts:profile'),
+            {
+                'username': 'giya-user',
+                'first_name': 'Giya',
+                'last_name': 'User',
+                'email': 'new@example.com',
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, 'Your profile has been updated.')
+        self.assertContains(response, 'body:has(.dashboard-shell) .messages')
+        self.assertContains(response, 'accountMessages')
+
+    def test_password_change_shows_timed_account_toast(self):
+        user = get_user_model().objects.create_user(
+            username='giya-user',
+            password='StrongPass!234',
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(
+            reverse('accounts:password_change'),
+            {
+                'old_password': 'StrongPass!234',
+                'new_password1': 'NewStrongPass!567',
+                'new_password2': 'NewStrongPass!567',
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, 'Your password has been updated.')
+        self.assertContains(response, 'body:has(.dashboard-shell) .messages')
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('NewStrongPass!567'))
