@@ -6,39 +6,52 @@ from django.urls import reverse
 class AccountFlowTests(TestCase):
     def test_registration_creates_user_and_signs_them_in(self):
         response = self.client.post(
-            '/register/',
-            {'username': 'giya-user', 'password1': 'StrongPass!234', 'password2': 'StrongPass!234'},
+            reverse('accounts:register'),
+            {
+                'first_name': 'Giya',
+                'last_name': 'User',
+                'email': 'giya@example.com',
+                'password': 'StrongPass!234',
+                'confirm_password': 'StrongPass!234',
+            },
         )
 
-        self.assertRedirects(response, '/dashboard/')
-        self.assertTrue(get_user_model().objects.filter(username='giya-user').exists())
+        self.assertRedirects(response, reverse('dashboard:home'))
+        self.assertTrue(get_user_model().objects.filter(email='giya@example.com').exists())
         self.assertIn('_auth_user_id', self.client.session)
 
     def test_login_and_logout(self):
         user = get_user_model().objects.create_user(
-            username='giya-user',
+            username='giya@example.com',
+            email='giya@example.com',
             password='StrongPass!234',
         )
 
         response = self.client.post(
-            '/login/',
-            {'username': user.username, 'password': 'StrongPass!234'},
+            reverse('accounts:login'),
+            {'username': user.email, 'password': 'StrongPass!234'},
         )
-        self.assertRedirects(response, '/dashboard/')
+        self.assertRedirects(response, reverse('dashboard:home'))
         self.assertIn('_auth_user_id', self.client.session)
 
-        response = self.client.post('/logout/')
-        self.assertRedirects(response, '/login/')
+        response = self.client.post(reverse('accounts:logout'))
+        self.assertRedirects(response, reverse('accounts:login'))
         self.assertNotIn('_auth_user_id', self.client.session)
 
     def test_registration_rejects_mismatched_passwords(self):
         response = self.client.post(
-            '/register/',
-            {'username': 'giya-user', 'password1': 'StrongPass!234', 'password2': 'DifferentPass!234'},
+            reverse('accounts:register'),
+            {
+                'first_name': 'Giya',
+                'last_name': 'User',
+                'email': 'giya@example.com',
+                'password': 'StrongPass!234',
+                'confirm_password': 'DifferentPass!234',
+            },
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(get_user_model().objects.filter(username='giya-user').exists())
+        self.assertFalse(get_user_model().objects.filter(email='giya@example.com').exists())
 
     def test_profile_update_shows_timed_account_toast(self):
         user = get_user_model().objects.create_user(

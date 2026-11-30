@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import sys
 import os
 from pathlib import Path
 
@@ -86,7 +87,7 @@ WSGI_APPLICATION = 'Giya.wsgi.application'
 # Database: use Supabase PostgreSQL when DATABASE_URL is configured, otherwise
 # keep SQLite available for a fresh local setup and automated tests.
 DATABASE_URL = env("DATABASE_URL", default="").strip()
-if DATABASE_URL:
+if DATABASE_URL and "test" not in sys.argv:
     DATABASES = {"default": env.db("DATABASE_URL")}
     DATABASES["default"].setdefault("OPTIONS", {}).setdefault("sslmode", "require")
 else:

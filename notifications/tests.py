@@ -65,7 +65,7 @@ class DashboardReminderTests(TestCase):
             self.assertContains(response,"You're all caught up")
             Notification.objects.create(user=self.user,category='SYSTEM',level='INFO',title='A reminder',message='Test',dedupe_key='dash')
             response=self.client.get(reverse('dashboard:home'))
-        self.assertContains(response,'Reminders')
+        self.assertContains(response,'Notifications')
         self.assertContains(response,'A reminder')
 
 @skipUnless(apps.is_installed('tasks'), 'tasks app is not installed')
