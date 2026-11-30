@@ -21,6 +21,7 @@
   .tasks-search { display:flex; align-items:center; gap:.5rem; width:min(330px,45vw); padding:.55rem .75rem; border:1px solid #eff1f5; border-radius:8px; background:#f5f6f8; color:#87909d; }
   .tasks-search input { width:100%; min-width:0; padding:0; border:0; outline:0; background:transparent; color:#343b49; font-size:.82rem; }
   .tasks-search input:focus { box-shadow:none; }
+  .tasks-search > span, .tasks-search input { font-weight:700; }
   .topbar-spacer { flex:1; }
   .top-icon { position:relative; display:grid; width:38px; height:38px; place-items:center; border:1px solid #e9edf4; border-radius:50%; background:#fff; color:#586171; text-decoration:none; }
   .top-icon svg { width:19px; height:19px; }
@@ -64,7 +65,7 @@
   </aside>
   <div class="tasks-content">
     <div class="dash-topbar">
-      <form class="tasks-search" action="{% url 'tasks:home' %}" method="get"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search your tasks..." aria-label="Search tasks"></form>
+      <form class="tasks-search" action="{% url 'tasks:home' %}" method="get"><span aria-hidden="true">&#8981;</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search your tasks..." aria-label="Search tasks"></form>
       <span class="topbar-spacer"></span>
       {% include "notifications/_popover.html" %}
       <details class="account-menu"><summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
