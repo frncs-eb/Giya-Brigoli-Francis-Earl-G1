@@ -5,20 +5,28 @@ from django.urls import reverse
 
 class DashboardAccessTests(TestCase):
     def test_dashboard_requires_login_and_redirects_back(self):
-        response = self.client.get('/dashboard/')
+        dashboard_url = reverse('dashboard:home')
+        response = self.client.get(dashboard_url)
 
-        self.assertRedirects(response, '/login/?next=/dashboard/')
-
-    def test_signed_in_user_can_open_dashboard(self):
-        self.client.post(
-            '/register/',
-            {'username': 'giya-user', 'password1': 'StrongPass!234', 'password2': 'StrongPass!234'},
+        self.assertRedirects(
+            response,
+            f"{reverse('accounts:login')}?next={dashboard_url}",
         )
 
-        response = self.client.get('/dashboard/')
+    def test_signed_in_user_can_open_dashboard(self):
+        user = get_user_model().objects.create_user(
+            username='giya@example.com',
+            email='giya@example.com',
+            first_name='Giya',
+            last_name='User',
+            password='StrongPass!234',
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse('dashboard:home'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Welcome to Giya, giya-user!')
+        self.assertEqual(response.context['user'], user)
 
 
 class StaffUserManagementTests(TestCase):
