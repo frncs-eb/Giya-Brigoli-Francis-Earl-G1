@@ -66,6 +66,15 @@
   .profile-fields .helptext { display:block; margin:.4rem 0 0; color:#7b8392; font-size:.72rem; line-height:1.45; }
   .profile-fields .helptext ul { margin:.25rem 0 0; padding-left:1rem; }
   .profile-fields.password-fields { grid-template-columns:1fr; }
+  .password-input { position:relative; }
+  .profile-fields .password-input input { padding-right:3rem; }
+  .password-visibility { position:absolute; top:50%; right:.5rem; display:grid; width:32px; height:32px; place-items:center; padding:0; transform:translateY(-50%); border:0; border-radius:7px; background:transparent; color:#687483; cursor:pointer; }
+  .password-visibility:hover { background:#eef3ff; color:#2864e8; }
+  .password-visibility:focus-visible { outline:3px solid #2864e833; outline-offset:2px; }
+  .password-visibility svg { width:17px; height:17px; }
+  .password-visibility .eye-off { display:none; }
+  .password-visibility[aria-pressed="true"] .eye-on { display:none; }
+  .password-visibility[aria-pressed="true"] .eye-off { display:block; }
   .profile-form-actions { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-top:1.3rem; padding-top:1rem; border-top:1px solid #edf0f5; }
   .profile-form-actions .muted { margin:0; color:#858d9b; font-size:.78rem; }
   .profile-form-actions a { color:#647084; text-decoration:none; }
