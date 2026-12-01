@@ -10,10 +10,22 @@ logger=logging.getLogger(__name__)
 
 def generate_for_user(user, now=None):
     now=timezone.localtime(now or timezone.now()); today=now.date(); prefs,_=NotificationPreference.objects.get_or_create(user=user); made=0; data_present=False
-    def add(category,level,title,message,key,link=''):
+    def add(category,level,title,message,key,link='',deadline_at=None):
         nonlocal made
         if not getattr(prefs,category.lower(),True): return
-        _,created=Notification.objects.get_or_create(user=user,dedupe_key=key,defaults={'category':category,'level':level,'title':title[:120],'message':message[:255],'link':link[:200]})
+        notification,created=Notification.objects.get_or_create(
+            user=user,
+            dedupe_key=key,
+            defaults={'category':category,'level':level,'title':title[:120],'message':message[:255],'link':link[:200],'deadline_at':deadline_at},
+        )
+        if not created:
+            updates=[]
+            for field,value in (('category',category),('level',level),('title',title[:120]),('message',message[:255]),('link',link[:200]),('deadline_at',deadline_at)):
+                if getattr(notification,field)!=value:
+                    setattr(notification,field,value)
+                    updates.append(field)
+            if updates:
+                notification.save(update_fields=updates)
         made+=int(created)
     if apps.is_installed('budget'):
       try:
@@ -44,12 +56,25 @@ def generate_for_user(user, now=None):
       try:
         from tasks.models import Task
         tasks=Task.objects.filter(user=user,status__in=['NOT_STARTED','IN_PROGRESS']); data_present |= Task.objects.filter(user=user).exists()
+        active_task_keys=set()
         for t in tasks:
           delta=t.due_date-now
           from django.urls import reverse
           link=reverse('tasks:home')
-          if delta.total_seconds()>0 and delta<=timedelta(hours=3): add('TASK','DANGER',f'Due soon: {t.title}',f'{t.title} for {t.course} is due within 3 hours.',f'task:{t.pk}:urgent',link)
-          elif delta.total_seconds()>0 and delta<=timedelta(hours=48): add('TASK','WARNING',f'Task due soon: {t.title}',f'{t.title} for {t.course} is due within 48 hours.',f'task:{t.pk}:soon',link)
+          if delta.total_seconds()>0 and delta<=timedelta(hours=48):
+            due_at=timezone.localtime(t.due_date,timezone.get_current_timezone())
+            deadline_label=due_at.strftime('%b %d, %Y at %I:%M %p')
+            if delta<=timedelta(hours=3):
+              key=f'task:{t.pk}:urgent'
+              add('TASK','DANGER',f'Due soon: {t.title}',f'{t.title} for {t.course} is due on {deadline_label}.',key,link,t.due_date)
+            else:
+              key=f'task:{t.pk}:soon'
+              add('TASK','WARNING',f'Task due soon: {t.title}',f'{t.title} for {t.course} is due on {deadline_label}.',key,link,t.due_date)
+            active_task_keys.add(key)
+        stale_task_notifications=Notification.objects.filter(user=user,category='TASK',dedupe_key__startswith='task:')
+        for task_notification in stale_task_notifications:
+          if task_notification.dedupe_key not in active_task_keys:
+            task_notification.delete()
         for done_task in Task.objects.filter(user=user,status='DONE'):
           Notification.objects.filter(user=user,dedupe_key__startswith=f'task:{done_task.pk}:').delete()
       except Exception: logger.exception('Task reminder source failed for user %s',user.pk)

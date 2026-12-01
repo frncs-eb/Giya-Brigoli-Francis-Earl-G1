@@ -130,13 +130,124 @@
   </header>
   <div class="notification-toast" role="status" aria-live="polite"></div>
   {% if user.is_authenticated %}<script>
-  document.addEventListener('DOMContentLoaded',()=>{(()=>{const toggles=[...document.querySelectorAll('.app-notification-toggle')];const toast=document.querySelector('.notification-toast');toggles.forEach((button)=>{const menu=button.closest('.notification-menu');const panel=menu&&menu.querySelector('.app-notification-panel');if(!panel)return;button.addEventListener('click',()=>{const open=panel.hidden;panel.hidden=!open;panel.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open))});menu.querySelectorAll('[data-notification-filter]').forEach((filter)=>filter.addEventListener('click',()=>{const unreadOnly=filter.dataset.notificationFilter==='unread';menu.querySelectorAll('[data-notification-filter]').forEach((item)=>{const active=item===filter;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active))});const entries=[...panel.querySelectorAll('.app-notification-entry')];entries.forEach((entry)=>{entry.hidden=unreadOnly&&entry.dataset.read==='true'});const empty=panel.querySelector('.app-notification-no-unread');if(empty)empty.hidden=!unreadOnly||entries.some((entry)=>!entry.hidden);const allEmpty=panel.querySelector('.app-notification-all-empty');if(allEmpty)allEmpty.hidden=unreadOnly}));});document.addEventListener('click',(event)=>{toggles.forEach((button)=>{const menu=button.closest('.notification-menu');const panel=menu&&menu.querySelector('.app-notification-panel');if(panel&&!menu.contains(event.target)){panel.hidden=true;panel.classList.remove('open');button.setAttribute('aria-expanded','false')}})});document.addEventListener('keydown',(event)=>{if(event.key==='Escape')toggles.forEach((button)=>{const panel=button.closest('.notification-menu')?.querySelector('.app-notification-panel');if(panel){panel.hidden=true;panel.classList.remove('open');button.setAttribute('aria-expanded','false')}})});let count=Number(document.querySelector('.app-notification-toggle .notification-badge')?.textContent)||0;setInterval(async()=>{try{const response=await fetch("{% url 'notifications:poll' %}",{headers:{'X-Requested-With':'XMLHttpRequest'}});const data=await response.json();document.querySelectorAll('.app-notification-toggle .notification-badge').forEach((badge)=>{badge.textContent=data.unread;badge.hidden=data.unread===0});if(data.unread>count&&data.latest.length&&toast){toast.textContent=data.latest[0].title;toast.style.display='block';setTimeout(()=>toast.style.display='none',5000)}count=data.unread}catch(error){}},60000)})();});
+    document.addEventListener('DOMContentLoaded', () => {
+      const toggles = [...document.querySelectorAll('.app-notification-toggle')];
+      const accountMenus = [...document.querySelectorAll('.account-menu')];
+      const toast = document.querySelector('.notification-toast');
+
+      const closeNotificationPanels = () => {
+        toggles.forEach((button) => {
+          const menu = button.closest('.notification-menu');
+          const panel = menu && menu.querySelector('.app-notification-panel');
+          if (!panel) return;
+          panel.hidden = true;
+          panel.classList.remove('open');
+          button.setAttribute('aria-expanded', 'false');
+        });
+      };
+
+      toggles.forEach((button) => {
+        const menu = button.closest('.notification-menu');
+        const panel = menu && menu.querySelector('.app-notification-panel');
+        if (!panel) return;
+
+        button.addEventListener('click', () => {
+          accountMenus.forEach((accountMenu) => accountMenu.removeAttribute('open'));
+          const open = panel.hidden;
+          panel.hidden = !open;
+          panel.classList.toggle('open', open);
+          button.setAttribute('aria-expanded', String(open));
+        });
+
+        menu.querySelectorAll('[data-notification-filter]').forEach((filter) => {
+          filter.addEventListener('click', () => {
+            const unreadOnly = filter.dataset.notificationFilter === 'unread';
+            menu.querySelectorAll('[data-notification-filter]').forEach((item) => {
+              const active = item === filter;
+              item.classList.toggle('active', active);
+              item.setAttribute('aria-pressed', String(active));
+            });
+            const entries = [...panel.querySelectorAll('.app-notification-entry')];
+            entries.forEach((entry) => {
+              entry.hidden = unreadOnly && entry.dataset.read === 'true';
+            });
+            const empty = panel.querySelector('.app-notification-no-unread');
+            if (empty) empty.hidden = !unreadOnly || entries.some((entry) => !entry.hidden);
+            const allEmpty = panel.querySelector('.app-notification-all-empty');
+            if (allEmpty) allEmpty.hidden = unreadOnly;
+          });
+        });
+      });
+
+      document.addEventListener('click', (event) => {
+        if (accountMenus.some((accountMenu) => accountMenu.contains(event.target))) {
+          closeNotificationPanels();
+        }
+        toggles.forEach((button) => {
+          const menu = button.closest('.notification-menu');
+          const panel = menu && menu.querySelector('.app-notification-panel');
+          if (panel && !menu.contains(event.target)) {
+            panel.hidden = true;
+            panel.classList.remove('open');
+            button.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeNotificationPanels();
+      });
+
+      let count = Number(document.querySelector('.app-notification-toggle .notification-badge')?.textContent) || 0;
+      window.setInterval(async () => {
+        try {
+          const response = await fetch("{% url 'notifications:poll' %}", {
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+          });
+          const data = await response.json();
+          document.querySelectorAll('.app-notification-toggle .notification-badge').forEach((badge) => {
+            badge.textContent = data.unread;
+            badge.hidden = data.unread === 0;
+          });
+          if (data.unread > count && data.latest.length && toast) {
+            toast.textContent = data.latest[0].title;
+            toast.style.display = 'block';
+            window.setTimeout(() => { toast.style.display = 'none'; }, 5000);
+          }
+          count = data.unread;
+        } catch (error) {
+          console.error('Could not refresh notification count.', error);
+        }
+      }, 60000);
+    });
   </script>{% endif %}
   {% if messages %}
     <ul class="messages" aria-live="polite">
       {% for message in messages %}<li>{{ message }}</li>{% endfor %}
     </ul>
   {% endif %}
+  <script>
+    (() => {
+      const updateCountdowns = () => {
+        document.querySelectorAll('.notification-countdown[data-deadline]').forEach((element) => {
+          const remaining = Math.max(0, new Date(element.dataset.deadline).getTime() - Date.now());
+          const totalSeconds = Math.floor(remaining / 1000);
+          const days = Math.floor(totalSeconds / 86400);
+          const hours = Math.floor((totalSeconds % 86400) / 3600);
+          const minutes = Math.floor((totalSeconds % 3600) / 60);
+          const seconds = totalSeconds % 60;
+          const parts = [];
+          if (days) parts.push(days + 'd');
+          if (days || hours) parts.push(hours + 'h');
+          if (days || hours || minutes) parts.push(minutes + 'm');
+          parts.push(seconds + 's');
+          element.textContent = totalSeconds ? '(' + parts.join(' ') + ' remaining)' : '(deadline reached)';
+        });
+      };
+      updateCountdowns();
+      window.setInterval(updateCountdowns, 1000);
+    })();
+  </script>
   {% block content %}{% endblock %}
 </body>
 </html>
