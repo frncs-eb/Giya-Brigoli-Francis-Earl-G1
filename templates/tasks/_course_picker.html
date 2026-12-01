@@ -1,0 +1,27 @@
+<div class="task-course-picker" data-course-picker>
+  <div class="task-course-input-wrap">
+    {{ field }}
+    <button class="task-course-toggle" type="button" aria-label="Show course suggestions" aria-expanded="false" aria-controls="task-course-list">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    </button>
+  </div>
+  <div class="task-course-menu" id="task-course-list" role="listbox" aria-label="Course suggestions" hidden>
+    {% if scheduled_courses %}
+      <div data-course-group role="group" aria-label="From your schedule">
+        <div class="task-course-group-label" aria-hidden="true">From your schedule</div>
+        {% for course in scheduled_courses %}
+          <button class="task-course-option" type="button" role="option" aria-selected="false" data-course-option>{{ course }}</button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if previous_courses %}
+      <div data-course-group role="group" aria-label="Previously used courses">
+        <div class="task-course-group-label" aria-hidden="true">Previously used</div>
+        {% for course in previous_courses %}
+          <button class="task-course-option" type="button" role="option" aria-selected="false" data-course-option>{{ course }}</button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <div class="task-course-empty" role="status" hidden>No matching suggestions. You can still enter a course.</div>
+  </div>
+</div>

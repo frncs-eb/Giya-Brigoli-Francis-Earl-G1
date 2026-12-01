@@ -1,10 +1,12 @@
-from datetime import timedelta
+from datetime import time, timedelta
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+
+from schedule.models import ClassSchedule
 
 from .models import Task
 
@@ -151,6 +153,63 @@ class TaskViewTests(TestCase):
         delete_response = self.client.post(reverse("tasks:delete", args=[task.pk]))
         self.assertEqual(delete_response.status_code, 302)
         self.assertFalse(Task.objects.filter(pk=task.pk).exists())
+
+    def test_course_picker_includes_scheduled_classes_and_keeps_free_text(self):
+        self.client.login(username="owner", password="pass")
+        ClassSchedule.objects.create(
+            user=self.user,
+            subject_name="Community Health",
+            day_of_week=1,
+            start_time=time(9),
+            end_time=time(10),
+        )
+        ClassSchedule.objects.create(
+            user=self.user,
+            subject_name="Community Health",
+            day_of_week=2,
+            start_time=time(9),
+            end_time=time(10),
+        )
+        ClassSchedule.objects.create(
+            user=self.user,
+            subject_name=" Community Health ",
+            day_of_week=3,
+            start_time=time(9),
+            end_time=time(10),
+        )
+
+        response = self.client.get(reverse("tasks:home"))
+        self.assertContains(response, "From your schedule")
+        self.assertContains(response, "Community Health")
+        self.assertEqual(response.content.decode().count(">Community Health</button>"), 1)
+        self.assertContains(response, 'role="combobox"')
+        self.assertContains(response, 'type="hidden" name="due_date"')
+        self.assertContains(response, "Select date and time")
+        self.assertContains(response, "data-datetime-picker")
+        self.assertContains(response, "data-calendar-days")
+        self.assertContains(response, 'class="task-datetime-panel"')
+        self.assertContains(response, "data-task-validation")
+        self.assertContains(response, "data-required-error")
+        self.assertNotContains(response, "<datalist")
+
+        task = self.make_task()
+        edit_response = self.client.get(reverse("tasks:edit", args=[task.pk]))
+        self.assertContains(edit_response, "Community Health")
+        self.assertContains(edit_response, 'role="combobox"')
+        self.assertContains(edit_response, 'type="hidden" name="due_date"')
+        self.assertContains(edit_response, "Select date and time")
+        self.assertContains(edit_response, "data-task-validation")
+
+        create_response = self.client.post(
+            reverse("tasks:create"),
+            {
+                "course": "New free-text course",
+                "title": "Reading",
+                "due_date": (timezone.now() + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M"),
+            },
+        )
+        self.assertEqual(create_response.status_code, 302)
+        self.assertTrue(Task.objects.filter(user=self.user, course="New free-text course").exists())
 
     def test_task_added_message_uses_timed_tasks_toast(self):
         self.client.login(username="owner", password="pass")

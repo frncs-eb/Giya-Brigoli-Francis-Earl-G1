@@ -22,19 +22,47 @@ except ImportError:
     ClassSchedule = None
 
 
-def course_suggestions(user):
-    courses = set(
-        Task.objects.filter(user=user)
-        .values_list("course", flat=True)
-        .distinct()
+def unique_course_names(courses):
+    normalized = sorted(
+        (course.strip() for course in courses if course and course.strip()),
+        key=lambda course: (course.casefold(), course),
     )
-    if ClassSchedule is not None:
-        courses.update(
-            ClassSchedule.objects.filter(user=user)
-            .values_list("subject_name", flat=True)
-            .distinct()
+    unique = {}
+    for course in normalized:
+        unique.setdefault(course.casefold(), course)
+    return list(unique.values())
+
+
+def scheduled_courses(user):
+    if ClassSchedule is None:
+        return []
+    return unique_course_names(
+        ClassSchedule.objects.filter(user=user)
+        .values_list("subject_name", flat=True)
+    )
+
+
+def previous_courses(user, scheduled=None):
+    scheduled_names = {
+        course.casefold()
+        for course in (scheduled if scheduled is not None else scheduled_courses(user))
+    }
+    return [
+        course for course in unique_course_names(
+            Task.objects.filter(user=user).values_list("course", flat=True)
         )
-    return sorted(course.strip() for course in courses if course and course.strip())
+        if course.casefold() not in scheduled_names
+    ]
+
+
+def course_suggestion_groups(user):
+    scheduled = scheduled_courses(user)
+    return scheduled, previous_courses(user, scheduled)
+
+
+def course_suggestions(user):
+    scheduled, previous = course_suggestion_groups(user)
+    return sorted(set(scheduled) | set(previous))
 
 
 def course_hue(course):
@@ -119,6 +147,8 @@ def home_context(request, quick_form=None):
     params["view"] = "board"
     board_url = f"{reverse('tasks:home')}?{params.urlencode()}"
     current_url = request.get_full_path()
+    scheduled, previous = course_suggestion_groups(request.user)
+    suggestions = sorted(set(scheduled) | set(previous))
 
     return {
         "tasks": task_list,
@@ -130,13 +160,15 @@ def home_context(request, quick_form=None):
         "board_url": board_url,
         "current_url": current_url,
         "courses": sorted(user_tasks.values_list("course", flat=True).distinct()),
-        "course_suggestions": course_suggestions(request.user),
+        "course_suggestions": suggestions,
+        "scheduled_courses": scheduled,
+        "previous_courses": previous,
         "statuses": Task.Status.choices,
         "selected_course": selected_course,
         "selected_status": selected_status,
         "search": search,
         "sort": sort,
-        "quick_form": quick_form or QuickTaskForm(course_suggestions=course_suggestions(request.user)),
+        "quick_form": quick_form or QuickTaskForm(course_suggestions=suggestions),
         "status_columns": Task.Status.choices,
         "unread_notification_count": Notification.objects.filter(user=request.user, is_read=False).count(),
     }
@@ -173,7 +205,8 @@ def create(request):
 @login_required
 def edit(request, pk):
     task = get_object_or_404(Task, pk=pk, user=request.user)
-    suggestions = course_suggestions(request.user)
+    scheduled, previous = course_suggestion_groups(request.user)
+    suggestions = sorted(set(scheduled) | set(previous))
     if request.method == "POST":
         form = TaskForm(request.POST, instance=task, course_suggestions=suggestions)
         if form.is_valid():
@@ -186,7 +219,15 @@ def edit(request, pk):
     return render(
         request,
         "tasks/edit.html",
-        {"form": form, "task": task, "course_suggestions": suggestions, "next": request.GET.get("next", ""), "unread_notification_count": Notification.objects.filter(user=request.user, is_read=False).count()},
+        {
+            "form": form,
+            "task": task,
+            "course_suggestions": suggestions,
+            "scheduled_courses": scheduled,
+            "previous_courses": previous,
+            "next": request.GET.get("next", ""),
+            "unread_notification_count": Notification.objects.filter(user=request.user, is_read=False).count(),
+        },
     )
 
 
