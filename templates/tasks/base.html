@@ -17,7 +17,7 @@
   .side-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .tasks-content { min-width:0; min-height:0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
   .dash-topbar { position:sticky; top:0; z-index:10; display:flex; flex:0 0 79px; align-items:center; gap:1rem; width:100%; height:79px; min-height:79px; box-sizing:border-box; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid #e9edf4; backdrop-filter:blur(14px); }
-  .tasks-scroll-area { flex:0 0 calc(100vh - 79px); height:calc(100vh - 79px); min-height:0; overflow-y:auto; overflow-x:hidden; }
+  .tasks-scroll-area { flex:0 0 calc(100vh - 79px); height:calc(100vh - 79px); min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-gutter:stable; }
   .tasks-search { display:flex; align-items:center; gap:.5rem; width:min(330px,45vw); margin:1rem 0 .4rem; padding:.55rem .75rem; border:1px solid #eff1f5; border-radius:8px; background:#f5f6f8; color:#87909d; }
   .tasks-search input { min-width:0; width:100%; padding:0; border:0; outline:0; background:transparent; color:#343b49; font-size:.82rem; }
   .tasks-search input:focus { box-shadow:none; }
@@ -45,6 +45,60 @@
   .account-dropdown svg { width:19px; height:19px; color:#8b9cb5; }
   .account-dropdown .account-logout,.account-dropdown .account-logout svg { color:#e4415e; }
   .tasks-main { width:100%; max-width:none; min-width:0; margin:0; }
+  .task-course-picker { position:relative; min-width:0; }
+  .task-course-input-wrap { position:relative; }
+  .task-course-input-wrap > input { padding-right:2.2rem; }
+  .task-course-toggle { position:absolute; top:50%; right:.45rem; display:grid; width:24px; height:24px; padding:0; place-items:center; border:0; border-radius:5px; background:transparent; color:#7b8392; cursor:pointer; transform:translateY(-50%); }
+  .task-course-toggle:hover,.task-course-toggle[aria-expanded="true"] { background:#f3f4f6; color:#596273; }
+  .task-course-toggle svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .task-course-menu { position:absolute; top:calc(100% + .3rem); right:0; left:0; z-index:30; max-height:250px; overflow:auto; padding:.3rem; border:1px solid #e2e6ec; border-radius:9px; background:#fff; box-shadow:0 10px 24px #202a3a18; }
+  .task-course-menu[hidden] { display:none; }
+  .task-course-group-label { padding:.4rem .55rem .25rem; color:#858b95; font-size:.65rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+  .task-course-menu .task-course-option { display:block; width:100%; min-width:0; height:auto; padding:.48rem .55rem; border:0; border-radius:5px; background:transparent; color:#394150; font:inherit; font-size:.8rem; line-height:1.25; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+  .task-course-menu .task-course-option:hover,.task-course-menu .task-course-option.is-active { background:#f2f3f5; color:#303744; }
+  .task-course-empty { padding:.55rem; color:#7b8392; font-size:.76rem; }
+  .task-datetime-picker { position:relative; min-width:0; }
+  .task-deadline-value { display:none; }
+  .task-datetime-trigger { position:relative; display:flex; align-items:center; width:100%; min-width:0; height:44px; padding:.62rem .7rem; border:1px solid #dce4f1; border-radius:9px; background:#fff; color:#343b49; font:inherit; font-size:.84rem; font-weight:400; text-align:left; cursor:pointer; transition:border-color .15s ease,box-shadow .15s ease; }
+  .task-datetime-trigger:hover { border-color:#cdd3dc; background:#fff; color:#343b49; }
+  .task-datetime-trigger:focus-visible { outline:0; border-color:#aab2bf; box-shadow:0 0 0 3px #34415818; }
+  .task-datetime-trigger svg { position:absolute; top:50%; right:.7rem; width:18px; height:18px; fill:none; stroke:#78818d; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; transform:translateY(-50%); }
+  .task-datetime-trigger span { display:block; width:100%; min-width:0; overflow:hidden; color:#343b49; text-overflow:ellipsis; white-space:nowrap; }
+  .task-datetime-trigger span.is-placeholder { color:#7b8392; }
+  .task-datetime-panel { position:absolute; top:calc(100% + .4rem); left:0; z-index:40; width:min(420px,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); overflow-y:auto; scrollbar-gutter:stable; padding:1rem; border:1px solid #e2e6ec; border-radius:16px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .task-datetime-panel[hidden] { display:none; }
+  .task-calendar-header { display:grid; grid-template-columns:34px 1fr 34px; align-items:center; margin-bottom:.55rem; }
+  .task-calendar-header strong { color:#343b49; font-size:.88rem; font-weight:700; text-align:center; }
+  .task-datetime-panel .task-calendar-header button { display:grid; width:32px; height:32px; padding:0; place-items:center; border:0; border-radius:7px; background:transparent; color:#677285; cursor:pointer; }
+  .task-datetime-panel .task-calendar-header button:hover { background:#f2f3f5; color:#343b49; }
+  .task-calendar-header svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .task-calendar-weekdays,.task-calendar-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.18rem; text-align:center; }
+  .task-calendar-weekdays { margin-bottom:.25rem; color:#8a93a1; font-size:.67rem; font-weight:650; }
+  .task-calendar-weekdays span { padding:.35rem 0; }
+  .task-datetime-panel .task-calendar-days button { display:grid; width:100%; height:34px; padding:0; place-items:center; border:0; border-radius:7px; background:transparent; color:#3e4756; font:inherit; font-size:.76rem; font-weight:500; cursor:pointer; }
+  .task-datetime-panel .task-calendar-days button:hover { background:#f1f3f5; color:#303744; }
+  .task-datetime-panel .task-calendar-days button.is-outside-month { color:#aab1bb; }
+  .task-datetime-panel .task-calendar-days button.is-today { box-shadow:inset 0 0 0 1px #cbd1da; }
+  .task-datetime-panel .task-calendar-days button.is-selected { background:#3d4654; color:#fff; }
+  .task-time-picker { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:.65rem; padding:.65rem 0; border-top:1px solid #edf0f3; }
+  .task-time-label { color:#667183; font-size:.75rem; font-weight:650; }
+  .task-time-fields { display:flex; align-items:center; gap:.3rem; }
+  .task-time-fields select { min-width:0; padding:.4rem .45rem; border:1px solid #e1e5eb; border-radius:7px; background:#fff; color:#3e4756; font:inherit; font-size:.76rem; }
+  .task-time-fields select:focus { outline:2px solid #34415820; border-color:#aab2bf; }
+  .task-time-fields [data-time-period] { margin-left:.15rem; }
+  .task-datetime-actions { display:flex; align-items:center; gap:.4rem; padding-top:.55rem; border-top:1px solid #edf0f3; }
+  .task-datetime-actions span { flex:1; color:#929aa6; font-size:.66rem; white-space:nowrap; }
+  .task-datetime-panel .task-datetime-actions button { min-height:32px; padding:.4rem .6rem; border:1px solid #e1e5eb; border-radius:7px; background:#fff; color:#586273; font:inherit; font-size:.72rem; font-weight:600; cursor:pointer; }
+  .task-datetime-panel .task-datetime-actions button:hover { background:#f5f6f8; }
+  .task-datetime-panel .task-datetime-actions .task-datetime-clear { margin-right:auto; border-color:transparent; color:#7c8592; }
+  .task-datetime-panel .task-datetime-actions .task-datetime-apply { border-color:#3d4654; background:#3d4654; color:#fff; }
+  .task-datetime-panel .task-datetime-actions .task-datetime-apply:hover { background:#303846; }
+  .task-datetime-error { margin:.3rem 0 0; color:#b54747; font-size:.74rem; }
+  .task-datetime-error[hidden] { display:none; }
+  .task-client-error { margin:.3rem 0 0; color:#777f8b; font-size:.72rem; line-height:1.35; }
+  .task-client-error[hidden] { display:none; }
+  .task-validation-invalid { border-color:#c9a5a5 !important; }
+  .task-validation-invalid:focus { outline:0; border-color:#b78c8c !important; box-shadow:0 0 0 3px #8f4b4b14; }
   @media(max-width:980px) { .tasks-shell { grid-template-columns:220px minmax(0,1fr); } }
   @media(max-width:720px) { body:has(.tasks-shell) { overflow:auto; } .tasks-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:1fr; grid-template-rows:auto; } .tasks-content { height:auto; min-height:0; overflow:visible; } .dash-topbar { flex:initial; height:auto; } .tasks-scroll-area { flex:initial; height:auto; min-height:auto; overflow:visible; } .dash-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; grid-column:1/-1; overflow-x:auto; } .mobile-nav .side-nav { display:flex; width:max-content; gap:.4rem; } .mobile-nav .side-nav a { flex:0 0 auto; white-space:nowrap; } .dash-topbar { position:static; } }
   @media(max-width:520px) { .account-name { display:none; } .tasks-search { width:min(230px,55vw); } }
@@ -79,6 +133,314 @@
   </div>
 </div>
 <script>
+  document.querySelectorAll("[data-course-picker]").forEach((picker) => {
+    const input = picker.querySelector(".task-course-input");
+    const toggle = picker.querySelector(".task-course-toggle");
+    const menu = picker.querySelector(".task-course-menu");
+    const options = Array.from(picker.querySelectorAll("[data-course-option]"));
+    const empty = picker.querySelector(".task-course-empty");
+    let activeIndex = -1;
+
+    options.forEach((option, index) => {
+      option.id = `task-course-option-${index}`;
+    });
+    const visibleOptions = () => options.filter((option) => !option.hidden);
+    const setOpen = (open) => {
+      menu.hidden = !open;
+      input.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-expanded", String(open));
+      if (!open) {
+        activeIndex = -1;
+        input.removeAttribute("aria-activedescendant");
+        options.forEach((option) => {
+          option.classList.remove("is-active");
+          option.setAttribute("aria-selected", "false");
+        });
+      }
+    };
+    const filterOptions = () => {
+      const query = input.value.trim().toLocaleLowerCase();
+      options.forEach((option) => {
+        option.hidden = !option.textContent.trim().toLocaleLowerCase().includes(query);
+        option.classList.remove("is-active");
+        option.setAttribute("aria-selected", "false");
+      });
+      input.removeAttribute("aria-activedescendant");
+      picker.querySelectorAll("[data-course-group]").forEach((group) => {
+        group.hidden = !group.querySelector("[data-course-option]:not([hidden])");
+      });
+      empty.hidden = visibleOptions().length > 0;
+      activeIndex = -1;
+    };
+    const selectOption = (option) => {
+      input.value = option.textContent.trim();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      setOpen(false);
+    };
+
+    input.addEventListener("focus", () => {
+      filterOptions();
+      setOpen(true);
+    });
+    input.addEventListener("input", () => {
+      filterOptions();
+      setOpen(true);
+    });
+    toggle.addEventListener("click", () => {
+      if (menu.hidden) {
+        input.focus();
+        filterOptions();
+        setOpen(true);
+      } else {
+        setOpen(false);
+      }
+    });
+    options.forEach((option) => {
+      option.addEventListener("click", () => selectOption(option));
+    });
+    input.addEventListener("keydown", (event) => {
+      const visible = visibleOptions();
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (menu.hidden) {
+          filterOptions();
+          setOpen(true);
+        }
+        if (visible.length) {
+          const direction = event.key === "ArrowDown" ? 1 : -1;
+          activeIndex = (activeIndex + direction + visible.length) % visible.length;
+          options.forEach((option) => {
+            const active = option === visible[activeIndex];
+            option.classList.toggle("is-active", active);
+            option.setAttribute("aria-selected", String(active));
+            if (active) input.setAttribute("aria-activedescendant", option.id);
+          });
+          visible[activeIndex].scrollIntoView({ block: "nearest" });
+        }
+      } else if (event.key === "Enter" && !menu.hidden && activeIndex >= 0) {
+        event.preventDefault();
+        selectOption(visible[activeIndex]);
+      } else if (event.key === "Escape") {
+        setOpen(false);
+      }
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!picker.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener("focusin", (event) => {
+      if (!picker.contains(event.target)) setOpen(false);
+    });
+  });
+
+  document.querySelectorAll("[data-deadline-field]").forEach((field) => {
+    const input = field.querySelector(".task-deadline-input");
+    const updatePlaceholder = () => field.classList.toggle("is-empty", !input.value);
+    input.addEventListener("input", updatePlaceholder);
+    input.addEventListener("change", updatePlaceholder);
+    updatePlaceholder();
+  });
+
+  document.querySelectorAll("[data-datetime-picker]").forEach((picker) => {
+    const valueInput = picker.querySelector(".task-deadline-value");
+    const trigger = picker.querySelector(".task-datetime-trigger");
+    const label = picker.querySelector("[data-deadline-label]");
+    const panel = picker.querySelector(".task-datetime-panel");
+    const monthLabel = picker.querySelector("[data-month-label]");
+    const calendarDays = picker.querySelector("[data-calendar-days]");
+    const hourSelect = picker.querySelector("[data-time-hour]");
+    const minuteSelect = picker.querySelector("[data-time-minute]");
+    const periodSelect = picker.querySelector("[data-time-period]");
+    const error = picker.querySelector("[data-deadline-error]");
+    let draftDate = null;
+    let visibleMonth = new Date();
+    visibleMonth.setDate(1);
+
+    for (let hour = 1; hour <= 12; hour += 1) {
+      hourSelect.add(new Option(String(hour), String(hour)));
+    }
+    for (let minute = 0; minute < 60; minute += 1) {
+      const value = String(minute).padStart(2, "0");
+      minuteSelect.add(new Option(value, value));
+    }
+
+    const parseValue = (value) => {
+      if (!value) return null;
+      const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+      if (!match) return null;
+      const [, year, month, day, hour, minute] = match;
+      const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+      return date.getFullYear() === Number(year)
+        && date.getMonth() === Number(month) - 1
+        && date.getDate() === Number(day)
+        ? date
+        : null;
+    };
+    const getManilaDate = () => {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Manila",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+      }).formatToParts(new Date());
+      const part = (type) => Number(parts.find((item) => item.type === type).value);
+      return new Date(part("year"), part("month") - 1, part("day"));
+    };
+    const formatValue = (date) => {
+      const pad = (number) => String(number).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+    const updateLabel = () => {
+      const date = parseValue(valueInput.value);
+      label.textContent = date
+        ? `${date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })} · ${date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+        : "Select date and time";
+      label.classList.toggle("is-placeholder", !date);
+    };
+    const syncTimeControls = () => {
+      const hour = draftDate.getHours();
+      hourSelect.value = String(hour % 12 || 12);
+      minuteSelect.value = String(draftDate.getMinutes()).padStart(2, "0");
+      periodSelect.value = hour >= 12 ? "PM" : "AM";
+    };
+    const updateDraftTime = () => {
+      let hour = Number(hourSelect.value) % 12;
+      if (periodSelect.value === "PM") hour += 12;
+      draftDate.setHours(hour, Number(minuteSelect.value), 0, 0);
+    };
+    const renderCalendar = () => {
+      const year = visibleMonth.getFullYear();
+      const month = visibleMonth.getMonth();
+      monthLabel.textContent = visibleMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      calendarDays.replaceChildren();
+      const firstDay = new Date(year, month, 1);
+      const start = new Date(year, month, 1 - firstDay.getDay());
+      const today = getManilaDate();
+
+      for (let index = 0; index < 42; index += 1) {
+        const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = String(day.getDate());
+        button.setAttribute("role", "gridcell");
+        button.setAttribute("aria-label", day.toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        }));
+        const isSelected = day.toDateString() === draftDate.toDateString();
+        button.setAttribute("aria-pressed", String(isSelected));
+        if (day.getMonth() !== month) button.classList.add("is-outside-month");
+        if (day.toDateString() === today.toDateString()) button.classList.add("is-today");
+        if (isSelected) button.classList.add("is-selected");
+        button.addEventListener("click", () => {
+          updateDraftTime();
+          draftDate.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
+          if (day.getMonth() !== month) visibleMonth = new Date(day.getFullYear(), day.getMonth(), 1);
+          renderCalendar();
+        });
+        calendarDays.appendChild(button);
+      }
+    };
+    const setOpen = (open) => {
+      panel.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+    };
+    const openPicker = () => {
+      draftDate = parseValue(valueInput.value) || getManilaDate();
+      if (!valueInput.value) draftDate.setHours(23, 59, 0, 0);
+      visibleMonth = new Date(draftDate.getFullYear(), draftDate.getMonth(), 1);
+      syncTimeControls();
+      renderCalendar();
+      error.hidden = true;
+      setOpen(true);
+    };
+    const closePicker = (restoreFocus) => {
+      setOpen(false);
+      if (restoreFocus) trigger.focus();
+    };
+
+    updateLabel();
+    trigger.addEventListener("click", () => {
+      if (panel.hidden) openPicker();
+      else closePicker(false);
+    });
+    picker.querySelectorAll("[data-month-shift]").forEach((button) => {
+      button.addEventListener("click", () => {
+        visibleMonth.setMonth(visibleMonth.getMonth() + Number(button.dataset.monthShift));
+        renderCalendar();
+      });
+    });
+    [hourSelect, minuteSelect, periodSelect].forEach((select) => {
+      select.addEventListener("change", updateDraftTime);
+    });
+    picker.querySelector("[data-deadline-apply]").addEventListener("click", () => {
+      updateDraftTime();
+      valueInput.value = formatValue(draftDate);
+      valueInput.dispatchEvent(new Event("input", { bubbles: true }));
+      valueInput.dispatchEvent(new Event("change", { bubbles: true }));
+      updateLabel();
+      error.hidden = true;
+      closePicker(true);
+    });
+    picker.querySelector("[data-deadline-clear]").addEventListener("click", () => {
+      valueInput.value = "";
+      valueInput.dispatchEvent(new Event("input", { bubbles: true }));
+      valueInput.dispatchEvent(new Event("change", { bubbles: true }));
+      updateLabel();
+      error.hidden = true;
+      closePicker(true);
+    });
+    picker.querySelector("[data-deadline-cancel]").addEventListener("click", () => closePicker(true));
+    document.addEventListener("pointerdown", (event) => {
+      if (!picker.contains(event.target) && !panel.hidden) closePicker(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) closePicker(true);
+    });
+    const form = picker.closest("form");
+    form.addEventListener("submit", (event) => {
+      if (valueInput.required && !valueInput.value) {
+        event.preventDefault();
+        if (panel.hidden) openPicker();
+        error.hidden = false;
+        trigger.focus();
+      }
+    });
+  });
+
+  document.querySelectorAll("form[data-task-validation]").forEach((form) => {
+    const controls = Array.from(form.querySelectorAll(
+      'input[required]:not([type="hidden"]), select[required], textarea[required]'
+    ));
+    const updateError = (control) => {
+      const missing = !control.value.trim();
+      const container = control.closest(".edit-field") || control.closest(".quick-add-fields > div");
+      const error = container && container.querySelector("[data-required-error]");
+      if (error) error.hidden = !missing;
+      control.classList.toggle("task-validation-invalid", missing);
+      if (missing) control.setAttribute("aria-invalid", "true");
+      else control.removeAttribute("aria-invalid");
+      return missing;
+    };
+
+    controls.forEach((control) => {
+      control.addEventListener("input", () => updateError(control));
+      control.addEventListener("change", () => updateError(control));
+    });
+    form.addEventListener("submit", (event) => {
+      let firstInvalid = null;
+      controls.forEach((control) => {
+        if (updateError(control) && !firstInvalid) firstInvalid = control;
+      });
+      if (firstInvalid) {
+        event.preventDefault();
+        firstInvalid.focus();
+      }
+    });
+  });
+
   const taskMessages = document.querySelector('body:has(.tasks-shell) .messages');
   if (taskMessages) {
     window.setTimeout(() => {

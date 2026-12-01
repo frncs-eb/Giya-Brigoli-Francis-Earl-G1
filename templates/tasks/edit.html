@@ -52,16 +52,24 @@
         <p class="task-form-eyebrow">Task details</p>
         <h1>Edit task</h1>
         <p class="task-form-intro">Update the activity information and save your changes.</p>
-        <form method="post">
+        <form method="post" novalidate data-task-validation>
           {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
-          <datalist id="course-suggestions">{% for course in course_suggestions %}<option value="{{ course }}">{% endfor %}</datalist>
           {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
           <div class="task-edit-fields">
             {% for field in form %}
               <div class="edit-field edit-field-{{ field.name }}">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
+                <label for="{% if field.name == 'due_date' %}id_due_date_trigger{% else %}{{ field.id_for_label }}{% endif %}">{{ field.label }}</label>
+                {% if field.name == "course" %}
+                  {% include "tasks/_course_picker.html" with field=field %}
+                {% elif field.name == "due_date" %}
+                  {% include "tasks/_datetime_picker.html" with field=field %}
+                {% else %}
+                  {{ field }}
+                {% endif %}
                 {% for error in field.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}
+                {% if field.name == "course" or field.name == "title" %}
+                  <p class="task-client-error" data-required-error hidden>{% if field.name == "course" %}Enter a course or subject.{% else %}Enter an activity name.{% endif %}</p>
+                {% endif %}
               </div>
             {% endfor %}
           </div>
