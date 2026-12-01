@@ -17,12 +17,22 @@ class QuickTaskForm(forms.Form):
     )
     due_date = forms.DateTimeField(
         input_formats=["%Y-%m-%dT%H:%M"],
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        widget=forms.DateTimeInput(
+            attrs={"type": "hidden", "class": "task-deadline-value"},
+            format="%Y-%m-%dT%H:%M",
+        ),
     )
 
     def __init__(self, *args, course_suggestions=(), **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["course"].widget.attrs.update({"list": "course-suggestions", "autocomplete": "off"})
+        self.fields["course"].widget.attrs.update({
+            "class": "task-course-input",
+            "autocomplete": "off",
+            "role": "combobox",
+            "aria-autocomplete": "list",
+            "aria-expanded": "false",
+            "aria-controls": "task-course-list",
+        })
 
     def clean_course(self):
         course = self.cleaned_data["course"].strip()
@@ -43,9 +53,16 @@ class TaskForm(forms.ModelForm):
         fields = ["course", "title", "due_date", "status"]
         labels = {"title": "Activity", "due_date": "Deadline"}
         widgets = {
-            "course": forms.TextInput(attrs={"list": "course-suggestions", "autocomplete": "off"}),
+            "course": forms.TextInput(attrs={
+                "class": "task-course-input",
+                "autocomplete": "off",
+                "role": "combobox",
+                "aria-autocomplete": "list",
+                "aria-expanded": "false",
+                "aria-controls": "task-course-list",
+            }),
             "due_date": forms.DateTimeInput(
-                attrs={"type": "datetime-local"},
+                attrs={"type": "hidden", "class": "task-deadline-value"},
                 format="%Y-%m-%dT%H:%M",
             ),
         }
