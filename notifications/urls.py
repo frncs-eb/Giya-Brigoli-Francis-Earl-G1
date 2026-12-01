@@ -9,6 +9,5 @@ urlpatterns = [
     path('read-all/', views.mark_all_read, name='mark_all_read'),
     path('<int:pk>/delete/', views.delete_notification, name='delete'),
     path('clear-read/', views.clear_read, name='clear_read'),
-    path('preferences/', views.preferences, name='preferences'),
     path('poll/', views.poll, name='poll'),
 ]

@@ -6,15 +6,16 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-from .forms import PreferenceForm
-from .models import Notification, NotificationPreference
+from .models import Notification
 
 @login_required
 def notification_list(request):
     user_notifications = Notification.objects.filter(user=request.user)
     qs = user_notifications.order_by('-created_at')
     category = request.GET.get('category', '')
-    unread = request.GET.get('unread') == '1'
+    unread = request.GET.get('unread') == '1' or category == 'UNREAD'
+    if category == 'UNREAD':
+        category = ''
     search = request.GET.get('q', '').strip()
     if category in Notification.Category.values:
         qs = qs.filter(category=category)
@@ -71,15 +72,6 @@ def delete_notification(request, pk):
 def clear_read(request):
     Notification.objects.filter(user=request.user, is_read=True).delete()
     return redirect('notifications:list')
-
-@login_required
-def preferences(request):
-    instance, _ = NotificationPreference.objects.get_or_create(user=request.user)
-    form = PreferenceForm(request.POST or None, instance=instance)
-    if request.method == 'POST' and form.is_valid():
-        form.save()
-        return redirect('notifications:preferences')
-    return render(request, 'notifications/preferences.html', {'form': form})
 
 @login_required
 def poll(request):
