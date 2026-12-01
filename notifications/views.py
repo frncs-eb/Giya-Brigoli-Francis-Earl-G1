@@ -31,6 +31,7 @@ def notification_list(request):
         'unread': unread,
         'search': search,
         'unread_total': user_notifications.filter(is_read=False).count(),
+        'read_total': user_notifications.filter(is_read=True).count(),
         'categories': Notification.Category.choices,
     })
 

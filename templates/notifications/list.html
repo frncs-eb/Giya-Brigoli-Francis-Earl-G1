@@ -21,7 +21,7 @@
       </form>
       <div class="notification-toolbar-actions">
         <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="notifications-button" type="submit"{% if not unread_total %} disabled{% endif %}>Mark all read</button></form>
-        <form method="post" action="{% url 'notifications:clear_read' %}">{% csrf_token %}<button class="notifications-button danger" type="submit">Clear read</button></form>
+        <form method="post" action="{% url 'notifications:clear_read' %}" data-clear-read-form>{% csrf_token %}<button class="notifications-button danger" type="button" data-clear-read-trigger{% if not read_total %} disabled{% endif %}>Clear read</button></form>
       </div>
     </div>
 
@@ -30,7 +30,7 @@
       <article class="notification-card {{ n.level|lower }}{% if not n.is_read %} unread{% endif %}">
         <div class="notification-card-main"><span class="notification-card-dot" aria-hidden="true"></span><div class="notification-card-copy">
           <div class="notification-card-title"><strong>{{ n.title }}</strong><span>{{ n.get_category_display }} · {{ n.created_at|timesince }} ago</span></div>
-          <p>{{ n.message }}</p>
+          <p>{{ n.message }}{% if n.deadline_at %} <span class="notification-countdown" data-deadline="{{ n.deadline_at|date:'c' }}"></span>{% endif %}</p>
         </div></div>
         <div class="notification-card-actions">
           <a class="notifications-button primary" href="{% url 'notifications:open' n.pk %}">Open</a>
@@ -64,6 +64,19 @@
     </div>
   </form>
 </dialog>
+<dialog class="notification-clear-dialog" aria-labelledby="notification-clear-title" aria-describedby="notification-clear-description">
+  <div class="notification-delete-heading">
+    <span class="notification-delete-icon" aria-hidden="true">!</span>
+    <div><h2 id="notification-clear-title">Clear read notifications?</h2><p id="notification-clear-description">All read notifications will be permanently deleted.</p></div>
+  </div>
+  <form method="post" id="notification-clear-confirm-form">
+    {% csrf_token %}
+    <div class="notification-delete-actions">
+      <button class="notification-delete-cancel" type="button" data-clear-read-cancel autofocus>Cancel</button>
+      <button class="notification-delete-confirm" type="submit">Clear read</button>
+    </div>
+  </form>
+</dialog>
 <script>
   (() => {
     const dialog = document.querySelector('.notification-delete-dialog');
@@ -80,6 +93,23 @@
     dialog.querySelector('[data-notification-delete-cancel]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
+    });
+
+  })();
+
+  (() => {
+    const clearDialog = document.querySelector('.notification-clear-dialog');
+    const clearForm = document.getElementById('notification-clear-confirm-form');
+    const clearTrigger = document.querySelector('[data-clear-read-trigger]');
+    if (!clearDialog || !clearForm || !clearTrigger) return;
+
+    clearTrigger.addEventListener('click', () => {
+      clearForm.action = document.querySelector('[data-clear-read-form]').action;
+      clearDialog.showModal();
+    });
+    clearDialog.querySelector('[data-clear-read-cancel]').addEventListener('click', () => clearDialog.close());
+    clearDialog.addEventListener('click', (event) => {
+      if (event.target === clearDialog) clearDialog.close();
     });
   })();
 </script>

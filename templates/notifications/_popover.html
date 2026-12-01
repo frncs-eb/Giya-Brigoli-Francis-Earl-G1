@@ -9,7 +9,7 @@
     <div class="app-notification-list">
       {% for n in latest_notifications %}
       <a class="notification-entry app-notification-entry {{ n.level|lower }}{% if not n.is_read %} is-unread{% endif %}" data-read="{{ n.is_read|yesno:'true,false' }}" href="{% url 'notifications:open' n.pk %}">
-        <span class="app-notification-dot" aria-hidden="true"></span><span class="app-notification-copy"><strong>{{ n.title }}</strong><small>{{ n.get_category_display }} · {{ n.created_at|timesince }} ago</small><span>{{ n.message }}</span></span>
+        <span class="app-notification-dot" aria-hidden="true"></span><span class="app-notification-copy"><strong>{{ n.title }}</strong><small>{{ n.get_category_display }} · {{ n.created_at|timesince }} ago</small><span>{{ n.message }}{% if n.deadline_at %} <span class="notification-countdown" data-deadline="{{ n.deadline_at|date:'c' }}"></span>{% endif %}</span></span>
       </a>
       {% empty %}<p class="app-notification-empty app-notification-all-empty">You're all caught up.</p>{% endfor %}
       <p class="app-notification-empty app-notification-no-unread" hidden>No unread notifications.</p>

@@ -12,6 +12,7 @@ class Notification(models.Model):
     level=models.CharField(max_length=10,choices=Level.choices)
     title=models.CharField(max_length=120); message=models.CharField(max_length=255)
     link=models.CharField(max_length=200,blank=True); dedupe_key=models.CharField(max_length=120)
+    deadline_at=models.DateTimeField(null=True,blank=True)
     is_read=models.BooleanField(default=False); created_at=models.DateTimeField(auto_now_add=True); read_at=models.DateTimeField(null=True,blank=True)
     class Meta:
         ordering=('-created_at',)
