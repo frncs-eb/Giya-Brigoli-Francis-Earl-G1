@@ -22,3 +22,5 @@ CASES_BY_AREA = {
         'Other',
     ],
 }
+
+CASES_BY_AREA['OTHER'] = list(dict.fromkeys(CASES_BY_AREA['OR'] + CASES_BY_AREA['DR']))
