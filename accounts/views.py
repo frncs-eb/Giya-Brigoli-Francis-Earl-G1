@@ -5,13 +5,14 @@ from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.views import PasswordChangeView
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 
 
 class EmailAuthenticationForm(AuthenticationForm):
     username = forms.EmailField(label='Email address', widget=forms.EmailInput(attrs={
-        'autocomplete': 'email', 'placeholder': 'name@example.com',
+        'autocomplete': 'email',
     }))
 
     def clean(self):
@@ -88,6 +89,13 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = get_user_model()
         fields = ('username', 'first_name', 'last_name', 'email')
+
+
+class PasswordChangeViewWithMessage(PasswordChangeView):
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, 'Your password has been updated.')
+        return response
 
 
 def register(request):

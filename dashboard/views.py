@@ -1,17 +1,33 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
-from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from budget.models import BudgetAllowance, Expense
 from clinical.models import ClinicalLog
 from schedule.models import ClassSchedule
 from tasks.models import Task
+from .forms import ManagedUserForm
+
+
+def managed_users_for(actor):
+    users = get_user_model().objects.all()
+    if not actor.is_superuser:
+        users = users.filter(is_superuser=False)
+    return users
+
+
+def require_staff(request):
+    if not request.user.is_staff:
+        raise PermissionDenied
 
 
 def allowance_spending(queryset):
@@ -64,22 +80,36 @@ def home(request):
             category['total'] * 100 / month_spent if month_spent else Decimal('0')
         )
 
-    active_allowance = allowance_spending(
-        BudgetAllowance.objects.filter(
-            user=user,
-            start_date__lte=today,
-            end_date__gte=today,
-        )
+    user_allowances = allowance_spending(
+        BudgetAllowance.objects.filter(user=user),
+    )
+    dashboard_allowance = user_allowances.filter(
+        start_date__lte=today,
+        end_date__gte=today,
     ).order_by('-start_date', '-created_at').first()
+    allowance_status = 'active'
+    if dashboard_allowance is None:
+        dashboard_allowance = user_allowances.filter(
+            start_date__gt=today,
+        ).order_by('start_date', '-created_at').first()
+        allowance_status = 'upcoming'
+    if dashboard_allowance is None:
+        dashboard_allowance = user_allowances.order_by(
+            '-end_date',
+            '-created_at',
+        ).first()
+        allowance_status = 'previous'
+
     budget_summary = None
-    if active_allowance:
+    if dashboard_allowance:
         budget_summary = {
-            'allowance': active_allowance,
+            'allowance': dashboard_allowance,
+            'status': allowance_status,
             'progress_percent': min(
-                active_allowance.spent_total * 100 / active_allowance.amount,
+                dashboard_allowance.spent_total * 100 / dashboard_allowance.amount,
                 100,
             ),
-            'used_percent': active_allowance.spent_total * 100 / active_allowance.amount,
+            'used_percent': dashboard_allowance.spent_total * 100 / dashboard_allowance.amount,
         }
     recent_expenses = user_expenses.select_related(
         'category',
@@ -120,4 +150,48 @@ def home(request):
         'upcoming_tasks': upcoming_tasks,
         'dashboard_notifications': user_notifications.order_by('-created_at')[:5],
         'unread_notification_count': user_notifications.filter(is_read=False).count(),
+    })
+
+
+@login_required
+def manage_users(request):
+    require_staff(request)
+    users = managed_users_for(request.user)
+    search_query = request.GET.get('q', '').strip()
+    if search_query:
+        users = users.filter(
+            Q(username__icontains=search_query)
+            | Q(first_name__icontains=search_query)
+            | Q(last_name__icontains=search_query)
+            | Q(email__icontains=search_query)
+        )
+    page_obj = Paginator(users.order_by('username', 'pk'), 25).get_page(
+        request.GET.get('page'),
+    )
+    return render(request, 'dashboard/admin.html', {
+        'manage_users': True,
+        'managed_users': page_obj.object_list,
+        'page_obj': page_obj,
+        'search_query': search_query,
+    })
+
+
+@login_required
+def edit_user(request, user_id):
+    require_staff(request)
+    account = get_object_or_404(managed_users_for(request.user), pk=user_id)
+    form = ManagedUserForm(
+        request.POST if request.method == 'POST' else None,
+        instance=account,
+        actor=request.user,
+    )
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'The user account has been updated.')
+        return redirect('dashboard:manage_users')
+
+    return render(request, 'dashboard/admin.html', {
+        'manage_users': True,
+        'editing_account': account,
+        'account_form': form,
     })

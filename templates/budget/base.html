@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+  body:has(.budget-shell) { overflow:hidden; background:#f4f6fb; color:#282d38; }
+  body:has(.budget-shell) > header { display:none; }
+  .budget-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; height:100vh; min-height:100vh; overflow:hidden; display:grid; grid-template-columns:280px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+  .budget-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:2.35rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
+  .budget-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
+  .budget-brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:#2864e8; }
+  .budget-nav-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .budget-nav { display:grid; gap:.85rem; }
+  .budget-nav-wrap.mobile-nav { display:none; }
+  .budget-nav a { display:flex; align-items:center; gap:.8rem; padding:.78rem .8rem; border-radius:10px; color:#606977; font-size:.95rem; text-decoration:none; }
+  .budget-nav a:hover { background:#f4f6fa; color:#343b49; }
+  .budget-nav a.active { background:#2864e8; color:#fff; box-shadow:0 4px 10px #2864e833; }
+  .budget-nav-icon { display:grid; width:20px; flex:0 0 20px; place-items:center; }
+  .budget-nav-icon svg { display:block; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .budget-content { min-width:0; min-height:0; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .budget-topbar { position:sticky; top:0; z-index:10; display:flex; flex:0 0 79px; align-items:center; gap:1rem; width:100%; height:79px; min-height:79px; box-sizing:border-box; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid #e9edf4; backdrop-filter:blur(14px); }
+  .budget-search { width:min(330px,45vw); display:flex; align-items:center; gap:.5rem; padding:.55rem .75rem; background:#f5f6f8; border:1px solid #eff1f5; border-radius:8px; color:#87909d; }
+  .budget-search input { min-width:0; width:100%; padding:0; border:0; outline:0; background:transparent; color:#343b49; font-size:.82rem; }
+  .budget-search input:focus { box-shadow:none; }
+  .budget-topbar-spacer { flex:1; }
+  .budget-bell { position:relative; display:grid; width:38px; height:38px; place-items:center; border:1px solid #e9edf4; border-radius:50%; background:#fff; color:#586171; text-decoration:none; }
+  .budget-bell svg { display:block; width:19px; height:19px; }
+  .budget-bell .notification-badge { position:absolute; top:-5px; right:-5px; min-width:17px; padding:.08rem .25rem; background:#e45050; font-size:.65rem; }
+  .budget-account { position:relative; }
+  .budget-account summary { display:flex; align-items:center; gap:.55rem; padding:.35rem .5rem; border:1px solid transparent; border-radius:12px; color:var(--ink); font-size:.82rem; font-weight:650; cursor:pointer; list-style:none; }
+  .budget-account summary::-webkit-details-marker { display:none; }
+  .budget-account[open] summary { border-color:#d9ddff; box-shadow:0 0 0 3px #6155ee22; }
+  .budget-avatar { display:grid; width:32px; height:32px; place-items:center; border-radius:50%; background:linear-gradient(135deg,#d6e4ff,#f7dce8); color:#3656a2; font-weight:750; }
+  .budget-account-name { white-space:nowrap; }
+  .budget-account-chevron { width:16px; height:16px; color:#8291a8; transition:transform .15s ease; }
+  .budget-account[open] .budget-account-chevron { transform:rotate(180deg); }
+  .budget-account-menu { position:absolute; top:calc(100% + .7rem); right:0; z-index:20; width:min(340px,calc(100vw - 1.5rem)); padding:.8rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 18px 42px #21304a20; }
+  .budget-account-details { padding:.7rem .8rem .9rem; border-bottom:1px solid #edf0f5; }
+  .budget-account-details strong,.budget-account-details span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .budget-account-details strong { color:#283448; font-size:.95rem; }
+  .budget-account-details span { margin-top:.2rem; color:#71809a; font-size:.85rem; }
+  .budget-account-links { display:grid; gap:.15rem; padding:.55rem 0; border-bottom:1px solid #edf0f5; }
+  .budget-account-menu a,.budget-account-menu button { display:flex; align-items:center; gap:.8rem; width:100%; padding:.68rem .75rem; border:0; border-radius:8px; background:transparent; color:#3f4b60; font:inherit; font-size:.88rem; text-align:left; text-decoration:none; cursor:pointer; }
+  .budget-account-menu a:hover,.budget-account-menu button:hover { background:#f5f7fb; }
+  .budget-account-menu svg { width:19px; height:19px; flex:0 0 19px; color:#8b9cb5; }
+  .budget-account-menu .budget-logout { margin-top:.45rem; color:#e4415e; }
+  .budget-account-menu .budget-logout svg { color:#e4415e; }
+  .budget-scroll-area { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; }
+  .budget-page { width:min(100% - 2.4rem,1160px); margin:1.5rem auto 3rem; }
+  .budget-page > main { width:100%; margin:0 auto; }
+  .budget-page .budget-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .budget-page > main > .budget-head { margin-bottom:1.25rem; }
+  .budget-page h1 { color:#303644; font-size:1.55rem; letter-spacing:-.03em; }
+  .budget-page .budget-back { margin:0 0 .9rem; }
+  .budget-page .budget-back a { display:inline-flex; align-items:center; gap:.45rem; color:#5e6b80; font-size:.85rem; font-weight:600; text-decoration:none; }
+  .budget-page .budget-back a:hover { color:#2864e8; }
+  .budget-page .budget-detail-dates { margin:.3rem 0 0; color:#7b8392; font-size:.85rem; }
+  .budget-page .budget-detail-actions,.budget-page .budget-expense-actions { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
+  .budget-page .budget-action-edit,.budget-page .budget-action-delete { display:inline-flex; align-items:center; justify-content:center; padding:.62rem .9rem; border:1px solid transparent; border-radius:8px; font-size:.82rem; font-weight:700; text-decoration:none; }
+  .budget-page .budget-action-edit { background:#2864e8; color:#fff; }
+  .budget-page .budget-action-edit:hover { background:#1e54cb; color:#fff; }
+  .budget-page .budget-action-delete { border-color:#f3cbd0; background:#fff4f4; color:#bd414b; }
+  .budget-page .budget-action-delete:hover { border-color:#e9aeb5; background:#ffebed; color:#a8333d; }
+  .budget-page .budget-delete-dialog { width:min(420px,calc(100vw - 2rem)); margin:auto; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .budget-page .budget-delete-dialog::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
+  .budget-page .budget-delete-heading { display:flex; align-items:flex-start; gap:.85rem; }
+  .budget-page .budget-delete-icon { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:12px; background:#fff1f2; color:#c44750; font-size:1.2rem; font-weight:750; }
+  .budget-page .budget-delete-heading h2 { margin:.1rem 0 .35rem; color:#283448; font-size:1rem; }
+  .budget-page .budget-delete-heading p { margin:0; color:#626e80; font-size:.83rem; line-height:1.5; }
+  .budget-page .budget-delete-actions { display:flex; justify-content:flex-end; gap:.55rem; margin-top:1.25rem; }
+  .budget-page .budget-delete-actions button { padding:.62rem .9rem; border:1px solid #e1e6ef; border-radius:8px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+  .budget-page .budget-delete-cancel { background:#f6f8fc; color:#596579; }
+  .budget-page .budget-delete-cancel:hover { background:#eef3ff; }
+  .budget-page .budget-delete-confirm { border-color:#c44750; background:#c44750; color:#fff; }
+  .budget-page .budget-delete-confirm:hover { background:#ad3540; }
+  .budget-page .budget-expenses-panel { padding:1.5rem; }
+  .budget-page .budget-expenses-panel > .budget-head { margin-bottom:.75rem; }
+  .budget-page .budget-expenses-panel > .budget-head h2 { margin:0; color:#303644; font-size:1.45rem; letter-spacing:-.025em; }
+  .budget-page .budget-expenses-panel > .budget-head .button-link { padding:.72rem 1rem; font-size:.9rem; }
+  .budget-page .budget-expense-table-wrap { overflow-x:auto; margin-top:.65rem; }
+  .budget-page .budget-expense-table-wrap th,.budget-page .budget-expense-table-wrap td { padding:.82rem .75rem; }
+  .budget-page .budget-expense-actions { flex-wrap:nowrap; gap:.45rem; }
+  .budget-page .budget-expense-actions .budget-action-edit,.budget-page .budget-expense-actions .budget-action-delete { padding:.42rem .65rem; font-size:.74rem; }
+  .budget-page .expense-date-col { width:16%; }
+  .budget-page .expense-item-col { width:29%; }
+  .budget-page .expense-category-col { width:21%; }
+  .budget-page .expense-amount-col { width:17%; }
+  .budget-page .expense-actions-col { width:17%; }
+  .budget-page .budget-form-card { width:min(100%,560px); margin:0 auto; padding:2rem; }
+  .budget-page .budget-allowance-form-card { max-width:520px; }
+  .budget-page .budget-form-card h1 { margin:0; }
+  .budget-page .budget-form-intro { margin:.45rem 0 1.5rem; color:#7b8392; font-size:.88rem; line-height:1.5; }
+  .budget-page .budget-form { display:grid; gap:1rem; }
+  .budget-page .budget-form-field label { display:block; margin:0 0 .4rem; color:#414958; font-size:.82rem; font-weight:650; }
+  .budget-page .budget-form-field input,.budget-page .budget-form-field select { display:block; width:100%; min-height:46px; padding:.72rem .82rem; border:1px solid #dce3ef; border-radius:9px; background:#fff; color:#303644; font:inherit; font-size:.9rem; }
+  .budget-page .budget-form-field input:focus,.budget-page .budget-form-field select:focus { border-color:#7da2f4; outline:0; box-shadow:0 0 0 3px #2864e81c; }
+  .budget-page .budget-form-errors { margin-top:.4rem; color:#bd414b; font-size:.78rem; }
+  .budget-page .budget-form-errors ul { margin:.25rem 0 0; padding-left:1.2rem; }
+  .budget-page .budget-form button.submit { width:100%; margin:.35rem 0 0; padding:.8rem 1rem; border:0; border-radius:9px; background:#2864e8; color:#fff; font-size:.9rem; font-weight:700; }
+  .budget-page .budget-form button.submit:hover { background:#1e54cb; }
+  .budget-page .budget-form-cancel { margin:1rem 0 0; }
+  .budget-page .budget-form-cancel a { display:inline-flex; align-items:center; padding:.5rem 0; color:#66748a; font-size:.84rem; font-weight:600; text-decoration:none; }
+  .budget-page .budget-form-cancel a:hover { color:#2864e8; }
+  .budget-page .budget-list { display:grid; gap:1rem; width:100%; }
+  .budget-page .budget-item,.budget-page .panel,.budget-page .card { padding:1.4rem; border:1px solid #e7ecf4; border-radius:14px; background:rgba(255,255,255,.98); box-shadow:0 5px 18px #3442630a; }
+  .budget-page a.budget-item-link { display:block; color:inherit; text-decoration:none; transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease; }
+  .budget-page a.budget-item-link:hover { border-color:#a9c3fa; box-shadow:0 8px 22px #2864e818; transform:translateY(-2px); }
+  .budget-page a.budget-item-link:focus-visible { outline:3px solid #2864e8; outline-offset:3px; }
+  .budget-page .budget-item.active { border-color:#c8d8fc; box-shadow:0 5px 18px #2864e814; }
+  .budget-page .budget-item h2 { margin:0; font-size:1.2rem; }
+  .budget-page .budget-item h2 { color:#2864e8; }
+  .budget-page .budget-item .budget-head > strong { padding:.35rem .65rem; border-radius:999px; background:#eaf1ff; color:#2864c5; font-size:.75rem; }
+  .budget-page .budget-stats { gap:.8rem; }
+  .budget-page .budget-stats > p { padding:.75rem; border:1px solid #edf0f5; border-radius:9px; color:#7b8392; font-size:.78rem; }
+  .budget-page .budget-stats strong { display:block; margin-top:.3rem; color:#303644; font-size:1.15rem; }
+  .budget-page .budget-stats .budget-date strong { white-space:nowrap; font-size:clamp(.76rem,1vw,.95rem); letter-spacing:-.035em; }
+  .budget-page .allowance-activity { margin-top:1.2rem; padding-top:1rem; border-top:1px solid #edf0f5; }
+  .budget-page .allowance-activity h3 { margin:0 0 .45rem; color:#596477; font-size:.82rem; }
+  .budget-page .allowance-activity-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.55rem 0; border-top:1px solid #f1f3f7; }
+  .budget-page .allowance-activity-row > span { display:grid; gap:.15rem; min-width:0; }
+  .budget-page .allowance-activity-row strong { overflow:hidden; color:#414958; font-size:.78rem; text-overflow:ellipsis; white-space:nowrap; }
+  .budget-page .allowance-activity-row small,.budget-page .allowance-activity-empty { color:#818a98; font-size:.72rem; }
+  .budget-page .allowance-activity-row > strong { flex:0 0 auto; color:#303644; }
+  .budget-page .allowance-activity-empty { margin:.35rem 0 0; }
+  .budget-page .progress { height:8px; background:#edf1f8; }
+  .budget-page .progress span { background:#4d7fe2; }
+  .budget-page .over-budget,.budget-page .progress.over span { color:#c44750; }
+  .budget-page .progress.over span { background:#d76570; }
+  .budget-page .button-link,.budget-page button { border-radius:8px; }
+  .budget-page .button-link { background:#2864e8; color:#fff; }
+  .budget-page .button-link:hover { background:#1e54cb; color:#fff; }
+  .budget-page button { padding:.75rem 1rem; border:0; background:#2864e8; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  .budget-page button:hover { background:#1e54cb; }
+  .budget-page .placeholder { padding:1.25rem; border:1px dashed #d9e0ec; border-radius:12px; background:#fff; color:#7b8392; }
+  .budget-page table { width:100%; min-width:680px; table-layout:fixed; }
+  .budget-page th,.budget-page td { border-color:#edf0f5; }
+  .budget-page th { color:#8b93a0; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; }
+  .budget-page td { color:#505968; font-size:.8rem; }
+  @media(max-width:980px) { .budget-shell { grid-template-columns:220px minmax(0,1fr); } }
+  @media(max-width:720px) { body:has(.budget-shell) { overflow:auto; } .budget-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:1fr; grid-template-rows:auto; } .budget-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .budget-brand { padding:.1rem .3rem; } .budget-sidebar > .budget-nav-wrap { display:none; } .budget-sidebar > .budget-nav-wrap.mobile-nav { display:block; } .budget-sidebar { display:grid; grid-template-columns:1fr; gap:.5rem; } .budget-sidebar .budget-nav-wrap.mobile-nav { grid-column:1/-1; } .budget-sidebar .budget-nav-wrap.mobile-nav .budget-nav { display:flex; overflow-x:auto; gap:.4rem; } .budget-sidebar .budget-nav-wrap.mobile-nav .budget-nav a { flex:0 0 auto; } .budget-content { height:auto; min-height:0; overflow:visible; } .budget-scroll-area { flex:initial; min-height:auto; overflow:visible; } .budget-topbar { position:static; } }
+  @media(max-width:520px) { .budget-account-name { display:none; } .budget-page { width:calc(100% - 1.2rem); margin-top:.8rem; } .budget-page .budget-form-card { padding:1.35rem; } .budget-search { width:min(230px,55vw); } .budget-page .budget-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .budget-page .budget-stats .budget-date { grid-column:1/-1; } }
+</style>
+<div class="budget-shell">
+  <aside class="budget-sidebar" aria-label="Dashboard navigation">
+    <a class="budget-brand" href="{% url 'dashboard:home' %}"><span class="budget-brand-mark">G</span> Giya</a>
+    <div class="budget-nav-wrap">
+      <p class="budget-nav-title">Workspace</p>
+      <nav class="budget-nav" aria-label="Workspace">
+        <a href="{% url 'dashboard:home' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+        <a class="active" href="{% url 'budget:home' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
+        <a href="{% url 'schedule:calendar' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
+        <a href="{% url 'clinical:home' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
+        <a href="{% url 'tasks:home' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+      </nav>
+    </div>
+    <div class="budget-nav-wrap mobile-nav">
+      <p class="budget-nav-title">Workspace</p>
+      <nav class="budget-nav" aria-label="Mobile workspace">
+        <a href="{% url 'dashboard:home' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a><a class="active" href="{% url 'budget:home' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a><a href="{% url 'schedule:calendar' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a><a href="{% url 'clinical:home' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a><a href="{% url 'tasks:home' %}"><span class="budget-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+      </nav>
+    </div>
+  </aside>
+  <div class="budget-content">
+    <div class="budget-topbar">
+      <label class="budget-search"><span aria-hidden="true">&#8981;</span><input type="search" id="budget-search" placeholder="Search your budget..." aria-label="Search budget"></label>
+      <span class="budget-topbar-spacer"></span>
+      {% include "notifications/_popover.html" %}
+      <details class="budget-account">
+        <summary><span class="budget-avatar">{% firstof user.first_name|first user.username|first %}</span><span class="budget-account-name">{% firstof user.get_full_name user.username %}</span><svg class="budget-account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
+        <div class="budget-account-menu">
+          <div class="budget-account-details"><strong>{% firstof user.get_full_name user.username %}</strong><span>{{ user.email }}</span></div>
+          <div class="budget-account-links">
+            <a href="{% url 'accounts:profile' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>My Profile</a>
+            <a href="{% url 'accounts:password_change' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>Change Password</a>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="budget-logout" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Log out</button></form>
+        </div>
+      </details>
+    </div>
+    <div class="budget-scroll-area"><div class="budget-page">{% block budget_content %}{% endblock %}</div></div>
+  </div>
+</div>
+<script>
+  (() => {
+    const search = document.getElementById('budget-search');
+    const blocks = document.querySelectorAll('.budget-page .budget-item, .budget-page .panel, .budget-page .card, .budget-page .placeholder');
+    if (!search) return;
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      blocks.forEach(block => { block.hidden = query && !block.textContent.toLowerCase().includes(query); });
+    });
+  })();
+</script>
+<script>
+  const budgetMessages = document.querySelector('body:has(.budget-shell) .messages');
+  if (budgetMessages) {
+    window.setTimeout(() => {
+      budgetMessages.classList.add('is-dismissing');
+      window.setTimeout(() => budgetMessages.remove(), 300);
+    }, 4000);
+  }
+</script>
+{% endblock %}

@@ -1,29 +1,56 @@
-{% extends "base.html" %}
+{% extends "accounts/dashboard_account_base.html" %}
 
 {% block title %}Your profile | Giya{% endblock %}
 
-{% block content %}
-<main>
-  <section class="card wide">
-    <h1>Your profile</h1>
-    <p class="muted">Update the account details used across Giya.</p>
+{% block account_heading %}
+  <div>
+    <span class="profile-eyebrow">Account</span>
+    <h1>Profile settings</h1>
+    <p>Manage the personal details associated with your Giya account.</p>
+  </div>
+{% endblock %}
+
+{% block account_form %}
+  <section class="profile-form-card">
+    <div class="profile-card-heading">
+      <span class="profile-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+      <div>
+        <h2>Personal information</h2>
+        <p>Update your name and account details below.</p>
+      </div>
+    </div>
     <form method="post">
       {% csrf_token %}
       {% if form.non_field_errors %}
-        <div class="form-errors">{{ form.non_field_errors }}</div>
+        <div class="profile-form-errors" role="alert">{{ form.non_field_errors }}</div>
       {% endif %}
       <div class="profile-fields">
-        {% for field in form %}
-          <p>
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}<span class="form-errors">{{ field.errors }}</span>{% endif %}
-          </p>
-        {% endfor %}
+        <div class="profile-field">
+          <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="profile-form-errors" role="alert">{{ form.first_name.errors }}</div>{% endif %}
+        </div>
+        <div class="profile-field">
+          <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="profile-form-errors" role="alert">{{ form.last_name.errors }}</div>{% endif %}
+        </div>
+        <div class="profile-field">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="profile-form-errors" role="alert">{{ form.email.errors }}</div>{% endif %}
+        </div>
+        <div class="profile-field">
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="profile-form-errors" role="alert">{{ form.username.errors }}</div>{% endif %}
+        </div>
       </div>
-      <button class="submit" type="submit">Save profile</button>
+      <p class="profile-empty" id="profile-no-results" role="status">No account fields match that search.</p>
+      <div class="profile-form-actions">
+        <a class="back-to-dashboard" href="{% url 'dashboard:home' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Back to dashboard</span></a>
+        <button type="submit">Save changes</button>
+      </div>
     </form>
-    <p class="muted"><a href="{% url 'dashboard:home' %}">Back to dashboard</a></p>
   </section>
-</main>
 {% endblock %}

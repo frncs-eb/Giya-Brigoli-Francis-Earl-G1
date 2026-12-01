@@ -1,20 +1,20 @@
-{% extends "base.html" %}
+{% extends "budget/base.html" %}
 {% load budget_tags %}
 
 {% block title %}Allowance details | Giya{% endblock %}
 
-{% block content %}
+{% block budget_content %}
 <main>
-  <p><a href="{% url 'budget:home' %}">← All allowances</a></p>
+  <p class="budget-back"><a href="{% url 'budget:home' %}"><span aria-hidden="true">←</span> All allowances</a></p>
   <section class="panel">
     <div class="budget-head">
       <div>
         <h1>{{ allowance.get_period_type_display }} allowance</h1>
-        <p>{{ allowance.start_date|date:"M j, Y" }} – {{ allowance.end_date|date:"M j, Y" }}</p>
+        <p class="budget-detail-dates">{{ allowance.start_date|date:"M j, Y" }} – {{ allowance.end_date|date:"M j, Y" }}</p>
       </div>
-      <div class="actions">
-        <a href="{% url 'budget:allowance_edit' allowance.pk %}">Edit</a>
-        <a href="{% url 'budget:allowance_delete' allowance.pk %}">Delete</a>
+      <div class="budget-detail-actions">
+        <a class="budget-action-edit" href="{% url 'budget:allowance_edit' allowance.pk %}">Edit allowance</a>
+        <a class="budget-action-delete" href="{% url 'budget:allowance_delete' allowance.pk %}" data-budget-delete-trigger data-confirm-title="Delete allowance?" data-confirm-message="This will permanently delete the {{ allowance.get_period_type_display|lower }} allowance and its expenses." data-confirm-action="Delete allowance">Delete</a>
       </div>
     </div>
     <div class="budget-stats">
@@ -29,31 +29,14 @@
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel budget-expenses-panel">
     <div class="budget-head">
       <h2>Expenses</h2>
       <a class="button-link" href="{% url 'budget:expense_create' %}?allowance={{ allowance.pk }}">Add expense</a>
     </div>
-    <form method="get" class="filter-form">
-      {% csrf_token %}
-      <div>
-        <label for="{{ filter_form.category.id_for_label }}">Category</label>
-        {{ filter_form.category }}
-      </div>
-      <div>
-        <label for="{{ filter_form.start_date.id_for_label }}">From</label>
-        {{ filter_form.start_date }}
-      </div>
-      <div>
-        <label for="{{ filter_form.end_date.id_for_label }}">To</label>
-        {{ filter_form.end_date }}
-      </div>
-      <button type="submit">Filter</button>
-      <a href="{% url 'budget:allowance_detail' allowance.pk %}">Clear</a>
-      {{ filter_form.errors }}
-    </form>
-    <div style="overflow-x: auto">
+    <div class="budget-expense-table-wrap">
       <table>
+        <colgroup><col class="expense-date-col"><col class="expense-item-col"><col class="expense-category-col"><col class="expense-amount-col"><col class="expense-actions-col"></colgroup>
         <thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Amount</th><th>Actions</th></tr></thead>
         <tbody>
           {% for expense in expenses %}
@@ -63,8 +46,7 @@
               <td>{{ expense.category.name }}</td>
               <td>{{ expense.amount|money }}</td>
               <td>
-                <a href="{% url 'budget:expense_edit' expense.pk %}">Edit</a>
-                <a href="{% url 'budget:expense_delete' expense.pk %}">Delete</a>
+                <span class="budget-expense-actions"><a class="budget-action-edit" href="{% url 'budget:expense_edit' expense.pk %}">Edit</a><a class="budget-action-delete" href="{% url 'budget:expense_delete' expense.pk %}" data-budget-delete-trigger data-confirm-title="Delete expense?" data-confirm-message="Delete {{ expense.item_name }} ({{ expense.amount|money }})?" data-confirm-action="Delete expense">Delete</a></span>
               </td>
             </tr>
           {% empty %}
@@ -75,18 +57,47 @@
     </div>
   </section>
 
-  <section class="panel">
-    <h2>Spending by category</h2>
-    {% for row in category_totals %}
-      <div class="budget-head">
-        <strong>{{ row.category__name }}</strong>
-        <span>{{ row.total|money }} ({{ row.percent|floatformat:1 }}%)</span>
+  <dialog class="budget-delete-dialog" aria-labelledby="budget-delete-title" aria-describedby="budget-delete-description">
+    <div class="budget-delete-heading">
+      <span class="budget-delete-icon" aria-hidden="true">!</span>
+      <div>
+        <h2 id="budget-delete-title">Delete this item?</h2>
+        <p id="budget-delete-description">This action cannot be undone.</p>
       </div>
-      <div class="progress"><span style="width: {{ row.percent }}%"></span></div>
-    {% empty %}
-      <p>No expenses to summarize.</p>
-    {% endfor %}
-    <p class="muted">Category totals use the matching expenses above ({{ filtered_total|money }}).</p>
-  </section>
+    </div>
+    <form method="post" id="budget-delete-form">
+      {% csrf_token %}
+      <div class="budget-delete-actions">
+        <button class="budget-delete-cancel" type="button" data-budget-delete-cancel autofocus>Cancel</button>
+        <button class="budget-delete-confirm" type="submit" data-budget-delete-confirm>Delete</button>
+      </div>
+    </form>
+  </dialog>
 </main>
+<script>
+  (() => {
+    const dialog = document.querySelector('.budget-delete-dialog');
+    const form = document.getElementById('budget-delete-form');
+    if (!dialog || !form) return;
+
+    const title = document.getElementById('budget-delete-title');
+    const description = document.getElementById('budget-delete-description');
+    const confirmButton = dialog.querySelector('[data-budget-delete-confirm]');
+    document.querySelectorAll('[data-budget-delete-trigger]').forEach((trigger) => {
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        title.textContent = trigger.dataset.confirmTitle;
+        description.textContent = trigger.dataset.confirmMessage;
+        confirmButton.textContent = trigger.dataset.confirmAction;
+        form.action = trigger.href;
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('[data-budget-delete-cancel]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
 {% endblock %}

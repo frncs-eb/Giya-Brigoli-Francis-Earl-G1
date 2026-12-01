@@ -1,17 +1,5 @@
-{% extends "base.html" %}
+{% extends "notifications/base.html" %}
 {% block title %}Notifications | Giya{% endblock %}
-<<<<<<< Updated upstream
-{% block content %}
-<main><section class="panel">
-  <div class="budget-head"><h1>Notifications</h1><a href="{% url 'notifications:preferences' %}">Preferences</a></div>
-  <form method="get" class="filter-form"><label>Category<select name="category"><option value="">All</option>{% for value,label in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><label><input type="checkbox" name="unread" value="1" {% if unread %}checked{% endif %}> Unread only</label><button>Filter</button></form>
-  <form method="post" action="{% url 'notifications:clear_read' %}" class="inline-form">{% csrf_token %}<button type="submit">Clear read</button></form>
-  {% for n in page_obj %}<article class="notification-row {{ n.level|lower }}"><div class="budget-head"><div><strong>{{ n.title }}</strong> <span class="muted">{{ n.get_category_display }} · {{ n.created_at|timesince }} ago</span><p>{{ n.message }}</p></div><div class="actions"><a href="{% url 'notifications:open' n.pk %}">Open</a><form method="post" action="{% url 'notifications:mark_read' n.pk %}">{% csrf_token %}<button type="submit">Mark {% if n.is_read %}unread{% else %}read{% endif %}</button></form><form method="post" action="{% url 'notifications:delete' n.pk %}">{% csrf_token %}<button type="submit">Delete</button></form></div></div></article>
-  {% empty %}<p class="placeholder">You're all caught up</p>{% endfor %}
-  <nav aria-label="Pagination">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&category={{ category }}{% if unread %}&unread=1{% endif %}">Previous</a>{% endif %} <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span> {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&category={{ category }}{% if unread %}&unread=1{% endif %}">Next</a>{% endif %}</nav>
-</section></main>
-<style>.notification-row{padding:1rem;border-bottom:1px solid #dfe9e2}.notification-row.warning{border-left:4px solid #d69e2e}.notification-row.danger{border-left:4px solid #c53030}.notification-row p{margin:.4rem 0}</style>
-=======
 {% block notifications_content %}
 <div class="notifications-page">
   <div class="notifications-heading">
@@ -22,7 +10,11 @@
       <form class="notification-filters" method="get" action="{% url 'notifications:list' %}">
         <div class="notification-category-filter">
           <label for="notification-category">Category</label>
-          <select id="notification-category" name="category"><option value="">All categories</option><option value="UNREAD"{% if unread and not category %} selected{% endif %}>Unread</option>{% for value,label in categories %}<option value="{{ value }}"{% if category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <select id="notification-category" name="category">
+            <option value="">All categories</option>
+            <option value="UNREAD"{% if unread and not category %} selected{% endif %}>Unread</option>
+            {% for value,label in categories %}<option value="{{ value }}"{% if category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
         </div>
         {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
         <button class="notifications-button primary" type="submit">Apply filters</button>
@@ -62,10 +54,7 @@
 <dialog class="notification-delete-dialog" aria-labelledby="notification-delete-title" aria-describedby="notification-delete-description">
   <div class="notification-delete-heading">
     <span class="notification-delete-icon" aria-hidden="true">!</span>
-    <div>
-      <h2 id="notification-delete-title">Delete notification?</h2>
-      <p id="notification-delete-description">This notification will be permanently deleted.</p>
-    </div>
+    <div><h2 id="notification-delete-title">Delete notification?</h2><p id="notification-delete-description">This notification will be permanently deleted.</p></div>
   </div>
   <form method="post" id="notification-delete-confirm-form">
     {% csrf_token %}
@@ -80,7 +69,6 @@
     const dialog = document.querySelector('.notification-delete-dialog');
     const form = document.getElementById('notification-delete-confirm-form');
     if (!dialog || !form) return;
-
     document.querySelectorAll('[data-notification-delete-trigger]').forEach((trigger) => {
       trigger.addEventListener('click', () => {
         const deleteForm = trigger.closest('[data-notification-delete-form]');
@@ -89,12 +77,10 @@
         dialog.showModal();
       });
     });
-
     dialog.querySelector('[data-notification-delete-cancel]').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     });
   })();
 </script>
->>>>>>> Stashed changes
 {% endblock %}

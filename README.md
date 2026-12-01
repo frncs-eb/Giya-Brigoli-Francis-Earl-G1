@@ -1,8 +1,6 @@
 # Giya
 
-**Giya: Integrated Management for Academic and Clinical Excellence** is a project for IT317 - G1. It is intended to help allied health students manage the demands of classes, clinical duties, and personal budgets in one place.
-
-The project charter identifies nursing, pharmacy, and medical technology students as the primary users. The goal is to reduce schedule conflicts, missed duties, and disorganized routines by bringing the students' academic and clinical workflows together.
+Giya (Integrated Management for Academic and Clinical Excellence) is a Django web application for allied health students. It brings account management, class schedules, tasks, clinical logs, budgeting, and notifications into one workspace.
 
 ## Project goals
 
@@ -28,7 +26,6 @@ The charter excludes advanced financial and banking services, as well as clinica
 ## Project structure
 
 ```text
-<<<<<<< Updated upstream
 Giya/                 Django project configuration and root URL routes
 accounts/             Account registration, authentication, profile editing, and tests
 dashboard/            Protected dashboard and tests
@@ -39,18 +36,6 @@ templates/
 .env.example          Template for local environment configuration
 manage.py             Django command-line utility
 requirements.txt      Python dependencies
-=======
-Giya/           Django project settings and root routes
-accounts/       Registration, login, profile, and password management
-dashboard/      Main dashboard and staff user management
-schedule/       Class calendar and schedule management
-tasks/          Task creation and status management
-clinical/       Clinical duty and procedure logging
-budget/         Allowances, expenses, and budget summaries
-notifications/  In-app notification delivery
-templates/      Shared and app-specific HTML templates
-docs/           Project documentation
->>>>>>> Stashed changes
 ```
 
 ## Run the project on Windows
@@ -73,84 +58,91 @@ Run these commands in **PowerShell** from the project directory—the folder tha
 
 4. **Create a virtual environment** to keep the project dependencies separate:
 
-   ```powershell
-   py -m venv .venv
-   ```
-
-5. **Activate the environment:**
-
-   ```powershell
-   .\.venv\Scripts\Activate.ps1
-   ```
-
-   After activation, PowerShell should show `(.venv)` at the start of the prompt.
-
-6. **Install the dependencies:**
-
-   ```powershell
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
-
-7. **Configure the Supabase connection.** Copy the example environment file and open `.env`:
-
-   ```powershell
-   Copy-Item .env.example .env
-   notepad .env
-   ```
-
-   Set `DATABASE_URL` to the PostgreSQL connection URI you copied from Supabase. Ensure the URI uses SSL (`sslmode=require`) if Supabase has not already included an SSL mode. Save the file. `.env` is excluded from Git, so your database credentials stay local.
-
-8. **Create or update the database tables:**
-
-   ```powershell
-   python manage.py migrate
-   ```
-
-   This applies Django's migrations to the configured Supabase database. The first run may take a short time.
-
-9. **Start the development server:**
-
-   ```powershell
-   python manage.py runserver
-   ```
-
-10. **Open Giya** at [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Use the links in the page header or visit:
-
-   - `/register/` to create an account
-   - `/login/` to sign in
-   - `/profile/` to view and update your username, name, and email (requires sign-in)
-   - `/dashboard/` to open the dashboard (requires sign-in)
-   - `/admin/` for the Django admin site
-
-   To stop the server, focus the terminal and press **Ctrl+C**.
-
-### Optional: create an admin account
-
-To sign in to `/admin/`, stop the server if needed, then run:
-
 ```powershell
-python manage.py createsuperuser
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
 ```
 
-Follow the prompts to create an administrator in the configured database, then start the server again with `python manage.py runserver`.
+Open <http://127.0.0.1:8000/>.
 
-### If PowerShell blocks environment activation
-
-You can run the virtual environment's Python directly without activating it. For example:
+If PowerShell blocks virtual-environment activation:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+You can also run the environment's Python directly:
+
+```powershell
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Make sure `.env` is configured before running migrations or starting the server.
+## Database configuration
+
+The project uses SQLite by default when `DATABASE_URL` is unset.
+
+To use Supabase PostgreSQL, create a `.env` file in the project root:
+
+```dotenv
+DJANGO_SECRET_KEY=replace-with-a-generated-secret
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/postgres
+```
+
+URL-encode special characters in the database password. `.env` is ignored by Git and must not contain production credentials or be committed.
+
+After changing database settings, run:
+
+```powershell
+python manage.py migrate
+```
+
+## Main pages
+
+| Page | URL |
+|---|---|
+| Register | <http://127.0.0.1:8000/register/> |
+| Log in | <http://127.0.0.1:8000/login/> |
+| Dashboard | <http://127.0.0.1:8000/> |
+| Schedule | <http://127.0.0.1:8000/schedule/> |
+| Tasks | <http://127.0.0.1:8000/tasks/> |
+| Clinical log | <http://127.0.0.1:8000/clinical/> |
+| Budget | <http://127.0.0.1:8000/budget/> |
+| Profile | <http://127.0.0.1:8000/profile/> |
+| Notifications | <http://127.0.0.1:8000/notifications/> |
+| Admin | <http://127.0.0.1:8000/admin/> |
+
+## Create an admin account
+
+```powershell
+python manage.py createsuperuser
+python manage.py runserver
+```
 
 ## Run tests
 
-With the virtual environment activated, run the account and dashboard tests:
-
 ```powershell
-python manage.py test accounts dashboard
+python manage.py test
+```
+
+## Project structure
+
+```text
+Giya/           Django project settings and root routes
+accounts/       Registration, login, profile, and password management
+dashboard/      Main dashboard and staff user management
+schedule/       Class calendar and schedule management
+tasks/          Task creation and status management
+clinical/       Clinical duty and procedure logging
+budget/         Allowances, expenses, and budget summaries
+notifications/  In-app notification delivery and preferences
+templates/      Shared and app-specific HTML templates
+docs/           Project documentation
 ```

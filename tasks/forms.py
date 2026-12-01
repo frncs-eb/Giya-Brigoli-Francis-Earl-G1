@@ -40,7 +40,7 @@ class QuickTaskForm(forms.Form):
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["course", "title", "description", "due_date", "priority", "status"]
+        fields = ["course", "title", "due_date", "status"]
         labels = {"title": "Activity", "due_date": "Deadline"}
         widgets = {
             "course": forms.TextInput(attrs={"list": "course-suggestions", "autocomplete": "off"}),
@@ -48,7 +48,6 @@ class TaskForm(forms.ModelForm):
                 attrs={"type": "datetime-local"},
                 format="%Y-%m-%dT%H:%M",
             ),
-            "description": forms.Textarea(attrs={"rows": 4}),
         }
 
     def __init__(self, *args, course_suggestions=(), **kwargs):

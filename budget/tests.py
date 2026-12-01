@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
@@ -175,14 +175,14 @@ class BudgetViewTests(TestCase):
         cls.other_user = user_model.objects.create_user(username='other', password='pass12345')
         cls.category = ExpenseCategory.objects.get(name='Food')
 
-    def make_allowance(self, user=None):
+    def make_allowance(self, user=None, start_date=None, end_date=None):
         today = timezone.localdate()
         return BudgetAllowance.objects.create(
             user=user or self.user,
             amount=Decimal('100.00'),
             period_type=BudgetAllowance.PeriodType.MONTHLY,
-            start_date=date(today.year, 1, 1),
-            end_date=date(today.year, 12, 31),
+            start_date=start_date or date(today.year, 1, 1),
+            end_date=end_date or date(today.year, 12, 31),
         )
 
     def make_expense(self, allowance):
@@ -214,6 +214,37 @@ class BudgetViewTests(TestCase):
             response,
             f'{reverse("accounts:login")}?next={reverse("budget:home")}',
         )
+
+    def test_allowance_create_shows_success_message_in_budget_toast(self):
+        self.client.force_login(self.user)
+        start = timezone.localdate() + timedelta(days=1)
+        response = self.client.post(
+            reverse('budget:allowance_create'),
+            {
+                'amount': '250.00',
+                'period_type': BudgetAllowance.PeriodType.WEEKLY,
+                'start_date': start.isoformat(),
+                'end_date': (start + timedelta(days=6)).isoformat(),
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, 'Your allowance has been created.')
+        self.assertContains(response, 'body:has(.budget-shell) .messages')
+        self.assertContains(response, 'budgetMessages')
+
+    def test_allowance_detail_uses_in_app_delete_dialog_for_both_record_types(self):
+        allowance = self.make_allowance()
+        self.make_expense(allowance)
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse('budget:allowance_detail', args=(allowance.pk,)),
+        )
+
+        self.assertContains(response, '<dialog class="budget-delete-dialog"', html=False)
+        self.assertContains(response, 'data-confirm-title="Delete allowance?"')
+        self.assertContains(response, 'data-confirm-title="Delete expense?"')
 
     def test_delete_actions_only_delete_on_post(self):
         allowance = self.make_allowance()
@@ -257,10 +288,39 @@ class BudgetViewTests(TestCase):
         self.assertContains(response, '₱87.50')
         self.assertContains(response, '₱12.50')
         self.assertContains(response, 'Spent today')
-        self.assertContains(response, 'This month')
-        self.assertContains(response, 'Where your money goes')
+        self.assertContains(response, 'Spent this month')
         self.assertContains(response, 'Recent expenses')
-        self.assertContains(response, 'Savings goals')
+
+    def test_dashboard_shows_upcoming_allowance_when_none_is_active(self):
+        today = timezone.localdate()
+        allowance = self.make_allowance(
+            start_date=today + timedelta(days=7),
+            end_date=today + timedelta(days=37),
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse('dashboard:home'))
+
+        summary = response.context['budget_summary']
+        self.assertEqual(summary['allowance'].pk, allowance.pk)
+        self.assertEqual(summary['status'], 'upcoming')
+        self.assertContains(response, 'Upcoming allowance')
+        self.assertContains(response, '₱100.00')
+
+    def test_dashboard_shows_latest_past_allowance_when_no_future_allowance_exists(self):
+        today = timezone.localdate()
+        allowance = self.make_allowance(
+            start_date=today - timedelta(days=37),
+            end_date=today - timedelta(days=7),
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse('dashboard:home'))
+
+        summary = response.context['budget_summary']
+        self.assertEqual(summary['allowance'].pk, allowance.pk)
+        self.assertEqual(summary['status'], 'previous')
+        self.assertContains(response, 'Latest allowance')
 
     def test_dashboard_spending_data_is_limited_to_signed_in_user(self):
         self.client.force_login(self.user)

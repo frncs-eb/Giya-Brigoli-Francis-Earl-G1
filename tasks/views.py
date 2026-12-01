@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from notifications.models import Notification
 from .forms import QuickTaskForm, TaskForm
 from .models import Task
 
@@ -74,7 +75,6 @@ def home_context(request, quick_form=None):
 
     selected_course = request.GET.get("course", "")
     selected_status = request.GET.get("status", "")
-    selected_priority = request.GET.get("priority", "")
     search = request.GET.get("q", "").strip()
     sort = request.GET.get("sort", "deadline")
     if sort not in {"deadline", "course", "status"}:
@@ -87,10 +87,6 @@ def home_context(request, quick_form=None):
         tasks = tasks.filter(status=selected_status)
     else:
         selected_status = ""
-    if selected_priority in Task.Priority.values:
-        tasks = tasks.filter(priority=selected_priority)
-    else:
-        selected_priority = ""
     if search:
         tasks = tasks.filter(Q(title__icontains=search) | Q(course__icontains=search))
 
@@ -136,14 +132,13 @@ def home_context(request, quick_form=None):
         "courses": sorted(user_tasks.values_list("course", flat=True).distinct()),
         "course_suggestions": course_suggestions(request.user),
         "statuses": Task.Status.choices,
-        "priorities": Task.Priority.choices,
         "selected_course": selected_course,
         "selected_status": selected_status,
-        "selected_priority": selected_priority,
         "search": search,
         "sort": sort,
         "quick_form": quick_form or QuickTaskForm(course_suggestions=course_suggestions(request.user)),
         "status_columns": Task.Status.choices,
+        "unread_notification_count": Notification.objects.filter(user=request.user, is_read=False).count(),
     }
 
 
@@ -191,7 +186,7 @@ def edit(request, pk):
     return render(
         request,
         "tasks/edit.html",
-        {"form": form, "task": task, "course_suggestions": suggestions, "next": request.GET.get("next", "")},
+        {"form": form, "task": task, "course_suggestions": suggestions, "next": request.GET.get("next", ""), "unread_notification_count": Notification.objects.filter(user=request.user, is_read=False).count()},
     )
 
 
@@ -201,7 +196,7 @@ def delete_confirm(request, pk):
     return render(
         request,
         "tasks/delete_confirm.html",
-        {"task": task, "next": request.GET.get("next", "")},
+        {"task": task, "next": request.GET.get("next", ""), "unread_notification_count": Notification.objects.filter(user=request.user, is_read=False).count()},
     )
 
 

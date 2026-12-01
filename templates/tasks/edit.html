@@ -1,29 +1,73 @@
-{% extends "base.html" %}
+{% extends "tasks/base.html" %}
 
 {% block title %}Edit Task | Giya{% endblock %}
 
-{% block content %}
+{% block task_content %}
 <style>
-  .task-form-page { width: min(100% - 2rem, 760px); margin: 2rem auto 4rem; }
-  .task-form-card { padding: 1.5rem; border: 1px solid #dfe9e2; border-radius: 12px; background: #fff; }
-  .task-form-card textarea { width: 100%; padding: .75rem; border: 1px solid #b9c9bf; border-radius: 6px; font: inherit; }
-  .task-form-card input, .task-form-card select { margin-top: .25rem; }
-  .task-form-actions { display: flex; gap: .75rem; align-items: center; margin-top: 1rem; }
+  body:has(.task-edit-shell) { background:#f4f6fb; color:#282d38; }
+  body:has(.task-edit-shell) > header { display:none; }
+  .task-edit-shell { --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:218px minmax(0,1fr); }
+  .tasks-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.7rem; padding:1.4rem .9rem 1rem; background:rgba(255,255,255,.96); border-right:1px solid var(--line); }
+  .tasks-brand { display:flex; align-items:center; gap:.65rem; padding:.15rem .55rem; color:#292e39; font-size:1.08rem; font-weight:750; text-decoration:none; }
+  .tasks-brand-mark { display:grid; width:31px; height:31px; place-items:center; border-radius:10px; background:#eaf0ff; color:var(--blue); }
+  .tasks-nav-title { margin:0 0 .45rem .65rem; color:#9aa1ad; font-size:.67rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+  .tasks-nav { display:grid; gap:.18rem; }
+  .tasks-nav-wrap.mobile { display:none; }
+  .tasks-nav a { display:flex; align-items:center; gap:.7rem; padding:.62rem .7rem; border-radius:8px; color:#606977; font-size:.85rem; text-decoration:none; }
+  .tasks-nav-icon { width:18px; flex:0 0 18px; color:#6f7b8d; text-align:center; font-size:1rem; }
+  .tasks-nav a:hover { background:#f4f6fa; color:#343b49; }
+  .tasks-nav a.active { background:var(--blue); color:#fff; box-shadow:0 4px 10px #2864e833; }
+  .tasks-sidebar-bottom { margin-top:auto; }
+  .tasks-sidebar-bottom button { width:100%; padding:.65rem .7rem; background:#fff7f6; color:#c34747; font-size:.85rem; text-align:left; }
+  .task-edit-content { min-width:0; }
+  .tasks-topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; min-height:62px; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); backdrop-filter:blur(14px); }
+  .tasks-topbar-spacer { flex:1; }
+  .tasks-user { color:#292e39; font-size:.78rem; font-weight:650; }
+  .tasks-avatar { display:inline-grid; width:32px; height:32px; margin-right:.5rem; place-items:center; vertical-align:middle; border-radius:50%; background:linear-gradient(135deg,#d6e4ff,#f7dce8); color:#3656a2; font-weight:750; }
+  .task-form-page { width:min(100% - 2.4rem,900px); margin:2rem auto 4rem; }
+  .task-form-card { padding:clamp(1.25rem,3vw,2rem); border:1px solid #edf0f5; border-radius:14px; background:#fff; box-shadow:0 8px 25px #34426310; }
+  .task-form-eyebrow { margin:0 0 .45rem; color:#7c8798; font-size:.68rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
+  .task-form-card h1 { margin:0; color:#303644; font-size:1.55rem; letter-spacing:-.035em; }
+  .task-form-intro { margin:.35rem 0 1.3rem; color:#858d9b; font-size:.83rem; }
+  .task-edit-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem 1rem; }
+  .edit-field { min-width:0; }
+  .task-form-card label { display:block; margin: .85rem 0 .35rem; color:#505968; font-size:.78rem; font-weight:650; }
+  .task-form-card textarea,.task-form-card input,.task-form-card select { width:100%; margin-top:.15rem; padding:.7rem .75rem; border:1px solid #e2e6ee; border-radius:8px; background:#fff; color:#343b49; font:inherit; font-size:.86rem; }
+  .task-form-card textarea { min-height:108px; resize:vertical; }
+  .task-form-card input:focus,.task-form-card select:focus,.task-form-card textarea:focus { outline:2px solid #2864e833; border-color:#8eacef; }
+  .task-form-actions { display:flex; align-items:center; gap:.65rem; margin-top:1.35rem; padding-top:1rem; border-top:1px solid #edf0f5; }
+  .task-form-actions button,.task-form-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:.55rem .9rem; border:1px solid transparent; border-radius:8px; font-size:.82rem; font-weight:650; text-decoration:none; }
+  .task-form-actions button { background:var(--blue); }
+  .task-form-actions button:hover { background:#1e54cb; }
+  .task-form-actions a { border-color:#e2e7ef; color:#5b6678; background:#fff; }
+  .task-form-actions a:hover { background:#f6f8fc; }
+  @media(max-width:980px) { .task-edit-shell { grid-template-columns:180px minmax(0,1fr); } }
+  @media(max-width:720px) { .task-edit-shell { grid-template-columns:1fr; } .tasks-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid var(--line); } .tasks-sidebar > .tasks-nav-wrap { display:none; } .tasks-sidebar .tasks-nav-wrap.mobile { display:block; } .tasks-sidebar .tasks-nav-wrap.mobile .tasks-nav { display:flex; overflow-x:auto; } .tasks-sidebar .tasks-nav-wrap.mobile .tasks-nav a { flex:0 0 auto; } .tasks-sidebar-bottom { display:none; } .tasks-topbar { position:static; } }
+  @media(max-width:560px) { .task-form-page { width:calc(100% - 1.2rem); margin:1rem auto 2rem; } .task-edit-fields { grid-template-columns:1fr; } }
 </style>
-<main class="task-form-page">
-  <section class="task-form-card">
-    <h1>Edit task</h1>
-    <form method="post">
-      {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
-      <datalist id="course-suggestions">{% for course in course_suggestions %}<option value="{{ course }}">{% endfor %}</datalist>
-      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
-      {% for field in form %}
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% for error in field.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}
-      {% endfor %}
-      <div class="task-form-actions"><button type="submit">Save task</button><a href="{% url 'tasks:home' %}">Cancel</a></div>
-    </form>
-  </section>
-</main>
+
+<div class="task-edit-content">
+    <div class="task-form-page">
+      <section class="task-form-card">
+        <p class="task-form-eyebrow">Task details</p>
+        <h1>Edit task</h1>
+        <p class="task-form-intro">Update the activity information and save your changes.</p>
+        <form method="post">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+          <datalist id="course-suggestions">{% for course in course_suggestions %}<option value="{{ course }}">{% endfor %}</datalist>
+          {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+          <div class="task-edit-fields">
+            {% for field in form %}
+              <div class="edit-field edit-field-{{ field.name }}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="task-form-actions"><button type="submit">Save changes</button><a href="{% url 'tasks:home' %}">Cancel</a></div>
+        </form>
+      </section>
+    </div>
+</div>
 {% endblock %}

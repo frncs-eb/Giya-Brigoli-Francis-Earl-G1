@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -22,9 +23,9 @@ def _calendar_url(view, current):
 
 def _parse_date(raw):
     try:
-        return parse_date(raw or '') or date.today()
+        return parse_date(raw or '') or timezone.localdate()
     except ValueError:
-        return date.today()
+        return timezone.localdate()
 
 
 def _decorate(item):
@@ -44,6 +45,20 @@ def _context(user, view, current, form=None, instance=None, modal_open=False):
     by_day = {i: [] for i in range(1, 8)}
     for obj in classes:
         by_day[obj.day_of_week].append(_decorate(obj))
+    today = timezone.localdate()
+    now = timezone.localtime().time()
+    next_class = None
+    weekly_minutes = 0
+    for obj in classes:
+        days_ahead = (obj.day_of_week - today.isoweekday()) % 7
+        class_date = today + timedelta(days=days_ahead)
+        if class_date == today and obj.end_time <= now:
+            class_date += timedelta(days=7)
+        if next_class is None or (class_date, obj.start_time) < (next_class['date'], next_class['item'].start_time):
+            next_class = {'item': obj, 'date': class_date}
+        start_minutes = obj.start_time.hour * 60 + obj.start_time.minute
+        end_minutes = obj.end_time.hour * 60 + obj.end_time.minute
+        weekly_minutes += end_minutes - start_minutes
     monday = current - timedelta(days=current.weekday())
     if view == 'month':
         first = current.replace(day=1)
@@ -55,17 +70,20 @@ def _context(user, view, current, form=None, instance=None, modal_open=False):
     else:
         sunday = monday + timedelta(days=6)
         title = f'{monday.strftime("%b")} {monday.day} – {sunday.day}, {sunday.year}' if monday.month == sunday.month else f'{monday.strftime("%b")} {monday.day} – {sunday.strftime("%b")} {sunday.day}, {sunday.year}'
-        days = [{'date': monday + timedelta(days=i), 'classes': by_day[i + 1], 'today': monday + timedelta(days=i) == date.today()} for i in range(7)]
+        days = [{'date': monday + timedelta(days=i), 'classes': by_day[i + 1], 'today': monday + timedelta(days=i) == today} for i in range(7)]
         previous, following = current - timedelta(days=7), current + timedelta(days=7)
         month_days = []
     return {
         'view': view, 'current': current, 'title': title, 'days': days, 'month_days': month_days,
         'previous_url': _calendar_url(view, previous), 'next_url': _calendar_url(view, following),
-        'today_url': _calendar_url(view, date.today()), 'class_count': len(classes),
-        'day_names': DAY_NAMES, 'form': form or ClassScheduleForm(user=user), 'modal_open': modal_open, 'today': date.today(),
+        'today_url': _calendar_url(view, today), 'class_count': len(classes),
+        'day_names': DAY_NAMES, 'form': form or ClassScheduleForm(user=user), 'modal_open': modal_open, 'today': today,
         'editing': instance, 'form_action': reverse('schedule:class_edit', args=[instance.pk]) if instance else reverse('schedule:class_create'),
         'redirect_view': view, 'redirect_date': current.isoformat(), 'create_url': reverse('schedule:class_create'),
         'week_start': monday, 'hours': range(6, 22),
+        'next_class': next_class,
+        'study_day_count': sum(bool(day_classes) for day_classes in by_day.values()),
+        'weekly_hours': weekly_minutes / 60,
     }
 
 

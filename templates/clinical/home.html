@@ -1,48 +1,149 @@
-{% extends "base.html" %}
-{% block title %}Clinical Log | Giya{% endblock %}
-{% block content %}
-<main>
-  <section class="card wide">
-    <h1>Clinical Log</h1>
-    <form method="post">
+{% extends "clinical/base.html" %}
+{% block title %}{% if is_edit %}Edit clinical case{% elif show_form %}Add clinical case{% else %}Clinical Log{% endif %} | Giya{% endblock %}
+{% block clinical_content %}
+{% if show_form %}
+<div class="clinical-form-page">
+  <p class="clinical-back"><a href="{% url 'clinical:home' %}"><span aria-hidden="true">←</span> Back to clinical log</a></p>
+  <section class="clinical-panel clinical-form-page-card">
+    <h1>{% if is_edit %}Edit clinical case{% else %}Add clinical case{% endif %}</h1>
+    <p class="clinical-form-intro">{% if is_edit %}Update the hospital, duty, and case details for this entry.{% else %}Record the hospital, duty, and case details for your clinical log.{% endif %}</p>
+    <form method="post" class="clinical-form">
       {% csrf_token %}
+      {% if form.non_field_errors %}<div class="clinical-form-errors">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% for error in field.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}
+        <div class="clinical-field{% if field.name == 'gravida' or field.name == 'term_count' or field.name == 'preterm_count' or field.name == 'abortion_count' or field.name == 'living_count' or field.name == 'multiple_count' %} clinical-obstetric-field{% endif %}"{% if field.name == 'gravida' or field.name == 'term_count' or field.name == 'preterm_count' or field.name == 'abortion_count' or field.name == 'living_count' or field.name == 'multiple_count' %} data-obstetric-field hidden{% endif %}{% if field.name == 'end_time' or field.name == 'operation_type' or field.name == 'procedure_role' %} data-or-field hidden{% endif %}{% if field.name == 'role_details' %} data-role-details-field hidden{% endif %}{% if field.name == 'procedure_details' %} data-procedure-field hidden{% endif %}>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<p class="clinical-field-errors">{{ error }}</p>{% endfor %}
+        </div>
       {% endfor %}
-      <button class="submit">Save log</button>
+      <button class="clinical-save" type="submit">{% if is_edit %}Save changes{% else %}Save clinical log{% endif %}</button>
     </form>
-  </section>
+    {% if is_edit %}
+    <form method="post" class="clinical-delete-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete">
+      <button class="clinical-delete" type="button" data-clinical-delete-open>Delete case</button>
+    </form>
+    <dialog class="clinical-delete-dialog" aria-labelledby="clinical-delete-title" aria-describedby="clinical-delete-description">
+      <div class="clinical-delete-heading">
+        <span class="clinical-delete-icon" aria-hidden="true">!</span>
+        <div>
+          <h2 id="clinical-delete-title">Delete this clinical case?</h2>
+          <p id="clinical-delete-description">This action cannot be undone.</p>
+        </div>
+      </div>
+      <div class="clinical-delete-actions">
+        <button class="clinical-delete-cancel" type="button" data-clinical-delete-cancel autofocus>Cancel</button>
+        <button class="clinical-delete-confirm" type="button" data-clinical-delete-confirm>Delete case</button>
+      </div>
+    </dialog>
+    <script>
+      (() => {
+        const dialog = document.querySelector('.clinical-delete-dialog');
+        const deleteForm = document.querySelector('.clinical-delete-form');
+        const deleteButton = document.querySelector('[data-clinical-delete-open]');
+        if (!dialog || !deleteForm || !deleteButton) return;
 
-  <section class="panel">
-    <h2>Logged cases</h2>
-    <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>Hospital</th><th>Date</th><th>Time</th><th>Area</th><th>Case</th></tr></thead>
-        <tbody>
-          {% for log in logs %}
-            <tr><td>{{ log.hospital }}</td><td>{{ log.duty_date|date:"M j, Y" }}</td><td>{{ log.duty_time|time:"g:i A" }}</td><td>{{ log.get_area_display }}</td><td>{{ log.case_type }}</td></tr>
-          {% empty %}
-            <tr><td colspan="5">No clinical cases logged yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+        deleteButton.addEventListener('click', () => {
+          if (!dialog.open) dialog.showModal();
+        });
+        dialog.querySelector('[data-clinical-delete-cancel]').addEventListener('click', () => dialog.close());
+        dialog.querySelector('[data-clinical-delete-confirm]').addEventListener('click', () => {
+          dialog.close();
+          deleteForm.requestSubmit();
+        });
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      })();
+    </script>
+    {% endif %}
   </section>
-</main>
+</div>
 {{ cases_by_area|json_script:"clinical-case-options" }}
 <script>
   (function () {
     var casesByArea = JSON.parse(document.getElementById('clinical-case-options').textContent);
     var area = document.getElementById('id_area');
     var caseSelect = document.getElementById('id_case_type');
+    var obstetricFields = document.querySelectorAll('[data-obstetric-field]');
+    var operatingFields = document.querySelectorAll('[data-or-field]');
+    var procedureField = document.querySelector('[data-procedure-field]');
+    var roleDetailsField = document.querySelector('[data-role-details-field]');
+    var roleSelect = document.getElementById('id_procedure_role');
+    var gtpalFields = document.querySelectorAll('[data-obstetric-field] input');
+    var endTimeInput = document.getElementById('id_end_time');
+    var operationTypeSelect = document.getElementById('id_operation_type');
+    var roleDetailsInput = document.getElementById('id_role_details');
+    var procedureDetailsInput = document.getElementById('id_procedure_details');
+    var dateLabel = document.querySelector('label[for="id_duty_date"]');
+    var timeLabel = document.querySelector('label[for="id_duty_time"]');
+    function syncAreaFields() {
+      var isDR = area.value === 'DR';
+      var isOR = area.value === 'OR';
+      obstetricFields.forEach(function (field) { field.hidden = !isDR; });
+      operatingFields.forEach(function (field) { field.hidden = !isOR; });
+      procedureField.hidden = caseSelect.value !== 'Other';
+      roleDetailsField.hidden = !isOR || roleSelect.value !== 'OTHER';
+      gtpalFields.forEach(function (field) { field.required = isDR; });
+      endTimeInput.required = isOR;
+      operationTypeSelect.required = isOR;
+      roleSelect.required = isOR;
+      roleDetailsInput.required = isOR && roleSelect.value === 'OTHER';
+      procedureDetailsInput.required = caseSelect.value === 'Other';
+      dateLabel.textContent = isDR ? 'Date of delivery' : (isOR ? 'Operation date' : 'Date');
+      timeLabel.textContent = isDR ? 'Time of delivery' : (isOR ? 'Time started' : 'Time');
+    }
+    syncAreaFields();
     area.addEventListener('change', function () {
       caseSelect.replaceChildren(new Option('Choose a case', ''));
       (casesByArea[area.value] || []).forEach(function (caseName) {
         caseSelect.add(new Option(caseName, caseName));
       });
+      syncAreaFields();
     });
+    caseSelect.addEventListener('change', syncAreaFields);
+    roleSelect.addEventListener('change', syncAreaFields);
   }());
 </script>
+{% else %}
+<div class="clinical-page-heading">
+  <div><h1>Your clinical logs</h1><p>Keep your hospital duties and case experience organized.</p></div>
+  <a class="clinical-primary-link" href="{% url 'clinical:home' %}?add=1">Add clinical case</a>
+</div>
+
+<section class="clinical-history-section" aria-label="Logged clinical cases">
+  <span class="clinical-case-count clinical-history-count">{{ logs|length }} case{{ logs|length|pluralize }}</span>
+  <div class="clinical-case-list">
+    {% for log in logs %}
+      <a class="clinical-case-link clinical-log-row" href="{% url 'clinical:edit' log.pk %}" aria-label="Edit clinical case at {{ log.hospital }}">
+      <article class="clinical-case-card">
+        <div class="clinical-case-card-head">
+          <div><span class="clinical-detail-label">Hospital</span><h3>{{ log.hospital }}</h3><p class="clinical-hospital-number">Hospital no. {{ log.hospital_number|default:"Not provided" }}</p></div>
+          <span class="clinical-area">{{ log.get_area_display }}</span>
+        </div>
+        <div class="clinical-case-details">
+          <div><span class="clinical-detail-label">Patient initials</span><strong>{{ log.patient_initials|default:"Not provided" }}</strong></div>
+          {% if log.area == 'DR' %}
+          <div><span class="clinical-detail-label">GTPALM</span><strong>G{{ log.gravida|default_if_none:"—" }} · T{{ log.term_count|default_if_none:"—" }} · P{{ log.preterm_count|default_if_none:"—" }} · A{{ log.abortion_count|default_if_none:"—" }} · L{{ log.living_count|default_if_none:"—" }} · M{{ log.multiple_count|default_if_none:"—" }}</strong></div>
+          <div><span class="clinical-detail-label">Procedure performed</span><strong>{% if log.case_type == 'Other' and log.procedure_details %}{{ log.procedure_details }}{% else %}{{ log.case_type }}{% endif %}</strong></div>
+          <div><span class="clinical-detail-label">Date of delivery</span><strong>{{ log.duty_date|date:"M j, Y" }}</strong></div>
+          <div><span class="clinical-detail-label">Time of delivery</span><strong>{{ log.duty_time|time:"g:i A" }}</strong></div>
+          {% else %}
+          <div><span class="clinical-detail-label">Procedure performed</span><strong>{% if log.case_type == 'Other' and log.procedure_details %}{{ log.procedure_details }}{% else %}{{ log.case_type }}{% endif %}</strong></div>
+          <div><span class="clinical-detail-label">Operation type</span><strong>{{ log.get_operation_type_display|default:"Not provided" }}</strong></div>
+          <div><span class="clinical-detail-label">Operating role</span><strong>{% if log.procedure_role == 'OTHER' and log.role_details %}{{ log.role_details }}{% else %}{{ log.get_procedure_role_display|default:"Not provided" }}{% endif %}</strong></div>
+          <div><span class="clinical-detail-label">Operation date</span><strong>{{ log.duty_date|date:"M j, Y" }}</strong></div>
+          <div><span class="clinical-detail-label">Time started – ended</span><strong>{{ log.duty_time|time:"g:i A" }} – {{ log.end_time|time:"g:i A"|default:"—" }}</strong></div>
+          {% endif %}
+        </div>
+      </article>
+      </a>
+    {% empty %}
+      <div class="clinical-empty"><strong>No clinical cases logged yet.</strong><span>Use Add clinical case above to create your first entry.</span></div>
+    {% endfor %}
+    <div class="clinical-no-results" role="status" hidden>No cases match your search.</div>
+  </div>
+{% endif %}
 {% endblock %}
