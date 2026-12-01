@@ -32,6 +32,8 @@ class NotificationViewTests(TestCase):
         response = self.client.get(reverse('notifications:list'))
         self.assertContains(response, 'Own')
         self.assertContains(response, '<dialog class="notification-delete-dialog"', html=False)
+        self.assertContains(response, 'notification-clear-title')
+        self.assertContains(response, '<dialog class="notification-clear-dialog"', html=False)
         self.assertNotContains(response, 'return confirm(')
         self.assertNotContains(response, 'Preferences')
         self.assertEqual(self.client.post(reverse('notifications:mark_read', args=[own.pk])).status_code, 302)
@@ -61,13 +63,13 @@ class EngineTests(TestCase):
         generate_for_user(self.user)
         self.assertLessEqual(Notification.objects.filter(user=self.user).count(),100)
         self.assertFalse(Notification.objects.filter(user=self.user,dedupe_key='old').exists())
-    def test_context_processor_throttle(self):
+    def test_context_processor_refreshes_reminders_each_request(self):
         from .context_processors import notifications_context
         from unittest.mock import patch
         request=type('Request',(),{'user':self.user,'session':{}})()
         with patch('notifications.context_processors.generate_for_user') as gen:
             notifications_context(request); notifications_context(request)
-            self.assertEqual(gen.call_count,1)
+            self.assertEqual(gen.call_count,2)
 
     def test_command_runs(self):
         call_command('send_reminders', stdout=None)
@@ -97,6 +99,20 @@ class TaskReminderTests(TestCase):
         generate_for_user(user,now)
         keys=set(Notification.objects.filter(user=user,category='TASK').values_list('dedupe_key',flat=True))
         self.assertEqual(keys,{'task:1:soon','task:2:urgent'})
+    def test_task_reminder_shows_exact_remaining_philippines_time(self):
+        from tasks.models import Task
+        from django.utils import timezone
+        user=get_user_model().objects.create_user(username='task-time')
+        now=timezone.make_aware(timezone.datetime(2026,12,1,9,5),timezone.get_current_timezone())
+        task=Task.objects.create(user=user,course='Information Management',title='Final Project Hardening',due_date=timezone.make_aware(timezone.datetime(2026,12,1,23,59),timezone.get_current_timezone()),status='NOT_STARTED')
+        generate_for_user(user,now)
+        reminder=Notification.objects.get(user=user,dedupe_key=f'task:{task.pk}:soon')
+        self.assertIn('Dec 01, 2026 at 11:59 PM',reminder.message)
+        self.assertEqual(reminder.deadline_at,task.due_date)
+        self.assertNotIn('within 48 hours',reminder.message)
+        client=Client()
+        client.force_login(user)
+        self.assertContains(client.get(reverse('notifications:list')),'notification-countdown')
 
 @skipUnless(apps.is_installed('budget'), 'budget app is not installed')
 class BudgetReminderTests(TestCase):
