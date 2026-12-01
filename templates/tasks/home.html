@@ -194,7 +194,7 @@
         <div class="quick-add-fields">
           <div><label for="id_course">Course</label>{% include "tasks/_course_picker.html" with field=quick_form.course %}{% for error in quick_form.course.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}<p class="task-client-error" data-required-error hidden>Enter a course or subject.</p></div>
           <div><label for="id_title">Activity</label>{{ quick_form.title }}{% for error in quick_form.title.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}<p class="task-client-error" data-required-error hidden>Enter an activity name.</p></div>
-          <div class="quick-add-deadline"><label for="id_due_date_trigger">Deadline</label>{% include "tasks/_datetime_picker.html" with datetime_field=quick_form.due_date trigger_id="id_due_date_trigger" panel_id="deadline-picker-panel" %}{% for error in quick_form.due_date.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}</div>
+          <div class="quick-add-deadline"><label for="id_due_date_trigger">Deadline</label>{% include "tasks/_datetime_picker.html" with datetime_field=quick_form.due_date trigger_id="id_due_date_trigger" panel_id="deadline-picker-panel" modal_picker=True error_text="Please select a deadline." %}{% for error in quick_form.due_date.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}</div>
           <button type="submit">Add</button>
         </div>
         {% if quick_form.non_field_errors %}<p class="form-errors">{{ quick_form.non_field_errors }}</p>{% endif %}

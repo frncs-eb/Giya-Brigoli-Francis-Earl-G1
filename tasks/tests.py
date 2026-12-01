@@ -187,7 +187,7 @@ class TaskViewTests(TestCase):
         self.assertContains(response, "Select date and time")
         self.assertContains(response, "data-datetime-picker")
         self.assertContains(response, "data-calendar-days")
-        self.assertContains(response, 'class="task-datetime-panel"')
+        self.assertContains(response, '<dialog class="task-datetime-panel clinical-datetime-panel"')
         self.assertContains(response, "data-task-validation")
         self.assertContains(response, "data-required-error")
         self.assertNotContains(response, "<datalist")
@@ -198,6 +198,7 @@ class TaskViewTests(TestCase):
         self.assertContains(edit_response, 'role="combobox"')
         self.assertContains(edit_response, 'type="hidden" name="due_date"')
         self.assertContains(edit_response, "Select date and time")
+        self.assertContains(edit_response, '<dialog class="task-datetime-panel clinical-datetime-panel"')
         self.assertContains(edit_response, "data-task-validation")
 
         create_response = self.client.post(
