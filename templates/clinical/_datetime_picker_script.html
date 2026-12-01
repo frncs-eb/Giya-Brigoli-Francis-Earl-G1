@@ -1,0 +1,244 @@
+<script>
+  (() => {
+    const picker = document.querySelector(".clinical-datetime-picker");
+    if (!picker) return;
+
+    const dateInput = picker.querySelector(".clinical-date-value");
+    const timeInput = picker.querySelector(".clinical-time-value");
+    const endTimeInput = picker.querySelector(".clinical-end-time-value");
+    const endTimePicker = picker.querySelector("[data-end-time-picker]");
+    const areaSelect = document.getElementById("id_area");
+    const trigger = picker.querySelector(".task-datetime-trigger");
+    const label = picker.querySelector("[data-deadline-label]");
+    const startTimeLabel = picker.querySelector("[data-start-time-label]");
+    const panel = picker.querySelector(".clinical-datetime-panel");
+    const monthLabel = picker.querySelector("[data-month-label]");
+    const calendarDays = picker.querySelector("[data-calendar-days]");
+    const hourSelect = picker.querySelector("[data-time-hour]");
+    const minuteSelect = picker.querySelector("[data-time-minute]");
+    const periodSelect = picker.querySelector("[data-time-period]");
+    const endHourSelect = picker.querySelector("[data-end-time-hour]");
+    const endMinuteSelect = picker.querySelector("[data-end-time-minute]");
+    const endPeriodSelect = picker.querySelector("[data-end-time-period]");
+    const error = picker.querySelector("[data-deadline-error]");
+    let draftDate = null;
+    let visibleMonth = new Date();
+    visibleMonth.setDate(1);
+
+    for (let hour = 1; hour <= 12; hour += 1) {
+      hourSelect.add(new Option(String(hour), String(hour)));
+    }
+    for (let minute = 0; minute < 60; minute += 1) {
+      const value = String(minute).padStart(2, "0");
+      minuteSelect.add(new Option(value, value));
+      endMinuteSelect.add(new Option(value, value));
+    }
+    for (let hour = 1; hour <= 12; hour += 1) {
+      endHourSelect.add(new Option(String(hour), String(hour)));
+    }
+
+    const parseValue = (value) => {
+      const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value || "");
+      if (!match) return null;
+      const [, year, month, day, hour, minute] = match;
+      const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+      return date.getFullYear() === Number(year)
+        && date.getMonth() === Number(month) - 1
+        && date.getDate() === Number(day)
+        ? date
+        : null;
+    };
+    const currentValue = () => {
+      if (!dateInput.value) return "";
+      return `${dateInput.value}T${timeInput.value || "23:59"}`;
+    };
+    const getManilaDate = () => {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Manila",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+      }).formatToParts(new Date());
+      const part = (type) => Number(parts.find((item) => item.type === type).value);
+      return new Date(part("year"), part("month") - 1, part("day"));
+    };
+    const formatValue = (date) => {
+      const pad = (number) => String(number).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+    const timeFromControls = (hourControl, minuteControl, periodControl) => {
+      if (!hourControl.value || !minuteControl.value || !periodControl.value) return "";
+      let hour = Number(hourControl.value) % 12;
+      if (periodControl.value === "PM") hour += 12;
+      return `${String(hour).padStart(2, "0")}:${minuteControl.value}`;
+    };
+    const timeToLabel = (value) => {
+      const match = /^(\d{2}):(\d{2})$/.exec(value || "");
+      if (!match) return "";
+      const date = new Date(2000, 0, 1, Number(match[1]), Number(match[2]));
+      return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    };
+    const updateLabel = () => {
+      const date = dateInput.value && timeInput.value ? parseValue(currentValue()) : null;
+      const endTimeLabel = endTimeInput.required
+        ? (endTimeInput.value ? timeToLabel(endTimeInput.value) : "Select end time")
+        : "";
+      label.textContent = date
+        ? `${date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })} · ${date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}${endTimeLabel ? ` · ${endTimeLabel}` : ""}`
+        : "Select date and time";
+      label.classList.toggle("is-placeholder", !date);
+    };
+    const updateTimeLabel = () => {
+      startTimeLabel.textContent = areaSelect.value === "DR" ? "Time of delivery" : "Time started";
+      updateLabel();
+    };
+    const syncTimeControls = () => {
+      const hour = draftDate.getHours();
+      hourSelect.value = String(hour % 12 || 12);
+      minuteSelect.value = String(draftDate.getMinutes()).padStart(2, "0");
+      periodSelect.value = hour >= 12 ? "PM" : "AM";
+    };
+    const syncEndTimeControls = () => {
+      const match = /^(\d{2}):(\d{2})$/.exec(endTimeInput.value || "");
+      if (!match) {
+        endHourSelect.value = "";
+        endMinuteSelect.value = "";
+        endPeriodSelect.value = "";
+        return;
+      }
+      const hour = Number(match[1]);
+      endHourSelect.value = String(hour % 12 || 12);
+      endMinuteSelect.value = match[2];
+      endPeriodSelect.value = hour >= 12 ? "PM" : "AM";
+    };
+    const updateDraftTime = () => {
+      let hour = Number(hourSelect.value) % 12;
+      if (periodSelect.value === "PM") hour += 12;
+      draftDate.setHours(hour, Number(minuteSelect.value), 0, 0);
+    };
+    const renderCalendar = () => {
+      const year = visibleMonth.getFullYear();
+      const month = visibleMonth.getMonth();
+      monthLabel.textContent = visibleMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      calendarDays.replaceChildren();
+      const firstDay = new Date(year, month, 1);
+      const start = new Date(year, month, 1 - firstDay.getDay());
+      const today = getManilaDate();
+
+      for (let index = 0; index < 42; index += 1) {
+        const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = String(day.getDate());
+        button.setAttribute("role", "gridcell");
+        button.setAttribute("aria-label", day.toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        }));
+        const isSelected = day.toDateString() === draftDate.toDateString();
+        button.setAttribute("aria-pressed", String(isSelected));
+        if (day.getMonth() !== month) button.classList.add("is-outside-month");
+        if (day.toDateString() === today.toDateString()) button.classList.add("is-today");
+        if (isSelected) button.classList.add("is-selected");
+        button.addEventListener("click", () => {
+          updateDraftTime();
+          draftDate.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
+          if (day.getMonth() !== month) visibleMonth = new Date(day.getFullYear(), day.getMonth(), 1);
+          renderCalendar();
+        });
+        calendarDays.appendChild(button);
+      }
+    };
+    const openPicker = () => {
+      const value = currentValue();
+      draftDate = parseValue(value) || getManilaDate();
+      if (!value) draftDate.setHours(23, 59, 0, 0);
+      visibleMonth = new Date(draftDate.getFullYear(), draftDate.getMonth(), 1);
+      syncTimeControls();
+      syncEndTimeControls();
+      renderCalendar();
+      error.hidden = true;
+      panel.hidden = false;
+      if (!panel.open) panel.showModal();
+      trigger.setAttribute("aria-expanded", "true");
+    };
+    const closePicker = (restoreFocus) => {
+      if (panel.open) panel.close();
+      panel.hidden = true;
+      trigger.setAttribute("aria-expanded", "false");
+      if (restoreFocus) trigger.focus();
+    };
+    const dispatchChanges = (input) => {
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    updateTimeLabel();
+    document.addEventListener("clinical-area-change", updateTimeLabel);
+    trigger.addEventListener("click", () => {
+      if (panel.open) closePicker(false);
+      else openPicker();
+    });
+    panel.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePicker(true);
+    });
+    panel.addEventListener("click", (event) => {
+      if (event.target === panel) closePicker(true);
+    });
+    picker.querySelectorAll("[data-month-shift]").forEach((button) => {
+      button.addEventListener("click", () => {
+        visibleMonth.setMonth(visibleMonth.getMonth() + Number(button.dataset.monthShift));
+        renderCalendar();
+      });
+    });
+    [hourSelect, minuteSelect, periodSelect].forEach((select) => {
+      select.addEventListener("change", updateDraftTime);
+    });
+    picker.querySelector("[data-deadline-apply]").addEventListener("click", () => {
+      updateDraftTime();
+      const endTimeValue = timeFromControls(endHourSelect, endMinuteSelect, endPeriodSelect);
+      if (endTimeInput.required && !endTimeValue) {
+        error.hidden = false;
+        endHourSelect.focus();
+        return;
+      }
+      const value = formatValue(draftDate);
+      dateInput.value = value.slice(0, 10);
+      timeInput.value = value.slice(11);
+      endTimeInput.value = endTimeInput.required ? endTimeValue : "";
+      dispatchChanges(dateInput);
+      dispatchChanges(timeInput);
+      dispatchChanges(endTimeInput);
+      updateLabel();
+      error.hidden = true;
+      closePicker(true);
+    });
+    picker.querySelector("[data-deadline-clear]").addEventListener("click", () => {
+      dateInput.value = "";
+      timeInput.value = "";
+      endTimeInput.value = "";
+      dispatchChanges(dateInput);
+      dispatchChanges(timeInput);
+      dispatchChanges(endTimeInput);
+      updateLabel();
+      error.hidden = true;
+      closePicker(true);
+    });
+    picker.querySelector("[data-deadline-cancel]").addEventListener("click", () => closePicker(true));
+    const form = picker.closest("form");
+    form.addEventListener("submit", (event) => {
+      if ((dateInput.required && !dateInput.value)
+        || (timeInput.required && !timeInput.value)
+        || (endTimeInput.required && !endTimeInput.value)) {
+        event.preventDefault();
+        if (!panel.open) openPicker();
+        error.hidden = false;
+        if (endTimeInput.required && !endTimeInput.value) endHourSelect.focus();
+        else hourSelect.focus();
+      }
+    });
+  })();
+</script>

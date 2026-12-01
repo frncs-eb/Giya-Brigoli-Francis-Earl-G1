@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import ClinicalLogForm
@@ -16,10 +17,17 @@ def home(request):
         log.save()
         messages.success(request, 'Clinical case logged.')
         return redirect('clinical:home')
+    search_query = request.GET.get('q', '').strip()
     logs = ClinicalLog.objects.filter(user=request.user)
+    if search_query:
+        logs = logs.filter(
+            Q(hospital__icontains=search_query)
+            | Q(hospital_number__icontains=search_query)
+        )
     return render(request, 'clinical/home.html', {
         'form': form,
         'logs': logs,
+        'search_query': search_query,
         'cases_by_area': CASES_BY_AREA,
         'show_form': request.GET.get('add') == '1' or (request.method == 'POST' and not form.is_valid()),
         'is_edit': False,

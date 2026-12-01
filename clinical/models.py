@@ -9,10 +9,12 @@ class ClinicalLog(models.Model):
     class Area(models.TextChoices):
         OR = 'OR', 'OR'
         DR = 'DR', 'DR'
+        OTHER = 'OTHER', 'Other'
 
     class OperationType(models.TextChoices):
         MAJOR = 'MAJOR', 'Major'
         MINOR = 'MINOR', 'Minor'
+        OTHER = 'OTHER', 'Other'
 
     class ProcedureRole(models.TextChoices):
         ASSIST = 'ASSIST', 'Assist'
@@ -27,6 +29,7 @@ class ClinicalLog(models.Model):
     gravida = models.PositiveSmallIntegerField(null=True, blank=True)
     para = models.PositiveSmallIntegerField(null=True, blank=True)
     procedure_details = models.CharField(max_length=100, blank=True, default='')
+    operation_type_details = models.CharField(max_length=80, blank=True, default='')
     term_count = models.PositiveSmallIntegerField(null=True, blank=True)
     preterm_count = models.PositiveSmallIntegerField(null=True, blank=True)
     abortion_count = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -38,7 +41,8 @@ class ClinicalLog(models.Model):
     end_time = models.TimeField(null=True, blank=True)
     duty_date = models.DateField()
     duty_time = models.TimeField()
-    area = models.CharField(max_length=2, choices=Area.choices)
+    area = models.CharField(max_length=5, choices=Area.choices)
+    area_details = models.CharField(max_length=100, blank=True, default='')
     case_type = models.CharField(max_length=100)
 
     class Meta:
@@ -46,8 +50,12 @@ class ClinicalLog(models.Model):
 
     def clean(self):
         super().clean()
+        if self.area == self.Area.OTHER and not (self.area_details or '').strip():
+            raise ValidationError({'area_details': 'Specify the area.'})
+        if self.area != self.Area.OTHER:
+            self.area_details = ''
         if self.area and self.case_type and self.case_type not in CASES_BY_AREA.get(self.area, ()):
-            raise ValidationError({'case_type': 'Choose a case that matches OR or DR.'})
+            raise ValidationError({'case_type': 'Choose a case that matches the selected area.'})
 
     def __str__(self):
         return f'{self.hospital} — {self.get_area_display()} — {self.duty_date}'
