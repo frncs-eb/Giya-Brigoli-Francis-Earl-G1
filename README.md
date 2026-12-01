@@ -28,6 +28,7 @@ The charter excludes advanced financial and banking services, as well as clinica
 ## Project structure
 
 ```text
+<<<<<<< Updated upstream
 Giya/                 Django project configuration and root URL routes
 accounts/             Account registration, authentication, profile editing, and tests
 dashboard/            Protected dashboard and tests
@@ -38,6 +39,18 @@ templates/
 .env.example          Template for local environment configuration
 manage.py             Django command-line utility
 requirements.txt      Python dependencies
+=======
+Giya/           Django project settings and root routes
+accounts/       Registration, login, profile, and password management
+dashboard/      Main dashboard and staff user management
+schedule/       Class calendar and schedule management
+tasks/          Task creation and status management
+clinical/       Clinical duty and procedure logging
+budget/         Allowances, expenses, and budget summaries
+notifications/  In-app notification delivery
+templates/      Shared and app-specific HTML templates
+docs/           Project documentation
+>>>>>>> Stashed changes
 ```
 
 ## Run the project on Windows

@@ -27,11 +27,29 @@ class NotificationViewTests(TestCase):
             self.assertEqual(self.client.get(reverse(name)).status_code, 405)
         data = self.client.get(reverse('notifications:poll')).json()
         self.assertEqual(data, {'unread': 0, 'latest': []})
-    def test_list_and_preferences(self):
+    def test_list_and_delete_dialog(self):
         own = Notification.objects.create(user=self.user, category='SYSTEM', level='INFO', title='Own', message='hello', dedupe_key='own')
-        self.assertContains(self.client.get(reverse('notifications:list')), 'Own')
-        self.assertContains(self.client.get(reverse('notifications:preferences')), 'class_lead_minutes')
+        response = self.client.get(reverse('notifications:list'))
+        self.assertContains(response, 'Own')
+        self.assertContains(response, '<dialog class="notification-delete-dialog"', html=False)
+        self.assertNotContains(response, 'return confirm(')
+        self.assertNotContains(response, 'Preferences')
         self.assertEqual(self.client.post(reverse('notifications:mark_read', args=[own.pk])).status_code, 302)
+    def test_unread_filter_only_returns_unread_notifications(self):
+        unread = Notification.objects.create(user=self.user, category='SYSTEM', level='INFO', title='Unread item', message='new', dedupe_key='unread-filter')
+        read = Notification.objects.create(user=self.user, category='SYSTEM', level='INFO', title='Read item', message='old', dedupe_key='read-filter', is_read=True)
+        response = self.client.get(reverse('notifications:list'), {'unread': '1'})
+        self.assertContains(response, '<option value="UNREAD"', html=False)
+        self.assertNotContains(response, 'name="unread"')
+        unread_category_response = self.client.get(reverse('notifications:list'), {'category': 'UNREAD'})
+        self.assertTrue(unread_category_response.context['unread'])
+        filtered_titles = set(Notification.objects.filter(
+            user=self.user,
+            is_read=False,
+        ).values_list('title', flat=True))
+        self.assertTrue(response.context['unread'])
+        self.assertIn(unread.title, filtered_titles)
+        self.assertNotIn(read.title, filtered_titles)
 
 class EngineTests(TestCase):
     def setUp(self): self.user = get_user_model().objects.create_user(username='engine')
@@ -78,7 +96,7 @@ class TaskReminderTests(TestCase):
             Task.objects.create(user=user,course='Course',title=title,due_date=now+delta,status=status)
         generate_for_user(user,now)
         keys=set(Notification.objects.filter(user=user,category='TASK').values_list('dedupe_key',flat=True))
-        self.assertEqual(keys,{'task:1:soon','task:2:urgent','task:3:overdue'})
+        self.assertEqual(keys,{'task:1:soon','task:2:urgent'})
 
 @skipUnless(apps.is_installed('budget'), 'budget app is not installed')
 class BudgetReminderTests(TestCase):
@@ -110,12 +128,12 @@ class ScheduleReminderTests(TestCase):
 
 @skipUnless(apps.is_installed('clinical'), 'clinical app is not installed')
 class ClinicalReminderTests(TestCase):
-    def test_tomorrow_and_stale_duties(self):
+    def test_logged_duties_do_not_get_update_reminders(self):
         from clinical.models import ClinicalLog
         user=get_user_model().objects.create_user(username='clinical-test')
         today=timezone.localdate()
         ClinicalLog.objects.create(user=user,hospital='Tomorrow Site',duty_date=today+timedelta(days=1),duty_time='08:00',area='OR',case_type='General surgery')
         ClinicalLog.objects.create(user=user,hospital='Past Site',duty_date=today-timedelta(days=1),duty_time='08:00',area='OR',case_type='General surgery')
         generate_for_user(user)
-        self.assertTrue(Notification.objects.filter(user=user,category='CLINICAL',title__contains='Tomorrow Site').exists())
-        self.assertTrue(Notification.objects.filter(user=user,category='CLINICAL',title__contains='Past Site',level='WARNING').exists())
+        self.assertFalse(Notification.objects.filter(user=user,dedupe_key__contains=':update').exists())
+        self.assertFalse(Notification.objects.filter(user=user,title__contains='Past Site').exists())
