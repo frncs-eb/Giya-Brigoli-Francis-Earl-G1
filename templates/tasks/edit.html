@@ -62,7 +62,7 @@
                 {% if field.name == "course" %}
                   {% include "tasks/_course_picker.html" with field=field %}
                 {% elif field.name == "due_date" %}
-                  {% include "tasks/_datetime_picker.html" with datetime_field=field trigger_id="id_due_date_trigger" panel_id="deadline-picker-panel" %}
+                  {% include "tasks/_datetime_picker.html" with datetime_field=field trigger_id="id_due_date_trigger" panel_id="deadline-picker-panel" modal_picker=True error_text="Please select a deadline." %}
                 {% else %}
                   {{ field }}
                 {% endif %}

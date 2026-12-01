@@ -93,6 +93,29 @@
   .task-datetime-panel .task-datetime-actions .task-datetime-clear { margin-right:auto; border-color:transparent; color:#7c8592; }
   .task-datetime-panel .task-datetime-actions .task-datetime-apply { border-color:#3d4654; background:#3d4654; color:#fff; }
   .task-datetime-panel .task-datetime-actions .task-datetime-apply:hover { background:#303846; }
+  .clinical-datetime-panel { position:fixed; inset:50% auto auto 50%; width:min(420px,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); margin:0; overflow-y:auto; scrollbar-gutter:stable; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; transform:translate(-50%,-50%); }
+  .clinical-datetime-panel::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
+  .clinical-datetime-panel .task-calendar-header { grid-template-columns:34px 1fr 34px; margin-bottom:.55rem; }
+  .clinical-datetime-panel .task-calendar-header strong { color:#283448; font-size:.95rem; }
+  .clinical-datetime-panel .task-calendar-header button { width:34px; height:34px; border:1px solid #e1e6ef; border-radius:8px; background:#f6f8fc; color:#596579; }
+  .clinical-datetime-panel .task-calendar-header button:hover { background:#eef3ff; }
+  .clinical-datetime-panel .task-calendar-weekdays { color:#8791a1; font-size:.72rem; }
+  .clinical-datetime-panel .task-calendar-weekdays span { padding:.4rem 0; }
+  .clinical-datetime-panel .task-calendar-days button { height:38px; border-radius:8px; font-size:.8rem; }
+  .clinical-datetime-panel .task-calendar-days button.is-selected { background:#3d4654; color:#fff; }
+  .clinical-datetime-panel .task-time-picker { gap:.75rem; margin-top:.75rem; padding:.75rem 0; }
+  .clinical-datetime-panel .task-time-label { color:#596579; font-size:.82rem; }
+  .clinical-datetime-panel .task-time-fields { gap:.35rem; }
+  .clinical-datetime-panel .task-time-fields select { min-height:38px; padding:.4rem .5rem; border-radius:8px; font-size:.82rem; }
+  .clinical-datetime-panel .task-datetime-actions { gap:.5rem; padding-top:.7rem; }
+  .clinical-datetime-panel .task-datetime-actions span { font-size:.72rem; }
+  .clinical-datetime-panel .task-datetime-actions button { min-height:38px; padding:.5rem .75rem; border-color:#e1e6ef; border-radius:8px; background:#f6f8fc; color:#596579; font-size:.8rem; font-weight:700; }
+  .clinical-datetime-panel .task-datetime-actions button:hover { background:#eef3ff; }
+  .clinical-datetime-panel .task-datetime-actions .task-datetime-clear { border-color:transparent; background:transparent; color:#7c8592; }
+  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply { border-color:#2864e8; background:#2864e8; color:#fff; }
+  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply:hover { background:#1e54cb; }
+  .clinical-datetime-picker .task-datetime-error { margin:.4rem 0 0; color:#bd414b; font-size:.78rem; }
+  .clinical-datetime-picker .task-datetime-error[hidden] { display:none; }
   .task-datetime-error { margin:.3rem 0 0; color:#b54747; font-size:.74rem; }
   .task-datetime-error[hidden] { display:none; }
   .task-client-error { margin:.3rem 0 0; color:#777f8b; font-size:.72rem; line-height:1.35; }
@@ -343,8 +366,19 @@
         calendarDays.appendChild(button);
       }
     };
+    const isModal = panel instanceof HTMLDialogElement;
     const setOpen = (open) => {
-      panel.hidden = !open;
+      if (isModal) {
+        if (open) {
+          panel.hidden = false;
+          if (!panel.open) panel.showModal();
+        } else {
+          if (panel.open) panel.close();
+          panel.hidden = true;
+        }
+      } else {
+        panel.hidden = !open;
+      }
       trigger.setAttribute("aria-expanded", String(open));
     };
     const openPicker = () => {
@@ -366,6 +400,15 @@
       if (panel.hidden) openPicker();
       else closePicker(false);
     });
+    if (isModal) {
+      panel.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closePicker(true);
+      });
+      panel.addEventListener("click", (event) => {
+        if (event.target === panel) closePicker(true);
+      });
+    }
     picker.querySelectorAll("[data-month-shift]").forEach((button) => {
       button.addEventListener("click", () => {
         visibleMonth.setMonth(visibleMonth.getMonth() + Number(button.dataset.monthShift));
