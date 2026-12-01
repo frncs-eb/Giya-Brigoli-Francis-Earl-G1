@@ -8,6 +8,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from .models import Notification
 
+NOTIFICATIONS_LIST_URL = 'notifications:list'
+
 @login_required
 def notification_list(request):
     user_notifications = Notification.objects.filter(user=request.user)
@@ -42,7 +44,7 @@ def open_notification(request, pk):
         item.is_read = True
         item.read_at = timezone.now()
         item.save(update_fields=('is_read', 'read_at'))
-    return redirect(item.link or 'notifications:list')
+    return redirect(item.link or NOTIFICATIONS_LIST_URL)
 
 @login_required
 @require_POST
@@ -51,7 +53,7 @@ def mark_read(request, pk):
     item.is_read = not item.is_read
     item.read_at = timezone.now() if item.is_read else None
     item.save(update_fields=('is_read', 'read_at'))
-    return redirect('notifications:list')
+    return redirect(NOTIFICATIONS_LIST_URL)
 
 @login_required
 @require_POST
@@ -60,19 +62,19 @@ def mark_all_read(request):
     next_url = request.POST.get('next', '')
     if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         return redirect(next_url)
-    return redirect(reverse('notifications:list'))
+    return redirect(reverse(NOTIFICATIONS_LIST_URL))
 
 @login_required
 @require_POST
 def delete_notification(request, pk):
     get_object_or_404(Notification, user=request.user, pk=pk).delete()
-    return redirect('notifications:list')
+    return redirect(NOTIFICATIONS_LIST_URL)
 
 @login_required
 @require_POST
 def clear_read(request):
     Notification.objects.filter(user=request.user, is_read=True).delete()
-    return redirect('notifications:list')
+    return redirect(NOTIFICATIONS_LIST_URL)
 
 @login_required
 def poll(request):
