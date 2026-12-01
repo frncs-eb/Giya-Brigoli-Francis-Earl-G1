@@ -43,26 +43,31 @@ def generate_for_user(user, now=None):
     if apps.is_installed('tasks'):
       try:
         from tasks.models import Task
-        tasks=Task.objects.filter(user=user).exclude(status='DONE'); data_present |= Task.objects.filter(user=user).exists()
+        tasks=Task.objects.filter(user=user,status__in=['NOT_STARTED','IN_PROGRESS']); data_present |= Task.objects.filter(user=user).exists()
         for t in tasks:
           delta=t.due_date-now
           from django.urls import reverse
           link=reverse('tasks:home')
-          if delta.total_seconds()<0: add('TASK','DANGER',f'Overdue: {t.title} ({t.course})',f'{t.title} for {t.course} is overdue.',f'task:{t.pk}:overdue',link)
-          elif delta<=timedelta(hours=3): add('TASK','DANGER',f'Due soon: {t.title}',f'{t.title} for {t.course} is due within 3 hours.',f'task:{t.pk}:urgent',link)
-          elif delta<=timedelta(hours=48): add('TASK','WARNING',f'Task due soon: {t.title}',f'{t.title} for {t.course} is due within 48 hours.',f'task:{t.pk}:soon',link)
+          if delta.total_seconds()>0 and delta<=timedelta(hours=3): add('TASK','DANGER',f'Due soon: {t.title}',f'{t.title} for {t.course} is due within 3 hours.',f'task:{t.pk}:urgent',link)
+          elif delta.total_seconds()>0 and delta<=timedelta(hours=48): add('TASK','WARNING',f'Task due soon: {t.title}',f'{t.title} for {t.course} is due within 48 hours.',f'task:{t.pk}:soon',link)
+        for done_task in Task.objects.filter(user=user,status='DONE'):
+          Notification.objects.filter(user=user,dedupe_key__startswith=f'task:{done_task.pk}:').delete()
       except Exception: logger.exception('Task reminder source failed for user %s',user.pk)
     if apps.is_installed('clinical'):
       try:
         from clinical.models import ClinicalLog
         qs=ClinicalLog.objects.filter(user=user); data_present |= qs.exists()
-        for d in qs.filter(duty_date__lte=today+timedelta(days=1)):
+        if not qs.exists():
+          from django.urls import reverse
+          add('CLINICAL','INFO','Add a clinical case','Record a new clinical case in your clinical log.', 'clinical:add-case', reverse('clinical:home'))
+        for d in qs.filter(duty_date=today):
           from django.urls import reverse
           link=reverse('clinical:home')
-          if d.duty_date<today: add('CLINICAL','WARNING',f'Update duty at {d.hospital}',f'Update the status and hours of your duty at {d.hospital}.',f'duty:{d.pk}:update',link)
-          else: add('CLINICAL','INFO',f'Duty scheduled at {d.hospital}',f'Your duty at {d.hospital} is on {d.duty_date}.',f'duty:{d.pk}:{d.duty_date}',link)
+          add('CLINICAL','INFO',f'Duty scheduled at {d.hospital}',f'Your duty at {d.hospital} is today.',f'duty:{d.pk}:{d.duty_date}',link)
       except Exception: logger.exception('Clinical reminder source failed for user %s',user.pk)
-    if not data_present: add('SYSTEM','INFO','Welcome to Giya','Start by adding your class schedule or a budget allowance','system:welcome')
+    Notification.objects.filter(user=user,dedupe_key='system:welcome').delete()
+    Notification.objects.filter(user=user,dedupe_key__contains=':update').delete()
+    Notification.objects.filter(user=user,dedupe_key__contains=':overdue').delete()
     Notification.objects.filter(user=user,is_read=True,created_at__lt=now-timedelta(days=30)).delete()
     stale=list(Notification.objects.filter(user=user).order_by('-created_at').values_list('pk',flat=True)[100:])
     if stale: Notification.objects.filter(pk__in=stale,user=user).delete()

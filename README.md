@@ -2,26 +2,61 @@
 
 Giya (Integrated Management for Academic and Clinical Excellence) is a Django web application for allied health students. It brings account management, class schedules, tasks, clinical logs, budgeting, and notifications into one workspace.
 
-## Features
+## Project goals
 
-- Register, sign in, edit a profile, change passwords, and log out
-- View a personalized dashboard and manage users when signed in as staff
-- Create and manage class schedules in a calendar
-- Create, edit, complete, and delete tasks
-- Record clinical duty details and review clinical logs
-- Track allowances and expenses, including budgets and summaries
-- Receive and manage in-app notifications
-- Use Django's admin interface
+The planned application brings together:
 
-## Requirements
+- Account registration and secure sign-in
+- Class schedule and calendar management
+- Task planning and reminders
+- Clinical duty hours, case, and rotation logging
+- Personal expense tracking and budget summaries
+- A central dashboard
 
-- Windows
-- Python 3.10 or newer
-- PowerShell
+The charter excludes advanced financial and banking services, as well as clinical verification and collaboration workflows. The current codebase is an early Django foundation: account registration, login/logout, and a protected starter dashboard are implemented; the other planned modules are not yet available.
 
-## Run the project
+## Technology
 
-Open the project folder in VS Code and run these commands in PowerShell:
+- Python 3.10 or later
+- Django 5.1 or later, but earlier than 6.0
+- Supabase PostgreSQL for the shared application database
+- SQLite fallback for local checks and automated tests when `DATABASE_URL` is unset
+- Django templates for the web pages
+
+## Project structure
+
+```text
+Giya/                 Django project configuration and root URL routes
+accounts/             Account registration, authentication, profile editing, and tests
+dashboard/            Protected dashboard and tests
+templates/
+  accounts/           Login, registration, and profile pages
+  dashboard/          Dashboard page
+  base.html            Shared page layout and navigation
+.env.example          Template for local environment configuration
+manage.py             Django command-line utility
+requirements.txt      Python dependencies
+```
+
+## Run the project on Windows
+
+Run these commands in **PowerShell** from the project directory—the folder that contains `manage.py`.
+
+1. **Install Python.** Install Python 3.10 or later and make sure the Python launcher is available. Verify it in PowerShell:
+
+   ```powershell
+   py --version
+   ```
+
+2. **Create a Supabase project.** In the Supabase dashboard, create a project and set its database password. Open **Connect** and copy the PostgreSQL connection URI for your project. Keep the password private; do not paste it into source files or commit it to Git.
+
+3. **Open the project directory.** In VS Code, open the `Giya-Brigoli-Francis-Earl-G1` folder, then select **Terminal > New Terminal**. Confirm that the terminal is in the folder containing `manage.py`:
+
+   ```powershell
+   Get-ChildItem manage.py
+   ```
+
+4. **Create a virtual environment** to keep the project dependencies separate:
 
 ```powershell
 py -m venv .venv

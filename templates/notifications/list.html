@@ -4,13 +4,18 @@
 <div class="notifications-page">
   <div class="notifications-heading">
     <div><h1>Notifications</h1><p>Stay up to date with your schedule, budget, tasks, and clinical log.</p></div>
-    <a href="{% url 'notifications:preferences' %}">Preferences</a>
   </div>
   <section class="notifications-panel" aria-label="Your notifications">
     <div class="notifications-toolbar">
       <form class="notification-filters" method="get" action="{% url 'notifications:list' %}">
-        <label>Category<select name="category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}"{% if category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-        <label class="notification-unread-filter"><input type="checkbox" name="unread" value="1"{% if unread %} checked{% endif %}> Unread only</label>
+        <div class="notification-category-filter">
+          <label for="notification-category">Category</label>
+          <select id="notification-category" name="category">
+            <option value="">All categories</option>
+            <option value="UNREAD"{% if unread and not category %} selected{% endif %}>Unread</option>
+            {% for value,label in categories %}<option value="{{ value }}"{% if category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
         {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
         <button class="notifications-button primary" type="submit">Apply filters</button>
       </form>
@@ -29,8 +34,8 @@
         </div></div>
         <div class="notification-card-actions">
           <a class="notifications-button primary" href="{% url 'notifications:open' n.pk %}">Open</a>
-          <form method="post" action="{% url 'notifications:mark_read' n.pk %}">{% csrf_token %}<button class="notifications-button" type="submit">Mark {% if n.is_read %}unread{% else %}read{% endif %}</button></form>
-          <form method="post" action="{% url 'notifications:delete' n.pk %}">{% csrf_token %}<button class="notifications-button danger" type="submit">Delete</button></form>
+          <form method="post" action="{% url 'notifications:mark_read' n.pk %}">{% csrf_token %}<button class="notifications-button notification-read-toggle" type="submit">Mark {% if n.is_read %}unread{% else %}read{% endif %}</button></form>
+          <form method="post" action="{% url 'notifications:delete' n.pk %}" data-notification-delete-form>{% csrf_token %}<button class="notifications-button danger" type="button" data-notification-delete-trigger data-notification-title="{{ n.title|escape }}">Delete</button></form>
         </div>
       </article>
       {% empty %}
@@ -46,4 +51,36 @@
     {% endif %}
   </section>
 </div>
+<dialog class="notification-delete-dialog" aria-labelledby="notification-delete-title" aria-describedby="notification-delete-description">
+  <div class="notification-delete-heading">
+    <span class="notification-delete-icon" aria-hidden="true">!</span>
+    <div><h2 id="notification-delete-title">Delete notification?</h2><p id="notification-delete-description">This notification will be permanently deleted.</p></div>
+  </div>
+  <form method="post" id="notification-delete-confirm-form">
+    {% csrf_token %}
+    <div class="notification-delete-actions">
+      <button class="notification-delete-cancel" type="button" data-notification-delete-cancel autofocus>Cancel</button>
+      <button class="notification-delete-confirm" type="submit">Delete notification</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.querySelector('.notification-delete-dialog');
+    const form = document.getElementById('notification-delete-confirm-form');
+    if (!dialog || !form) return;
+    document.querySelectorAll('[data-notification-delete-trigger]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const deleteForm = trigger.closest('[data-notification-delete-form]');
+        document.getElementById('notification-delete-title').textContent = 'Delete "' + trigger.dataset.notificationTitle + '"?';
+        form.action = deleteForm.action;
+        dialog.showModal();
+      });
+    });
+    dialog.querySelector('[data-notification-delete-cancel]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
 {% endblock %}
