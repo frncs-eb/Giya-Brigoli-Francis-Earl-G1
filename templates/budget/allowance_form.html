@@ -11,15 +11,229 @@
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="budget-form-errors">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}
-        <div class="budget-form-field">
-          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% if field.name == "start_date" or field.name == "end_date" %}
           {{ field }}
           {% if field.errors %}<div class="budget-form-errors">{{ field.errors }}</div>{% endif %}
-        </div>
+        {% else %}
+          <div class="budget-form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="budget-form-errors">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% endif %}
       {% endfor %}
+      <div class="budget-form-field">
+        <label>Date range</label>
+        <button type="button" class="budget-date-range-trigger" data-budget-date-range-trigger>
+          <span data-budget-date-range-label>Choose date range</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+        </button>
+      </div>
       <button class="submit" type="submit">Save allowance</button>
     </form>
     <p class="budget-form-cancel"><a href="{% if allowance %}{% url 'budget:allowance_detail' allowance.pk %}{% else %}{% url 'budget:home' %}{% endif %}">Cancel</a></p>
   </section>
 </main>
+
+<dialog class="budget-date-dialog" aria-labelledby="budget-date-dialog-title">
+  <div class="budget-date-calendar">
+    <header class="budget-date-header">
+      <button type="button" class="budget-date-nav" data-budget-date-prev aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+      <strong id="budget-date-dialog-title" data-budget-date-month></strong>
+      <button type="button" class="budget-date-nav" data-budget-date-next aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button>
+    </header>
+    <div class="budget-date-weekdays" aria-hidden="true">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="budget-date-grid" data-budget-date-grid></div>
+  </div>
+  <div class="budget-date-range-fields">
+    <button type="button" class="budget-date-range-field active" data-budget-range-field="start">
+      <span>Start</span>
+      <strong data-budget-start-label>Choose</strong>
+    </button>
+    <button type="button" class="budget-date-range-field" data-budget-range-field="end">
+      <span>End</span>
+      <strong data-budget-end-label>Choose</strong>
+    </button>
+  </div>
+  <div class="budget-date-actions">
+    <button type="button" class="budget-date-clear" data-budget-date-clear>Clear</button>
+    <span class="budget-date-hint">Choose start and end dates</span>
+    <div>
+      <button type="button" class="budget-date-cancel" data-budget-date-cancel>Cancel</button>
+      <button type="button" class="budget-date-apply" data-budget-date-apply>Apply</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .budget-page .budget-date-input { display:none !important; }
+  .budget-page .budget-date-range-trigger { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:46px; padding:.72rem .82rem; border:1px solid #dce3ef; border-radius:9px; background:#fff; color:#303644; font:inherit; font-size:.9rem; cursor:pointer; text-align:left; }
+  .budget-page .budget-date-range-trigger:hover { border-color:#b6c7e8; }
+  .budget-page .budget-date-range-trigger:focus { border-color:#7da2f4; outline:0; box-shadow:0 0 0 3px #2864e81c; }
+  .budget-page .budget-date-range-trigger svg { width:19px; height:19px; fill:none; stroke:#8190a7; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .budget-page .budget-date-dialog { width:min(420px,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); box-sizing:border-box; overflow-x:hidden; overflow-y:auto; padding:0; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .budget-page .budget-date-dialog::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
+  .budget-page .budget-date-calendar { padding:1.2rem 1.35rem .85rem; }
+  .budget-page .budget-date-header { display:grid; grid-template-columns:36px 1fr 36px; align-items:center; margin-bottom:.8rem; text-align:center; }
+  .budget-page .budget-date-header strong { font-size:.92rem; }
+  .budget-page .budget-date-nav { display:grid; width:34px; height:34px; padding:0; place-items:center; border:1px solid #e3e8f0; border-radius:9px; background:#f7f9fc; color:#68768c; cursor:pointer; }
+  .budget-page .budget-date-nav svg { display:block; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .budget-page .budget-date-nav:last-child { justify-self:end; }
+  .budget-page .budget-date-nav:hover { background:#f4f7fc; color:#2864e8; }
+  .budget-page .budget-date-weekdays,.budget-page .budget-date-grid { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; }
+  .budget-page .budget-date-weekdays { margin-bottom:.25rem; color:#8691a3; font-size:.72rem; font-weight:600; line-height:1.5; }
+  .budget-page .budget-date-grid { gap:2px; }
+  .budget-page .budget-date-day { height:40px; border:0; border-radius:8px; background:transparent; color:#465162; font:inherit; font-size:.82rem; cursor:pointer; }
+  .budget-page .budget-date-day:hover { background:#edf3ff; color:#2864e8; }
+  .budget-page .budget-date-day.outside { color:#b8c0cb; }
+  .budget-page .budget-date-day.selected { background:#2864e8; color:#fff; }
+  .budget-page .budget-date-day.in-range { background:#edf3ff; color:#2864e8; }
+  .budget-page .budget-date-day.today:not(.selected) { box-shadow:inset 0 0 0 1px #a9bde5; color:#2864e8; }
+  .budget-page .budget-date-range-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.55rem; padding:.8rem 1.35rem; border-top:1px solid #edf0f5; }
+  .budget-page .budget-date-range-field { display:flex; align-items:center; justify-content:space-between; gap:.4rem; height:42px; min-width:0; box-sizing:border-box; padding:.45rem .65rem; border:1px solid #e1e6ef; border-radius:9px; background:#fff; color:#303644; text-align:left; cursor:pointer; }
+  .budget-page .budget-date-range-field.active { border-color:#91adee; box-shadow:0 0 0 2px #2864e818; }
+  .budget-page .budget-date-range-field span { color:#69768b; font-size:.75rem; font-weight:600; }
+  .budget-page .budget-date-range-field strong { overflow:hidden; color:#3e4859; font-size:.73rem; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+  .budget-page .budget-date-actions { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.75rem 1.35rem; border-top:1px solid #edf0f5; }
+  .budget-page .budget-date-actions div { display:flex; gap:.45rem; }
+  .budget-page .budget-date-actions button { min-height:38px; padding:.5rem .82rem; border-radius:9px; font:inherit; font-size:.78rem; font-weight:650; cursor:pointer; }
+  .budget-page .budget-date-clear,.budget-page .budget-date-cancel { border:1px solid #e1e6ef; background:#fff; color:#66748a; }
+  .budget-page .budget-date-apply { border:1px solid #2864e8; background:#2864e8; color:#fff; }
+  .budget-page .budget-date-hint { flex:1; color:#8a94a5; font-size:.68rem; white-space:nowrap; }
+  @media(max-width:420px) { .budget-page .budget-date-calendar { padding:.9rem .8rem .65rem; } .budget-page .budget-date-range-fields { padding:.65rem .8rem; } .budget-page .budget-date-range-field { display:grid; gap:.08rem; height:48px; } .budget-page .budget-date-actions { padding:.65rem .8rem; } .budget-page .budget-date-hint { display:none; } }
+</style>
+
+<script>
+  (() => {
+    const dialog = document.querySelector('.budget-date-dialog');
+    if (!dialog) return;
+
+    const monthLabel = dialog.querySelector('[data-budget-date-month]');
+    const grid = dialog.querySelector('[data-budget-date-grid]');
+    const startInput = document.getElementById('{{ form.start_date.id_for_label }}');
+    const endInput = document.getElementById('{{ form.end_date.id_for_label }}');
+    let draftStart = startInput ? startInput.value : '';
+    let draftEnd = endInput ? endInput.value : '';
+    let activeField = 'start';
+    let displayMonth = new Date();
+
+    const pad = (value) => String(value).padStart(2, '0');
+    const toISO = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    const parseISO = (value) => {
+      if (!value) return null;
+      const parts = value.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+    const formatLabel = (value) => {
+      const date = parseISO(value);
+      return date ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Choose date';
+    };
+    const updateRangeLabels = () => {
+      const startLabel = dialog.querySelector('[data-budget-start-label]');
+      const endLabel = dialog.querySelector('[data-budget-end-label]');
+      const rangeLabel = document.querySelector('[data-budget-date-range-label]');
+      startLabel.textContent = formatLabel(draftStart);
+      endLabel.textContent = formatLabel(draftEnd);
+      rangeLabel.textContent = draftStart && draftEnd
+        ? `${formatLabel(draftStart)} — ${formatLabel(draftEnd)}`
+        : 'Choose date range';
+    };
+    const setActiveField = (field) => {
+      activeField = field;
+      dialog.querySelectorAll('[data-budget-range-field]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.budgetRangeField === field);
+      });
+    };
+
+    const render = () => {
+      monthLabel.textContent = displayMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      grid.replaceChildren();
+      const year = displayMonth.getFullYear();
+      const month = displayMonth.getMonth();
+      const first = new Date(year, month, 1);
+      const start = new Date(year, month, 1 - first.getDay());
+      const today = toISO(new Date());
+
+      for (let index = 0; index < 42; index += 1) {
+        const date = new Date(start);
+        date.setDate(start.getDate() + index);
+        const iso = toISO(date);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'budget-date-day';
+        button.textContent = date.getDate();
+        button.dataset.date = iso;
+        if (date.getMonth() !== month) button.classList.add('outside');
+        if (iso === today) button.classList.add('today');
+        if (iso === draftStart || iso === draftEnd) button.classList.add('selected');
+        if (draftStart && draftEnd && iso > draftStart && iso < draftEnd) button.classList.add('in-range');
+        button.addEventListener('click', () => {
+          if (activeField === 'start') {
+            draftStart = iso;
+            if (draftEnd && draftEnd < draftStart) draftEnd = '';
+            setActiveField('end');
+          } else {
+            if (draftStart && iso < draftStart) {
+              draftEnd = draftStart;
+              draftStart = iso;
+              setActiveField('end');
+            } else {
+              draftEnd = iso;
+            }
+          }
+          updateRangeLabels();
+          render();
+        });
+        grid.appendChild(button);
+      }
+    };
+
+    const rangeTrigger = document.querySelector('[data-budget-date-range-trigger]');
+    updateRangeLabels();
+    rangeTrigger.addEventListener('click', () => {
+      draftStart = startInput ? startInput.value : '';
+      draftEnd = endInput ? endInput.value : '';
+      const selected = parseISO(draftStart) || parseISO(draftEnd) || new Date();
+      displayMonth = selected;
+      setActiveField(draftStart ? 'end' : 'start');
+      updateRangeLabels();
+      dialog.showModal();
+      render();
+    });
+
+    dialog.querySelectorAll('[data-budget-range-field]').forEach((button) => {
+      button.addEventListener('click', () => setActiveField(button.dataset.budgetRangeField));
+    });
+
+    dialog.querySelector('[data-budget-date-prev]').addEventListener('click', () => {
+      displayMonth = new Date(displayMonth.getFullYear(), displayMonth.getMonth() - 1, 1);
+      render();
+    });
+    dialog.querySelector('[data-budget-date-next]').addEventListener('click', () => {
+      displayMonth = new Date(displayMonth.getFullYear(), displayMonth.getMonth() + 1, 1);
+      render();
+    });
+    dialog.querySelector('[data-budget-date-clear]').addEventListener('click', () => {
+      draftStart = '';
+      draftEnd = '';
+      if (startInput) startInput.value = '';
+      if (endInput) endInput.value = '';
+      updateRangeLabels();
+      dialog.close();
+    });
+    dialog.querySelector('[data-budget-date-cancel]').addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-budget-date-apply]').addEventListener('click', () => {
+      if (startInput) startInput.value = draftStart;
+      if (endInput) endInput.value = draftEnd;
+      updateRangeLabels();
+      dialog.close();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
 {% endblock %}
