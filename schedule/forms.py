@@ -9,7 +9,16 @@ class ClassScheduleForm(forms.ModelForm):
         model = ClassSchedule
         fields = ['subject_name', 'day_of_week', 'start_time', 'end_time', 'room']
         labels = {'subject_name': 'Subject', 'room': 'Room (optional)'}
-        widgets = {'start_time': forms.TimeInput(attrs={'type': 'time'}), 'end_time': forms.TimeInput(attrs={'type': 'time'})}
+        widgets = {
+            'start_time': forms.TimeInput(
+                format='%H:%M',
+                attrs={'type': 'hidden', 'data-schedule-time-input': 'start'},
+            ),
+            'end_time': forms.TimeInput(
+                format='%H:%M',
+                attrs={'type': 'hidden', 'data-schedule-time-input': 'end'},
+            ),
+        }
 
     def __init__(self, *args, user=None, **kwargs):
         self.user = user or getattr(kwargs.get('instance'), 'user', None)

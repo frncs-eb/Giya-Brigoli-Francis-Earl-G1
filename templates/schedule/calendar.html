@@ -174,14 +174,215 @@
 <div class="modal-backdrop {% if modal_open %}open{% endif %}" id="class-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description"><div class="modal"><div class="modal-actions"><h2 id="modal-title">{% if editing %}Edit class{% else %}New class{% endif %}</h2><button class="modal-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Close</span></button></div>
   <p class="modal-description" id="modal-description">{% if editing %}Update the details for this class.{% else %}Add the details for this recurring class.{% endif %}</p>
   <form method="post" action="{{ form_action }}" id="class-form">{% csrf_token %}<input type="hidden" name="view" value="{{ redirect_view }}"><input type="hidden" name="date" value="{{ redirect_date }}">
-    {% for field in form %}<div class="modal-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}{% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}{% if field.name == "start_time" %}<div class="modal-field schedule-time-field">{{ field }}{{ form.end_time }}<label>Class time</label><button type="button" class="schedule-time-trigger" data-schedule-time-trigger><span class="schedule-time-value"><small>Start time</small><strong data-schedule-start-label>Choose time</strong></span><span class="schedule-time-separator" aria-hidden="true">–</span><span class="schedule-time-value"><small>End time</small><strong data-schedule-end-label>Choose time</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>{% if form.start_time.errors %}<div class="field-errors">{{ form.start_time.errors }}</div>{% endif %}{% if form.end_time.errors %}<div class="field-errors">{{ form.end_time.errors }}</div>{% endif %}</div>{% elif field.name != "end_time" %}<div class="modal-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endif %}{% endfor %}{% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
     <div class="modal-actions"><button type="submit" class="submit">{% if editing %}Save changes{% else %}Save class{% endif %}</button><button class="danger modal-delete" type="submit" form="delete-form" {% if not editing %}hidden{% endif %}>Delete</button></div>
   </form>
   <form method="post" id="delete-form" data-schedule-delete-form action="{% if editing %}{% url 'schedule:class_delete' editing.pk %}{% endif %}">{% csrf_token %}<input type="hidden" name="view" value="{{ redirect_view }}"><input type="hidden" name="date" value="{{ redirect_date }}"></form>
 </div></div>
+<dialog class="schedule-time-dialog" aria-labelledby="schedule-time-dialog-title">
+  <h2 id="schedule-time-dialog-title">Choose class times</h2>
+  <div class="schedule-time-row">
+    <span>Start time</span>
+    <div class="schedule-time-selects">
+      <div class="schedule-time-picker" data-schedule-picker="start-hour"><button type="button" class="schedule-time-select" data-schedule-picker-trigger aria-haspopup="listbox" aria-expanded="false">--</button><div class="schedule-time-options" data-schedule-picker-options role="listbox" aria-label="Start time hour"></div></div>
+      <span>:</span>
+      <div class="schedule-time-picker" data-schedule-picker="start-minute"><button type="button" class="schedule-time-select" data-schedule-picker-trigger aria-haspopup="listbox" aria-expanded="false">--</button><div class="schedule-time-options" data-schedule-picker-options role="listbox" aria-label="Start time minute"></div></div>
+      <div class="schedule-time-picker" data-schedule-picker="start-period"><button type="button" class="schedule-time-select" data-schedule-picker-trigger aria-haspopup="listbox" aria-expanded="false">--</button><div class="schedule-time-options" data-schedule-picker-options role="listbox" aria-label="Start time AM or PM"></div></div>
+    </div>
+  </div>
+  <div class="schedule-time-row">
+    <span>End time</span>
+    <div class="schedule-time-selects">
+      <div class="schedule-time-picker" data-schedule-picker="end-hour"><button type="button" class="schedule-time-select" data-schedule-picker-trigger aria-haspopup="listbox" aria-expanded="false">--</button><div class="schedule-time-options" data-schedule-picker-options role="listbox" aria-label="End time hour"></div></div>
+      <span>:</span>
+      <div class="schedule-time-picker" data-schedule-picker="end-minute"><button type="button" class="schedule-time-select" data-schedule-picker-trigger aria-haspopup="listbox" aria-expanded="false">--</button><div class="schedule-time-options" data-schedule-picker-options role="listbox" aria-label="End time minute"></div></div>
+      <div class="schedule-time-picker" data-schedule-picker="end-period"><button type="button" class="schedule-time-select" data-schedule-picker-trigger aria-haspopup="listbox" aria-expanded="false">--</button><div class="schedule-time-options" data-schedule-picker-options role="listbox" aria-label="End time AM or PM"></div></div>
+    </div>
+  </div>
+  <div class="schedule-time-actions">
+    <button type="button" data-schedule-time-clear>Clear</button>
+    <span>Local time</span>
+    <div>
+      <button type="button" data-schedule-time-cancel>Cancel</button>
+      <button type="button" class="apply" data-schedule-time-apply>Apply</button>
+    </div>
+  </div>
+</dialog>
+<style>
+  #class-form input[data-schedule-time-input] { display:none !important; }
+  #class-form .schedule-time-trigger { display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) 20px; align-items:center; gap:.85rem; width:100%; min-height:72px; margin:.1rem 0 .35rem; padding:.75rem 1rem; border:1px solid #dce2ec; border-radius:12px; background:linear-gradient(135deg,#fff,#fbfcff); color:#303644; font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease,box-shadow .15s ease,background .15s ease; }
+  #class-form .schedule-time-trigger:hover { border-color:#a9bfeb; background:#fff; box-shadow:0 3px 12px #3442630d; }
+  #class-form .schedule-time-trigger:focus-visible { outline:0; border-color:#7da2f4; box-shadow:0 0 0 3px #2864e81c; }
+  #class-form .schedule-time-trigger svg { width:19px; height:19px; justify-self:end; fill:none; stroke:#77869c; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  #class-form .schedule-time-value { display:grid; gap:.3rem; min-width:0; }
+  #class-form .schedule-time-value small { color:#7a8596; font-size:.7rem; font-weight:550; }
+  #class-form .schedule-time-value strong { overflow:hidden; color:#323c4d; font-size:.88rem; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
+  #class-form .schedule-time-separator { width:1px; height:34px; overflow:hidden; background:#e8edf5; font-size:0; }
+  .schedule-time-dialog { width:min(440px,calc(100vw - 2rem)); max-height:none; overflow:visible; padding:1.25rem 1.4rem 0; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .schedule-time-dialog::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
+  .schedule-time-dialog h2 { margin:0 0 .8rem; color:#303644; font-size:1rem; text-align:center; }
+  .schedule-time-row { display:flex; align-items:center; justify-content:space-between; gap:.75rem; min-height:62px; border-top:1px solid #edf0f5; }
+  .schedule-time-row > span { color:#59667b; font-size:.82rem; font-weight:600; }
+  .schedule-time-selects { display:flex; align-items:center; gap:.35rem; }
+  .schedule-time-picker { position:relative; }
+  .schedule-time-select { display:flex; align-items:center; justify-content:space-between; gap:.35rem; min-width:57px; height:38px; padding:.4rem .55rem; border:1px solid #dce3ef; border-radius:9px; background:#fff; color:#303644; font:inherit; font-size:.82rem; cursor:pointer; }
+  .schedule-time-picker[data-schedule-picker$="-minute"] .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-period"] .schedule-time-select { min-width:62px; }
+  .schedule-time-select:after { content:""; width:0; height:0; border:4px solid transparent; border-top-color:#718096; transform:translateY(2px); }
+  .schedule-time-select:hover,.schedule-time-select[aria-expanded="true"] { border-color:#b6c7f1; background:#eef3ff; color:#315fbd; }
+  .schedule-time-select[aria-expanded="true"] { box-shadow:0 0 0 3px #2864e814; }
+  .schedule-time-options { position:absolute; top:calc(100% + 5px); left:0; z-index:50; display:none; width:max(100%,64px); max-height:176px; overflow-x:hidden; overflow-y:auto; scrollbar-width:none; overscroll-behavior:contain; padding:.25rem; border:1px solid #dfe5ef; border-radius:10px; background:#fff; box-shadow:0 12px 28px #26365024; }
+  .schedule-time-options::-webkit-scrollbar { display:none; }
+  .schedule-time-picker.open .schedule-time-options { display:grid; }
+  .schedule-time-option { min-height:30px; border:0; border-radius:6px; background:transparent; color:#465162; font:inherit; font-size:.8rem; cursor:pointer; }
+  .schedule-time-option:hover,.schedule-time-option:focus-visible { outline:0; background:#eef4ff; color:#2864e8; }
+  .schedule-time-option[aria-selected="true"] { background:#2864e8; color:#fff; }
+  .schedule-time-actions { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin:0 -1.4rem; padding:.8rem 1.4rem; border-top:1px solid #edf0f5; }
+  .schedule-time-actions > span { flex:1; color:#8a94a5; font-size:.72rem; }
+  .schedule-time-actions div { display:flex; gap:.45rem; }
+  .schedule-time-actions button { min-height:36px; padding:.45rem .8rem; border:1px solid #e1e6ef; border-radius:9px; background:#fff; color:#66748a; font:inherit; font-size:.78rem; font-weight:650; cursor:pointer; }
+  .schedule-time-actions button.apply { border-color:#2864e8; background:#2864e8; color:#fff; }
+  @media(max-width:520px) { #class-form .schedule-time-trigger { grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) 18px; gap:.55rem; padding:.65rem .7rem; } #class-form .schedule-time-value strong { font-size:.78rem; } }
+  @media(max-width:420px) { .schedule-time-dialog { padding:1rem 1rem 0; } .schedule-time-row { align-items:flex-start; flex-direction:column; justify-content:center; gap:.35rem; padding:.55rem 0; } .schedule-time-selects { width:100%; } .schedule-time-picker { flex:1; min-width:0; } .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-minute"] .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-period"] .schedule-time-select { width:100%; min-width:0; } .schedule-time-options { min-width:64px; } .schedule-time-actions { margin:0 -1rem; padding:.7rem 1rem; } .schedule-time-actions > span { display:none; } }
+</style>
 <script>
-(function(){const modal=document.getElementById('class-modal'),form=document.getElementById('class-form'),del=document.getElementById('delete-form'),delButton=modal.querySelector('.modal-delete'),close=modal.querySelector('.modal-close');function field(name){return form.querySelector('[name="'+name+'"]')}function open(day,hour){form.action='{{ create_url }}';del.action='';delButton.hidden=true;form.reset();field('day_of_week').value=day||1;if(hour!==undefined){field('start_time').value=String(hour).padStart(2,'0')+':00';field('end_time').value=String(hour+1).padStart(2,'0')+':00'}modal.classList.add('open');field('subject_name').focus()}function edit(a,e){e.preventDefault();form.action=a.dataset.editUrl;del.action=a.dataset.deleteUrl;delButton.hidden=false;field('subject_name').value=a.dataset.subject;field('day_of_week').value=a.dataset.day;field('start_time').value=a.dataset.start;field('end_time').value=a.dataset.end;field('room').value=a.dataset.room;modal.classList.add('open')}document.querySelectorAll('.new-class').forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.day))));document.querySelectorAll('.empty-slot').forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.day),Number(b.dataset.hour))));document.querySelectorAll('.class-block,.chip').forEach(a=>a.addEventListener('click',e=>edit(a,e)));close.addEventListener('click',()=>modal.classList.remove('open'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});})();
+(function(){const modal=document.getElementById('class-modal'),form=document.getElementById('class-form'),del=document.getElementById('delete-form'),delButton=modal.querySelector('.modal-delete'),close=modal.querySelector('.modal-close');function field(name){return form.querySelector('[name="'+name+'"]')}function open(day,hour){form.action='{{ create_url }}';del.action='';delButton.hidden=true;form.reset();field('day_of_week').value=day||1;if(hour!==undefined){field('start_time').value=String(hour).padStart(2,'0')+':00';field('end_time').value=String(hour+1).padStart(2,'0')+':00'}modal.classList.add('open');window.refreshScheduleTimes();field('subject_name').focus()}function edit(a,e){e.preventDefault();form.action=a.dataset.editUrl;del.action=a.dataset.deleteUrl;delButton.hidden=false;field('subject_name').value=a.dataset.subject;field('day_of_week').value=a.dataset.day;field('start_time').value=a.dataset.start;field('end_time').value=a.dataset.end;field('room').value=a.dataset.room;modal.classList.add('open');window.refreshScheduleTimes()}document.querySelectorAll('.new-class').forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.day))));document.querySelectorAll('.empty-slot').forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.day),Number(b.dataset.hour))));document.querySelectorAll('.class-block,.chip').forEach(a=>a.addEventListener('click',e=>edit(a,e)));close.addEventListener('click',()=>modal.classList.remove('open'));modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open')});})();
 const scheduleSearch=document.getElementById('schedule-search');if(scheduleSearch){scheduleSearch.value=new URLSearchParams(window.location.search).get('q')||'';const filterSchedule=()=>{const q=scheduleSearch.value.trim().toLowerCase();document.querySelectorAll('.class-block,.chip').forEach(item=>{item.style.display=!q||item.textContent.toLowerCase().includes(q)?'':'none'});};scheduleSearch.addEventListener('input',filterSchedule);filterSchedule();}
+</script>
+<script>
+(() => {
+  const form = document.getElementById('class-form');
+  const dialog = document.querySelector('.schedule-time-dialog');
+  if (!form || !dialog) return;
+
+  const fields = ['start', 'end'];
+  const inputFor = (field) => form.querySelector(`[data-schedule-time-input="${field}"]`);
+  const selections = {
+    start: { hour: '', minute: '', period: '' },
+    end: { hour: '', minute: '', period: '' },
+  };
+  const pickerFor = (field, part) => dialog.querySelector(`[data-schedule-picker="${field}-${part}"]`);
+  const pickerValues = {
+    hour: Array.from({ length: 12 }, (_, i) => String(i + 1)),
+    minute: Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')),
+    period: ['AM', 'PM'],
+  };
+  const closePickers = () => {
+    dialog.querySelectorAll('.schedule-time-picker.open').forEach((picker) => {
+      picker.classList.remove('open');
+      picker.querySelector('[data-schedule-picker-trigger]').setAttribute('aria-expanded', 'false');
+    });
+  };
+  const paintPicker = (field, part) => {
+    const picker = pickerFor(field, part);
+    if (!picker) return;
+    const value = selections[field][part];
+    picker.querySelector('[data-schedule-picker-trigger]').textContent = value || '--';
+    picker.querySelectorAll('[role="option"]').forEach((option) => {
+      option.setAttribute('aria-selected', String(option.dataset.value === value));
+    });
+  };
+
+  dialog.querySelectorAll('[data-schedule-picker]').forEach((picker) => {
+    const [field, part] = picker.dataset.schedulePicker.split('-');
+    const options = picker.querySelector('[data-schedule-picker-options]');
+    pickerValues[part].forEach((value) => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'schedule-time-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.dataset.value = value;
+      option.textContent = value;
+      option.addEventListener('click', () => {
+        selections[field][part] = value;
+        paintPicker(field, part);
+        closePickers();
+        picker.querySelector('[data-schedule-picker-trigger]').focus();
+      });
+      options.appendChild(option);
+    });
+    picker.querySelector('[data-schedule-picker-trigger]').addEventListener('click', () => {
+      const shouldOpen = !picker.classList.contains('open');
+      closePickers();
+      if (!shouldOpen) return;
+      picker.classList.add('open');
+      picker.querySelector('[data-schedule-picker-trigger]').setAttribute('aria-expanded', 'true');
+      const selected = options.querySelector('[aria-selected="true"]');
+      if (selected) selected.scrollIntoView({ block: 'nearest' });
+    });
+  });
+
+  const timeParts = (value) => {
+    const match = /^(\d{1,2}):(\d{2})/.exec(value || '');
+    if (!match) return null;
+    const hour = Number(match[1]);
+    if (hour > 23 || Number(match[2]) > 59) return null;
+    return { hour: String(hour % 12 || 12), minute: match[2], period: hour >= 12 ? 'PM' : 'AM' };
+  };
+  const setTime = (field, value) => {
+    const parts = timeParts(value);
+    selections[field] = parts || { hour: '', minute: '', period: '' };
+    ['hour', 'minute', 'period'].forEach((part) => paintPicker(field, part));
+  };
+  const getTime = (field) => {
+    const { hour, minute, period } = selections[field];
+    if (!hour || !minute || !period) return '';
+    let hour24 = Number(hour) % 12;
+    if (period === 'PM') hour24 += 12;
+    return `${String(hour24).padStart(2, '0')}:${minute}`;
+  };
+  const updateLabels = () => {
+    fields.forEach((field) => {
+      const input = inputFor(field);
+      const label = form.querySelector(`[data-schedule-${field}-label]`);
+      const parts = timeParts(input.value);
+      label.textContent = parts ? `${parts.hour}:${parts.minute} ${parts.period}` : 'Choose time';
+    });
+  };
+  window.refreshScheduleTimes = () => {
+    fields.forEach((field) => setTime(field, inputFor(field).value));
+    updateLabels();
+  };
+
+  form.querySelectorAll('[data-schedule-time-trigger]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      window.refreshScheduleTimes();
+      dialog.showModal();
+    });
+  });
+  dialog.querySelector('[data-schedule-time-clear]').addEventListener('click', () => {
+    fields.forEach((field) => {
+      inputFor(field).value = '';
+      setTime(field, '');
+    });
+    updateLabels();
+    dialog.close();
+  });
+  dialog.querySelector('[data-schedule-time-cancel]').addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-schedule-time-apply]').addEventListener('click', () => {
+    fields.forEach((field) => {
+      inputFor(field).value = getTime(field);
+    });
+    updateLabels();
+    dialog.close();
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('click', (event) => {
+    if (!event.target.closest('.schedule-time-picker')) closePickers();
+  });
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dialog.querySelector('.schedule-time-picker.open')) {
+      event.preventDefault();
+      closePickers();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!dialog.contains(event.target)) closePickers();
+  });
+  window.refreshScheduleTimes();
+})();
 </script>
 <script>
 const scheduleMessages=document.querySelector('body:has(.schedule-shell) .messages');
