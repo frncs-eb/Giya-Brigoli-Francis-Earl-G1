@@ -17,8 +17,18 @@ class BudgetAllowanceForm(forms.ModelForm):
         model = BudgetAllowance
         fields = ('amount', 'period_type', 'start_date', 'end_date')
         widgets = {
-            'start_date': forms.DateInput(attrs={'type': 'date'}),
-            'end_date': forms.DateInput(attrs={'type': 'date'}),
+            'start_date': forms.DateInput(attrs={
+                'type': 'text',
+                'class': 'budget-date-input',
+                'autocomplete': 'off',
+                'readonly': 'readonly',
+            }),
+            'end_date': forms.DateInput(attrs={
+                'type': 'text',
+                'class': 'budget-date-input',
+                'autocomplete': 'off',
+                'readonly': 'readonly',
+            }),
         }
 
     def __init__(self, *args, user, **kwargs):
