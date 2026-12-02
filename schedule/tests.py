@@ -82,6 +82,28 @@ class ScheduleViewTests(TestCase):
             self.assertContains(response, '<dialog class="schedule-delete-dialog"', html=False)
             self.assertNotContains(response, 'return confirm(')
 
+    def test_schedule_form_uses_combined_custom_time_picker(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('schedule:class_create'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-schedule-time-trigger', html=False)
+        self.assertContains(response, 'data-schedule-start-label', html=False)
+        self.assertContains(response, 'data-schedule-end-label', html=False)
+        self.assertContains(response, 'data-schedule-picker="start-hour"', html=False)
+        self.assertContains(response, 'data-schedule-picker="end-minute"', html=False)
+        self.assertContains(response, 'role="listbox"', html=False)
+
+    def test_calendar_modal_renders_combined_custom_time_control(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('schedule:calendar'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-schedule-time-trigger', html=False)
+        self.assertContains(response, 'data-schedule-start-label', html=False)
+        self.assertContains(response, 'data-schedule-end-label', html=False)
+        self.assertContains(response, 'data-schedule-time-apply', html=False)
+        self.assertContains(response, 'window.refreshScheduleTimes', html=False)
+        self.assertContains(response, 'schedule-time-options', html=False)
+
     def test_calendar_views_filter_users_and_invalid_date(self):
         self.client.force_login(self.user)
         ClassSchedule.objects.create(user=self.other, subject_name='Secret', day_of_week=2, start_time=time(12), end_time=time(13))
@@ -92,4 +114,3 @@ class ScheduleViewTests(TestCase):
             self.assertNotContains(response, 'Secret')
         response = self.client.get(reverse('schedule:calendar'), {'date': 'not-a-date'})
         self.assertEqual(response.status_code, 200)
-
