@@ -127,7 +127,7 @@
 </head>
 <body>
   <header>
-    <a class="brand giya-brand" href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "components/_giya_brand_icon.html" %}Giya</a>
+    <a class="brand giya-brand" href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'landing' %}{% endif %}">{% include "components/_giya_brand_icon.html" %}Giya</a>
     <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'schedule:calendar' %}">Schedule</a>

@@ -7,6 +7,27 @@ from django.urls import reverse
 
 
 class DashboardAccessTests(TestCase):
+    def test_landing_page_is_public_and_describes_giya(self):
+        response = self.client.get(reverse('landing'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Keep your studies and clinical journey in sync.')
+        self.assertContains(response, reverse('accounts:register'))
+
+    def test_signed_in_user_visiting_landing_page_is_sent_to_dashboard(self):
+        user = get_user_model().objects.create_user(
+            username='giya@example.com',
+            email='giya@example.com',
+            first_name='Giya',
+            last_name='User',
+            password='StrongPass!234',
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse('landing'))
+
+        self.assertRedirects(response, reverse('dashboard:home'))
+
     def test_dashboard_requires_login_and_redirects_back(self):
         dashboard_url = reverse('dashboard:home')
         self.assertEqual(dashboard_url, '/dashboard/')
