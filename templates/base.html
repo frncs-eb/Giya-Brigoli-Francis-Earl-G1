@@ -13,6 +13,21 @@
     .brand { font-size: 1.25rem; font-weight: 700; text-decoration: none; }
     body a.giya-brand { display: flex; min-height: 46px; align-items: center; justify-content: center; gap: .35rem; color: #171717; font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 400; letter-spacing: .15em; line-height: 1; text-align: center; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
     .giya-brand-icon { display: block; width: auto; height: 1em; flex: 0 0 auto; }
+    body .avatar, body .budget-avatar, body .clinical-avatar, body .schedule-avatar, body .tasks-avatar { background: #2864e8; color: #fff; }
+    .dash-topbar .dash-search,
+    .dash-topbar .notifications-search,
+    .dash-topbar .tasks-search,
+    .budget-topbar .budget-search,
+    .clinical-topbar .clinical-search,
+    .schedule-topbar .schedule-search { align-self: center; height: 38px; min-height: 38px; margin: 0; }
+    @media (max-width: 560px) {
+      .dash-topbar .dash-search,
+      .dash-topbar .notifications-search,
+      .dash-topbar .tasks-search,
+      .budget-topbar .budget-search,
+      .clinical-topbar .clinical-search,
+      .schedule-topbar .schedule-search { width: min(230px, 48vw); }
+    }
     body .side-nav a, body .budget-nav a, body .clinical-nav a, body .schedule-nav a, body .error-nav a { font-family: "Segoe UI", Tahoma, sans-serif; font-weight: 500; }
     body .side-group-title, body .budget-nav-title, body .clinical-nav-title, body .schedule-group-title, body .error-nav-title { color: #667085; font-family: "Segoe UI", Tahoma, sans-serif; font-size: .8rem; font-weight: 600; letter-spacing: .07em; }
     body .workspace-nav-icon { display: block; width: 19px; height: 19px; flex: 0 0 19px; object-fit: contain; opacity: .62; }

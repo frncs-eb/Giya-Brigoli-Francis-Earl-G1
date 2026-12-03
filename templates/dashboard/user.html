@@ -8,7 +8,7 @@
   body:has(.dashboard-shell) { overflow:hidden; background:#f4f6fb; color:#282d38; }
   body:has(.dashboard-shell) > header { display:none; }
   .dashboard-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; height:100vh; min-height:100vh; overflow:hidden; display:grid; grid-template-columns:280px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
-  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.75rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
+  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.75rem; padding:1rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
   .dash-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
   .side-group-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
   .side-nav { display:grid; gap:.85rem; }
@@ -53,9 +53,9 @@
   .banner-copy h1 { margin:.45rem 0; color:#fff; font-size:clamp(1.65rem,3.4vw,2.45rem); letter-spacing:-.04em; }
   .banner-copy p { margin:.25rem 0; color:#eff6ff; font-size:.9rem; }
   .banner-date { display:inline-block; padding:.32rem .65rem; border:1px solid #ffffff66; border-radius:999px; background:#ffffff1c; color:#fff; font-size:.72rem; }
-  .action-dock { position:relative; z-index:2; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.6rem; width:min(760px,calc(100% - 2rem)); margin:-24px auto 1.55rem; padding:.75rem; border:1px solid #edf0f5; border-radius:12px; background:#fff; box-shadow:0 8px 25px #34426316; }
-  .action-dock .dock-label { margin:0 auto 0 .3rem; color:#737c8a; font-size:.77rem; font-weight:650; }
-  .action-dock a { display:inline-flex; align-items:center; gap:.4rem; padding:.82rem 1.15rem; border:1px solid #e8ebf1; border-radius:8px; color:#465061; font-size:.9rem; text-decoration:none; }
+  .action-dock { position:relative; z-index:2; display:grid; grid-template-columns:minmax(0,1.35fr) repeat(4,minmax(0,1fr)); align-items:center; gap:.65rem; width:min(760px,calc(100% - 2rem)); margin:-24px auto 1rem; padding:.85rem 1rem; border:1px solid #edf0f5; border-radius:14px; background:#fff; box-shadow:0 8px 25px #34426316; }
+  .action-dock .dock-label { margin:0; color:#737c8a; font-size:.8rem; font-weight:650; line-height:1.35; }
+  .dashboard-page .action-dock a { display:flex; align-items:center; justify-content:center; width:100%; min-width:0; min-height:44px; padding:.65rem .5rem; border:1px solid #e8ebf1; border-radius:9px; color:#465061; font-size:.84rem; font-weight:600; text-align:center; text-decoration:none; }
   .action-dock a:hover { border-color:#c8d6f5; background:#f6f8ff; }
   .content-columns > .dash-section:only-child { grid-column:1/-1; }
   .dash-section { margin:1.2rem 0; padding:1.15rem; border:1px solid #edf0f5; border-radius:13px; background:rgba(255,255,255,.94); box-shadow:0 4px 16px #34426308; }
@@ -78,8 +78,9 @@
   .workspace-card:nth-child(4) .workspace-icon { background:#f5edff; color:#8252c7; }
   .workspace-card strong { display:block; font-size:.8rem; }
   .workspace-card small { display:block; margin-top:.2rem; color:#87909e; font-size:.68rem; }
-  .content-columns { display:grid; grid-template-columns:1.15fr .85fr; gap:1rem; }
-  .content-columns .dash-section { min-width:0; margin:.2rem 0; }
+  .content-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:1rem 0; }
+  .content-columns .dash-section { min-width:0; margin:0; }
+  .dashboard-page > .dash-section { margin:1rem 0; }
   .dash-list { display:grid; }
   .dash-list-row { display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding:.68rem .15rem; border-top:1px solid #f0f2f6; }
   .dash-list-row:first-child { border-top:0; }
@@ -101,8 +102,8 @@
   .dashboard-page .button-link { display:inline-block; padding:.52rem .8rem; border-radius:7px; background:#2864e8; color:#fff; font-size:.72rem; text-decoration:none; }
   .dashboard-page .button-link:hover { background:#1e54cb; }
   @media(max-width:980px) { .dashboard-shell { grid-template-columns:220px minmax(0,1fr); } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  @media(max-width:720px) { body:has(.dashboard-shell) { overflow:auto; } .dashboard-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:1fr; grid-template-rows:auto; } .dashboard-content { height:auto; min-height:0; overflow:visible; } .dash-scroll-area { flex:initial; min-height:auto; overflow:visible; } .dash-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; } .dash-sidebar { display:grid; grid-template-columns:1fr auto; gap:.5rem; } .dash-sidebar .side-nav-wrap.mobile-nav { grid-column:1/-1; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; overflow-x:auto; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { flex:0 0 auto; } .dash-sidebar .side-bottom { display:none; } .dash-topbar { position:static; } .content-columns { grid-template-columns:1fr; } }
-  @media(max-width:520px) { .account-name { display:none; } .dashboard-page { width:calc(100% - 1.2rem); margin-top:.8rem; } .welcome-banner { min-height:190px; padding:1.2rem; } .banner-plane { right:-3%; width:66%; } .metric-grid { grid-template-columns:1fr; } .action-dock { width:calc(100% - 1rem); margin-top:-17px; justify-content:flex-start; } .action-dock .dock-label { width:100%; } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .dash-search { width:min(230px,55vw); } }
+  @media(max-width:720px) { body:has(.dashboard-shell) { overflow:auto; } .dashboard-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:1fr; grid-template-rows:auto; } .dashboard-content { height:auto; min-height:0; overflow:visible; } .dash-scroll-area { flex:initial; min-height:auto; overflow:visible; } .dash-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; } .dash-sidebar { display:grid; grid-template-columns:1fr auto; gap:.5rem; } .dash-sidebar .side-nav-wrap.mobile-nav { grid-column:1/-1; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; overflow-x:auto; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { flex:0 0 auto; } .dash-sidebar .side-bottom { display:none; } .dash-topbar { position:static; } .content-columns { grid-template-columns:1fr; } .action-dock { grid-template-columns:repeat(2,minmax(0,1fr)); width:calc(100% - 1rem); margin-top:-17px; padding:.75rem; } .action-dock .dock-label { grid-column:1/-1; } }
+  @media(max-width:520px) { .account-name { display:none; } .dashboard-page { width:calc(100% - 1.2rem); margin-top:.8rem; } .welcome-banner { min-height:190px; padding:1.2rem; } .banner-plane { right:-3%; width:66%; } .metric-grid { grid-template-columns:1fr; } .workspace-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .dash-search { width:min(230px,55vw); } }
 </style>
 
 <div class="dashboard-shell">
@@ -112,20 +113,20 @@
       <p class="side-group-title">Workspace</p>
       <nav class="side-nav">
         <a class="active" href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
-        <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
         <a href="{% url 'schedule:calendar' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
-        <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical log</a>
+        <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
         <a href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+        <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
       </nav>
     </div>
     <div class="side-nav-wrap mobile-nav">
       <p class="side-group-title">Workspace</p>
       <nav class="side-nav" aria-label="Mobile navigation">
         <a class="active" href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
-        <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
         <a href="{% url 'schedule:calendar' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
-        <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical log</a>
+        <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
         <a href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+        <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
       </nav>
     </div>
   </aside>
@@ -153,8 +154,8 @@
       <section class="welcome-banner">
         <div class="banner-copy">
           <span class="banner-date">{{ today|date:"l, F j" }}</span>
-          <h1>Make today count, {% firstof user.first_name user.username %}</h1>
-          <p>Your day, deadlines, and spending are all in one place.</p>
+          <h1>{{ greeting }}, {% firstof user.first_name user.username %}</h1>
+          <p>Here’s your overview for today.</p>
         </div>
       </section>
 
@@ -166,8 +167,30 @@
         <a href="{% url 'clinical:home' %}">Clinical entry</a>
       </nav>
 
+<div class="content-columns">
+        <section class="dash-section searchable-block">
+          <div class="section-head"><div><h2>Upcoming classes</h2><p>Your next scheduled sessions</p></div><a href="{% url 'schedule:calendar' %}">See schedule →</a></div>
+          <div class="dash-list">
+            {% for entry in upcoming_classes %}<div class="dash-list-row"><strong>{{ entry.class_item.subject_name }}{% if entry.class_item.room %} <span>· {{ entry.class_item.room }}</span>{% endif %}</strong><time>{{ entry.date|date:"D, M j" }} · {{ entry.class_item.start_time|time:"g:i A" }}</time></div>{% empty %}<div class="dash-empty">No classes scheduled yet. <a href="{% url 'schedule:class_create' %}">Add a class</a>.</div>{% endfor %}
+          </div>
+        </section>
+        <section class="dash-section searchable-block">
+          <div class="section-head"><div><h2>Tasks & deadlines</h2><p>{{ pending_task_count }} pending · <span class="{% if overdue_task_count %}over-budget{% endif %}">{{ overdue_task_count }} overdue</span></p></div><a href="{% url 'tasks:home' %}">See tasks →</a></div>
+          <div class="dash-list">
+            {% for task in upcoming_tasks %}<div class="dash-list-row"><strong>{{ task.course }} · {{ task.title }}</strong><time>{{ task.due_date|date:"M j, g:i A" }}</time></div>{% empty %}<div class="dash-empty">No upcoming deadlines.</div>{% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <div class="content-columns">
+        <section class="dash-section searchable-block">
+          <div class="section-head"><div><h2>Clinical Cases</h2><p>Your latest case entries</p></div><a href="{% url 'clinical:home' %}">Open log →</a></div>
+          <div class="dash-list">{% for log in recent_clinical_logs %}<div class="dash-list-row"><strong>{{ log.hospital }} · {{ log.get_area_display }} · {{ log.case_type }}</strong><time>{{ log.duty_date|date:"M j" }} · {{ log.duty_time|time:"g:i A" }}</time></div>{% empty %}<div class="dash-empty">No clinical cases logged yet.</div>{% endfor %}</div>
+        </section>
+</div>
+
       <section class="dash-section searchable-block">
-        <div class="section-head"><div><h2>Your overview</h2><p>A quick snapshot of your finances today</p></div><a href="{% url 'budget:home' %}">Open budget →</a></div>
+        <div class="section-head"><div><h2>Budget overview</h2><p>A quick snapshot of your finances today</p></div><a href="{% url 'budget:home' %}">Open budget →</a></div>
         <div class="metric-grid">
           <article class="metric-card"><span class="metric-label">Spent today</span><strong class="metric-number">{{ today_spent|money }}</strong><span class="metric-note">{{ today|date:"M j, Y" }}</span></article>
           <article class="metric-card"><span class="metric-label">Spent this month</span><strong class="metric-number">{{ month_spent|money }}</strong><span class="metric-note">Month to date</span></article>
@@ -187,28 +210,6 @@
           </article>
         </div>
       </section>
-
-<div class="content-columns">
-        <section class="dash-section searchable-block">
-          <div class="section-head"><div><h2>Upcoming classes</h2><p>Your next scheduled sessions</p></div><a href="{% url 'schedule:calendar' %}">See schedule →</a></div>
-          <div class="dash-list">
-            {% for entry in upcoming_classes %}<div class="dash-list-row"><strong>{{ entry.class_item.subject_name }}{% if entry.class_item.room %} <span>· {{ entry.class_item.room }}</span>{% endif %}</strong><time>{{ entry.date|date:"D, M j" }} · {{ entry.class_item.start_time|time:"g:i A" }}</time></div>{% empty %}<div class="dash-empty">No classes scheduled yet. <a href="{% url 'schedule:class_create' %}">Add a class</a>.</div>{% endfor %}
-          </div>
-        </section>
-        <section class="dash-section searchable-block">
-          <div class="section-head"><div><h2>Tasks & deadlines</h2><p>{{ pending_task_count }} pending · <span class="{% if overdue_task_count %}over-budget{% endif %}">{{ overdue_task_count }} overdue</span></p></div><a href="{% url 'tasks:home' %}">See tasks →</a></div>
-          <div class="dash-list">
-            {% for task in upcoming_tasks %}<div class="dash-list-row"><strong>{{ task.course }} · {{ task.title }}</strong><time>{{ task.due_date|date:"M j, g:i A" }}</time></div>{% empty %}<div class="dash-empty">No upcoming deadlines. <a href="{% url 'tasks:create' %}">Add a task</a>.</div>{% endfor %}
-          </div>
-        </section>
-      </div>
-
-      <div class="content-columns">
-        <section class="dash-section searchable-block">
-          <div class="section-head"><div><h2>Clinical log</h2><p>Your latest case entries</p></div><a href="{% url 'clinical:home' %}">Open log →</a></div>
-          <div class="dash-list">{% for log in recent_clinical_logs %}<div class="dash-list-row"><strong>{{ log.hospital }} · {{ log.get_area_display }} · {{ log.case_type }}</strong><time>{{ log.duty_date|date:"M j" }} · {{ log.duty_time|time:"g:i A" }}</time></div>{% empty %}<div class="dash-empty">No clinical cases logged yet.</div>{% endfor %}</div>
-        </section>
-</div>
 
       <div class="content-columns">
         <section class="dash-section searchable-block">
