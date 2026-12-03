@@ -56,7 +56,14 @@ class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense
         fields = ('allowance', 'category', 'item_name', 'amount', 'expense_date')
-        widgets = {'expense_date': forms.DateInput(attrs={'type': 'date'})}
+        widgets = {
+            'expense_date': forms.DateInput(attrs={
+                'type': 'text',
+                'class': 'budget-date-input',
+                'autocomplete': 'off',
+                'readonly': 'readonly',
+            }),
+        }
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)

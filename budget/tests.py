@@ -345,3 +345,12 @@ class BudgetViewTests(TestCase):
             'return_allowance': allowance.pk,
         })
         self.assertRedirects(response, reverse('budget:allowance_detail', args=(allowance.pk,)))
+
+    def test_expense_create_uses_budget_date_dialog_picker(self):
+        self.make_allowance()
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('budget:expense_create'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="budget-date-input"', html=False)
+        self.assertContains(response, 'data-budget-date-trigger', html=False)
+        self.assertContains(response, '<dialog class="budget-date-dialog"', html=False)
