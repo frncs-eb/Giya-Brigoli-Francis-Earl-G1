@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Giya | Your student workspace{% endblock %}
+
+{% block content %}
+<style>
+  :root { color: #283448; background: #f7f9fd; font-family: "Segoe UI", Tahoma, sans-serif; }
+  body:has(.landing-page) { display: flex; height: 100vh; height: 100dvh; min-height: 0; flex-direction: column; overflow: hidden; background: #f7f9fd; color: #283448; }
+  body:has(.landing-page) header { position: relative; z-index: 2; flex: 0 0 auto; padding: .8rem max(1.25rem, calc((100% - 1120px) / 2)); border-bottom-color: #e6ebf4; }
+  body:has(.landing-page) header nav { gap: .6rem; }
+  body:has(.landing-page) header nav a { padding: .65rem .95rem; border-radius: 9px; color: #4b566b; font-size: .9rem; font-weight: 650; text-decoration: none; }
+  body:has(.landing-page) header nav a:hover { background: #f2f5fb; color: #2864e8; }
+  body:has(.landing-page) header nav a:last-child { background: #2864e8; color: #fff; }
+  body:has(.landing-page) header nav a:last-child:hover { background: #1f55cb; }
+  .landing-scroll { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  body:has(.landing-page) main.landing-main { width: 100%; max-width: none; margin: 0 auto; }
+  .landing-wrap { width: min(100% - 2.5rem, 1120px); margin: 0 auto; }
+  .landing-hero { display: grid; min-height: 535px; grid-template-columns: minmax(0, 1fr) minmax(360px, .92fr); align-items: center; gap: clamp(2.5rem, 7vw, 6rem); padding-top: 4.5rem; padding-bottom: 4.5rem; }
+  .hero-copy { max-width: 570px; }
+  .landing-kicker { display: inline-flex; align-items: center; gap: .55rem; margin-bottom: 1.15rem; color: #2864e8; font-size: .76rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+  .landing-kicker::before { width: 22px; height: 2px; background: #2864e8; content: ""; }
+  .hero-copy h1 { max-width: 620px; margin: 0; color: #202b3e; font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 720; letter-spacing: -.055em; line-height: 1.08; }
+  .hero-copy > p { max-width: 530px; margin: 1.35rem 0 0; color: #667187; font-size: 1.08rem; line-height: 1.75; }
+  .hero-actions { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: 1.9rem; }
+  .landing-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: .8rem 1.15rem; border: 1px solid transparent; border-radius: 9px; background: #2864e8; color: #fff; font-size: .93rem; font-weight: 700; text-decoration: none; transition: background .16s ease, transform .16s ease; }
+  .landing-button:hover { transform: translateY(-1px); background: #1f55cb; color: #fff; }
+  .landing-button.secondary { border-color: #dce3ee; background: #fff; color: #43516a; }
+  .landing-button.secondary:hover { border-color: #c8d6f5; background: #f4f7ff; color: #2864e8; }
+  .hero-note { display: flex; align-items: center; gap: .55rem; margin-top: 1.2rem; color: #7a8496; font-size: .82rem; }
+  .hero-note svg { width: 16px; height: 16px; color: #4c9a75; }
+  .workspace-art { position: relative; padding: 1rem; border: 1px solid #e0e8f5; border-radius: 22px; background: #edf3ff; box-shadow: 0 22px 60px #263e6814; }
+  .workspace-art::before { position: absolute; top: -25px; right: 20px; width: 86px; height: 86px; border: 1px solid #dce7fb; border-radius: 50%; content: ""; }
+  .workspace-card { position: relative; overflow: hidden; padding: 1.45rem; border: 1px solid #e8edf5; border-radius: 15px; background: #fff; box-shadow: 0 8px 26px #263e680b; }
+  .workspace-card-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #eef1f6; }
+  .workspace-label { color: #7a8496; font-size: .69rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+  .workspace-mark { display: flex; width: 35px; height: 35px; align-items: center; justify-content: center; border-radius: 10px; background: #eff4ff; }
+  .workspace-mark img { width: 21px; height: 21px; object-fit: contain; }
+  .workspace-card h2 { margin: 1.1rem 0 .35rem; color: #283448; font-size: 1.35rem; letter-spacing: -.03em; }
+  .workspace-card > p { margin: 0; color: #7a8496; font-size: .84rem; line-height: 1.55; }
+  .workspace-list { display: grid; gap: .65rem; margin-top: 1.2rem; }
+  .workspace-item { display: flex; align-items: center; gap: .8rem; padding: .75rem; border: 1px solid #edf0f5; border-radius: 10px; }
+  .workspace-item-icon { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 9px; background: #f2f6ff; }
+  .workspace-item-icon img { width: 22px; height: 22px; object-fit: contain; }
+  .workspace-item-copy { display: grid; gap: .18rem; }
+  .workspace-item-copy strong { color: #39455a; font-size: .83rem; }
+  .workspace-item-copy span { color: #8a93a3; font-size: .73rem; }
+  .workspace-item-check { display: grid; width: 19px; height: 19px; flex: 0 0 19px; place-items: center; margin-left: auto; border: 1px solid #dce5f4; border-radius: 50%; color: #2864e8; font-size: .68rem; }
+  .workspace-foot { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; padding: .85rem .9rem; border-radius: 10px; background: #f6f8fc; color: #6b768a; font-size: .75rem; line-height: 1.45; }
+  .workspace-foot span { color: #2864e8; font-weight: 750; }
+  .landing-features { padding: 5rem 0 5.3rem; border-top: 1px solid #e9edf4; background: #fff; }
+  .section-heading { max-width: 660px; margin: 0 auto 2.5rem; text-align: center; }
+  .section-heading .landing-kicker { margin-bottom: .85rem; }
+  .section-heading .landing-kicker::before { display: none; }
+  .section-heading h2 { margin: 0; color: #263248; font-size: clamp(1.8rem, 3.2vw, 2.5rem); letter-spacing: -.04em; line-height: 1.2; }
+  .section-heading p { margin: .85rem 0 0; color: #6e798d; font-size: .98rem; line-height: 1.7; }
+  .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .feature-card { min-height: 190px; padding: 1.35rem; border: 1px solid #e7ebf2; border-radius: 13px; background: #fff; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+  .feature-card:hover { transform: translateY(-2px); border-color: #d2def6; box-shadow: 0 10px 24px #263e680b; }
+  .feature-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 1rem; border-radius: 11px; background: #eef4ff; }
+  .feature-icon img { width: 25px; height: 25px; object-fit: contain; }
+  .feature-icon svg { width: 22px; height: 22px; fill: none; stroke: #2864e8; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+  .feature-card h3 { margin: 0; color: #303c50; font-size: 1rem; }
+  .feature-card p { margin: .5rem 0 0; color: #748095; font-size: .86rem; line-height: 1.65; }
+  .landing-benefits { padding: 4.5rem 0; background: #f4f7fc; }
+  .benefit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2rem; }
+  .benefit { display: flex; align-items: flex-start; gap: .85rem; }
+  .benefit-number { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 9px; background: #e5edff; color: #2864e8; font-size: .78rem; font-weight: 750; }
+  .benefit h3 { margin: .1rem 0 .4rem; color: #344056; font-size: .94rem; }
+  .benefit p { margin: 0; color: #748095; font-size: .84rem; line-height: 1.6; }
+  .landing-cta { padding: 4.2rem 1rem; background: #2864e8; color: #fff; text-align: center; }
+  .landing-cta h2 { margin: 0; font-size: clamp(1.8rem, 3.5vw, 2.6rem); letter-spacing: -.04em; }
+  .landing-cta p { max-width: 580px; margin: .8rem auto 1.5rem; color: #e1eaff; font-size: .96rem; line-height: 1.65; }
+  .landing-cta .landing-button { background: #fff; color: #2456c4; }
+  .landing-cta .landing-button:hover { background: #f0f4ff; }
+  .landing-footer { padding: 1.5rem 1rem; background: #fff; color: #7c8798; font-size: .78rem; text-align: center; }
+  @media (max-width: 760px) {
+    body:has(.landing-page) header { padding: .75rem 1rem; }
+    .landing-wrap { width: min(100% - 2rem, 560px); }
+    .landing-hero { min-height: auto; grid-template-columns: 1fr; gap: 2.5rem; padding-top: 3.7rem; padding-bottom: 3.7rem; }
+    .workspace-art { max-width: 500px; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .benefit-row { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+  @media (max-width: 480px) {
+    body:has(.landing-page) header { align-items: center; gap: .5rem; }
+    body:has(.landing-page) header .giya-brand { font-size: 1.25rem; }
+    body:has(.landing-page) header nav { gap: .15rem; }
+    body:has(.landing-page) header nav a { padding: .55rem .6rem; font-size: .78rem; }
+    .hero-copy h1 { font-size: 2.55rem; }
+    .hero-copy > p { font-size: .98rem; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .landing-features { padding: 3.7rem 0; }
+    .workspace-card { padding: 1.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .landing-button, .feature-card { transition: none; }
+    .landing-button:hover, .feature-card:hover { transform: none; }
+  }
+</style>
+
+<div class="landing-scroll">
+<div class="landing-page">
+  <main class="landing-main">
+    <section class="landing-wrap landing-hero">
+      <div class="hero-copy">
+        <span class="landing-kicker">Your student workspace</span>
+        <h1>Keep your studies and clinical journey in sync.</h1>
+        <p>Giya brings your class schedule, tasks, clinical training logs, and budget into one organized workspace, so it is easier to see what needs your attention.</p>
+        <div class="hero-actions">
+          <a class="landing-button" href="{% url 'accounts:register' %}">Create your account</a>
+          <a class="landing-button secondary" href="{% url 'accounts:login' %}">Log in</a>
+        </div>
+        <div class="hero-note">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 3.5 3.5L16 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Made to bring everyday student planning together.
+        </div>
+      </div>
+
+      <div class="workspace-art" aria-label="A preview of the Giya workspace">
+        <div class="workspace-card">
+          <div class="workspace-card-top">
+            <span class="workspace-label">Your Giya workspace</span>
+            <span class="workspace-mark">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span>
+          </div>
+          <h2>One place to find your footing.</h2>
+          <p>Keep the moving parts of student life close at hand.</p>
+          <div class="workspace-list">
+            <div class="workspace-item">
+              <span class="workspace-item-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span>
+              <span class="workspace-item-copy"><strong>Class schedule</strong><span>See your week at a glance</span></span>
+              <span class="workspace-item-check" aria-hidden="true">✓</span>
+            </div>
+            <div class="workspace-item">
+              <span class="workspace-item-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span>
+              <span class="workspace-item-copy"><strong>Tasks and deadlines</strong><span>Keep track of what is next</span></span>
+              <span class="workspace-item-check" aria-hidden="true">✓</span>
+            </div>
+            <div class="workspace-item">
+              <span class="workspace-item-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span>
+              <span class="workspace-item-copy"><strong>Clinical training log</strong><span>Keep entries organized</span></span>
+              <span class="workspace-item-check" aria-hidden="true">✓</span>
+            </div>
+          </div>
+          <div class="workspace-foot"><span>Also in Giya</span> Budget tracking, expense records, and important notifications.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-features" id="features">
+      <div class="landing-wrap">
+        <div class="section-heading">
+          <span class="landing-kicker">What you can do</span>
+          <h2>Everything you need to stay on top of the week.</h2>
+          <p>Move between the parts of your routine without losing sight of the bigger picture.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span>
+            <h3>A useful overview</h3>
+            <p>See upcoming classes, open tasks, spending, and recent activity from your dashboard.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span>
+            <h3>Class schedule</h3>
+            <p>Keep class times, subjects, and room details together in a weekly view.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span>
+            <h3>Tasks and deadlines</h3>
+            <p>Organize coursework by class, priority, due date, and completion status.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span>
+            <h3>Clinical training log</h3>
+            <p>Keep placement and procedure entries structured by duty, area, case, and role.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span>
+            <h3>Budget and expenses</h3>
+            <p>Set an allowance, record expenses by category, and review what remains.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            </span>
+            <h3>Helpful notifications</h3>
+            <p>Keep important updates and task reminders visible in one place.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-benefits">
+      <div class="landing-wrap">
+        <div class="section-heading">
+          <span class="landing-kicker">A steadier routine</span>
+          <h2>Less switching. More clarity.</h2>
+        </div>
+        <div class="benefit-row">
+          <article class="benefit">
+            <span class="benefit-number">01</span>
+            <div><h3>See what is coming</h3><p>Keep your classes and deadlines in view so it is easier to plan ahead.</p></div>
+          </article>
+          <article class="benefit">
+            <span class="benefit-number">02</span>
+            <div><h3>Keep useful records</h3><p>Store your coursework, clinical entries, and expense history in their own spaces.</p></div>
+          </article>
+          <article class="benefit">
+            <span class="benefit-number">03</span>
+            <div><h3>Find it when you need it</h3><p>Bring day-to-day planning together in a workspace built for student life.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-cta">
+      <h2>Make space for what matters.</h2>
+      <p>Start bringing your academic, clinical, and personal planning into one place with Giya.</p>
+      <a class="landing-button" href="{% url 'accounts:register' %}">Get started with Giya</a>
+    </section>
+  </main>
+  <footer class="landing-footer">Giya · Integrated Management for Academic and Clinical Excellence</footer>
+</div>
+</div>
+{% endblock %}
