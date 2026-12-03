@@ -1,8 +1,7 @@
 <style>
   body:has(.auth-main) { display:flex; min-height:100vh; flex-direction:column; background:radial-gradient(ellipse at 15% 15%,#eaf0ff 0,transparent 34%),#f4f6fb; color:#282d38; }
   body:has(.auth-main) > header { min-height:79px; padding:.65rem clamp(1rem,3vw,2.2rem); border-bottom:1px solid #e9edf4; background:rgba(255,255,255,.92); backdrop-filter:blur(14px); }
-  body:has(.auth-main) > header .brand { display:flex; align-items:center; gap:.7rem; color:#292e39; font-size:1.15rem; font-weight:750; letter-spacing:-.03em; }
-  body:has(.auth-main) > header .brand:before { content:"G"; display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:#2864e8; }
+  body:has(.auth-main) > header .brand { display:flex; min-height:46px; align-items:center; gap:.35rem; color:#171717; font-family:Georgia,"Times New Roman",serif; font-size:1.5rem; font-weight:400; letter-spacing:.15em; line-height:1; text-transform:uppercase; }
   body:has(.auth-main) > header nav { gap:.7rem; }
   body:has(.auth-main) > header nav a { padding:.55rem .75rem; border-radius:8px; color:#606977; font-size:.84rem; font-weight:650; text-decoration:none; transition:background .16s,color .16s; }
   body:has(.auth-main) > header nav a:hover { background:#f4f6fa; color:#2864e8; }

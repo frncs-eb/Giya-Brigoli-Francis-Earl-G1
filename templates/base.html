@@ -11,6 +11,12 @@
     header { display: flex; justify-content: space-between; align-items: center; padding: 1rem max(1.25rem, calc((100% - 960px) / 2)); background: #fff; border-bottom: 1px solid #dfe9e2; }
     a { color: #176b4a; }
     .brand { font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+    body a.giya-brand { display: flex; min-height: 46px; align-items: center; justify-content: center; gap: .35rem; color: #171717; font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 400; letter-spacing: .15em; line-height: 1; text-align: center; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
+    .giya-brand-icon { display: block; width: auto; height: 1em; flex: 0 0 auto; }
+    body .side-nav a, body .budget-nav a, body .clinical-nav a, body .schedule-nav a, body .error-nav a { font-family: "Segoe UI", Tahoma, sans-serif; font-weight: 500; }
+    body .side-group-title, body .budget-nav-title, body .clinical-nav-title, body .schedule-group-title, body .error-nav-title { color: #667085; font-family: "Segoe UI", Tahoma, sans-serif; font-size: .8rem; font-weight: 600; letter-spacing: .07em; }
+    body .workspace-nav-icon { display: block; width: 19px; height: 19px; flex: 0 0 19px; object-fit: contain; opacity: .62; }
+    body .side-nav a.active .workspace-nav-icon, body .budget-nav a.active .workspace-nav-icon, body .clinical-nav a.active .workspace-nav-icon, body .schedule-nav a.active .workspace-nav-icon { filter: brightness(0) invert(1); opacity: 1; }
     nav { display: flex; align-items: center; gap: 1rem; }
     nav form { margin: 0; }
     main { width: min(100% - 2rem, 960px); margin: 3rem auto; }
@@ -106,7 +112,7 @@
 </head>
 <body>
   <header>
-    <a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'accounts:login' %}{% endif %}">Giya</a>
+    <a class="brand giya-brand" href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'accounts:login' %}{% endif %}">{% include "components/_giya_brand_icon.html" %}Giya</a>
     <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'schedule:calendar' %}">Schedule</a>
