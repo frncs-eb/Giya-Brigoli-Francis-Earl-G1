@@ -18,6 +18,12 @@ from tasks.models import Task
 from .forms import ManagedUserForm
 
 
+def landing(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard:home')
+    return render(request, 'landing.html')
+
+
 def managed_users_for(actor):
     users = get_user_model().objects.all()
     if not actor.is_superuser:
