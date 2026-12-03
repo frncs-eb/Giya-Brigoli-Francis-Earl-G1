@@ -13,7 +13,7 @@ The planned application brings together:
 - Personal expense tracking and budget summaries
 - A central dashboard
 
-The charter excludes advanced financial and banking services, as well as clinical verification and collaboration workflows. The current codebase is an early Django foundation: account registration, login/logout, and a protected starter dashboard are implemented; the other planned modules are not yet available.
+The application includes account registration and sign-in, a protected dashboard, class calendar, task management, clinical logs, budget and expense tracking, and in-app notifications. It does not provide advanced financial services, clinical verification, or collaboration workflows.
 
 ## Technology
 
@@ -30,6 +30,7 @@ Giya/                 Django project configuration and root URL routes
 accounts/             Account registration, authentication, profile editing, and tests
 dashboard/            Protected dashboard and tests
 templates/
+  landing.html         Public landing page
   accounts/           Login, registration, and profile pages
   dashboard/          Dashboard page
   base.html            Shared page layout and navigation
@@ -108,9 +109,10 @@ python manage.py migrate
 
 | Page | URL |
 |---|---|
+| Landing page | <http://127.0.0.1:8000/> |
 | Register | <http://127.0.0.1:8000/register/> |
 | Log in | <http://127.0.0.1:8000/login/> |
-| Dashboard | <http://127.0.0.1:8000/> |
+| Dashboard | <http://127.0.0.1:8000/dashboard/> |
 | Schedule | <http://127.0.0.1:8000/schedule/> |
 | Tasks | <http://127.0.0.1:8000/tasks/> |
 | Clinical log | <http://127.0.0.1:8000/clinical/> |
