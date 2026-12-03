@@ -5,7 +5,7 @@
   body:has(.dashboard-shell) { overflow:hidden; background:#f4f6fb; color:#282d38; }
   body:has(.dashboard-shell) > header { display:none; }
   .dashboard-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; height:100vh; min-height:100vh; overflow:hidden; display:grid; grid-template-columns:280px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
-  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.75rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
+  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.75rem; padding:1rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
   .dash-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
   .side-group-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
   .side-nav { display:grid; gap:.85rem; }
@@ -133,20 +133,20 @@
         <p class="side-group-title">Workspace</p>
         <nav class="side-nav">
           <a href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
-          <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
           <a href="{% url 'schedule:calendar' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
-          <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical log</a>
+          <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
           <a href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+          <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
         </nav>
       </div>
       <div class="side-nav-wrap mobile-nav">
         <p class="side-group-title">Workspace</p>
         <nav class="side-nav" aria-label="Mobile navigation">
           <a href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
-          <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
           <a href="{% url 'schedule:calendar' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
-          <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical log</a>
+          <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
           <a href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+          <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
         </nav>
       </div>
     {% endif %}

@@ -1,3 +1,6 @@
+from datetime import datetime, timezone as datetime_timezone
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -6,6 +9,7 @@ from django.urls import reverse
 class DashboardAccessTests(TestCase):
     def test_dashboard_requires_login_and_redirects_back(self):
         dashboard_url = reverse('dashboard:home')
+        self.assertEqual(dashboard_url, '/dashboard/')
         response = self.client.get(dashboard_url)
 
         self.assertRedirects(
@@ -27,6 +31,48 @@ class DashboardAccessTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context['user'], user)
+        self.assertContains(response, 'No upcoming deadlines.')
+        self.assertNotContains(response, 'Add a task')
+        section_order = [
+            response.content.index(b'<h2>Upcoming classes</h2>'),
+            response.content.index(b'<h2>Tasks & deadlines</h2>'),
+            response.content.index(b'<h2>Clinical Cases</h2>'),
+            response.content.index(b'<h2>Budget overview</h2>'),
+            response.content.index(b'<h2>Recent expenses</h2>'),
+        ]
+        self.assertEqual(section_order, sorted(section_order))
+
+    def test_dashboard_greeting_uses_local_time_of_day(self):
+        user = get_user_model().objects.create_user(
+            username='giya@example.com',
+            email='giya@example.com',
+            first_name='Giya',
+            last_name='User',
+            password='StrongPass!234',
+        )
+        self.client.force_login(user)
+
+        greetings = (
+            (5, 'Good morning'),
+            (11, 'Good morning'),
+            (12, 'Good afternoon'),
+            (17, 'Good afternoon'),
+            (18, 'Good evening'),
+            (4, 'Good evening'),
+        )
+        with patch('dashboard.views.timezone.localtime') as localtime:
+            for hour, greeting in greetings:
+                with self.subTest(hour=hour):
+                    localtime.return_value = datetime(
+                        2026, 12, 3, hour, tzinfo=datetime_timezone.utc,
+                    )
+                    response = self.client.get(reverse('dashboard:home'))
+                    self.assertContains(
+                        response,
+                        f'<h1>{greeting}, Giya</h1>',
+                        html=True,
+                    )
+        self.assertContains(response, 'Here’s your overview for today.')
 
 
 class StaffUserManagementTests(TestCase):

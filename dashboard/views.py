@@ -61,6 +61,13 @@ def home(request):
         return render(request, 'dashboard/admin.html', context)
 
     today = timezone.localdate()
+    now = timezone.localtime()
+    if 5 <= now.hour < 12:
+        greeting = 'Good morning'
+    elif 12 <= now.hour < 18:
+        greeting = 'Good afternoon'
+    else:
+        greeting = 'Good evening'
     user_expenses = Expense.objects.filter(allowance__user=user)
     today_spent = user_expenses.filter(expense_date=today).aggregate(
         total=Sum('amount'),
@@ -116,7 +123,6 @@ def home(request):
         'allowance',
     ).order_by('-expense_date', '-created_at')[:5]
     upcoming_classes = []
-    now = timezone.localtime()
     for class_item in ClassSchedule.objects.filter(user=user):
         days_ahead = (class_item.day_of_week - 1 - today.weekday()) % 7
         occurrence = today + timedelta(days=days_ahead)
@@ -137,6 +143,7 @@ def home(request):
     from notifications.models import Notification
     user_notifications = Notification.objects.filter(user=user)
     return render(request, 'dashboard/user.html', {
+        'greeting': greeting,
         'budget_summary': budget_summary,
         'today': today,
         'today_spent': today_spent,
