@@ -1,19 +1,19 @@
 <aside class="schedule-sidebar" aria-label="Dashboard navigation">
-  <a class="schedule-brand" href="{% url 'dashboard:home' %}"><span class="schedule-brand-mark">G</span> Giya</a>
+  <a class="schedule-brand giya-brand" href="{% url 'dashboard:home' %}">{% include "components/_giya_brand_icon.html" %}Giya</a>
   <div class="schedule-nav-wrap">
     <p class="schedule-group-title">Workspace</p>
     <nav class="schedule-nav" aria-label="Workspace">
-      <a href="{% url 'dashboard:home' %}"><span class="schedule-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
-      <a href="{% url 'budget:home' %}"><span class="schedule-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
-      <a class="active" href="{% url 'schedule:calendar' %}"><span class="schedule-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
-      <a href="{% url 'clinical:home' %}"><span class="schedule-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
-      <a href="{% url 'tasks:home' %}"><span class="schedule-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+      <a href="{% url 'dashboard:home' %}"><span class="schedule-nav-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
+      <a class="active" href="{% url 'schedule:calendar' %}"><span class="schedule-nav-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
+      <a href="{% url 'clinical:home' %}"><span class="schedule-nav-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
+      <a href="{% url 'tasks:home' %}"><span class="schedule-nav-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+      <a href="{% url 'budget:home' %}"><span class="schedule-nav-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
     </nav>
   </div>
   <div class="schedule-nav-wrap schedule-mobile-nav">
     <p class="schedule-group-title">Workspace</p>
     <nav class="schedule-nav" aria-label="Mobile workspace">
-      <a href="{% url 'dashboard:home' %}">Overview</a><a href="{% url 'budget:home' %}">Budget</a><a class="active" href="{% url 'schedule:calendar' %}">Schedule</a><a href="{% url 'clinical:home' %}">Clinical log</a><a href="{% url 'tasks:home' %}">Tasks</a>
+      <a href="{% url 'dashboard:home' %}">Overview</a><a class="active" href="{% url 'schedule:calendar' %}">Schedule</a><a href="{% url 'clinical:home' %}">Clinical Cases</a><a href="{% url 'tasks:home' %}">Tasks</a><a href="{% url 'budget:home' %}">Budget</a>
     </nav>
   </div>
 </aside>

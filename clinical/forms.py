@@ -43,10 +43,11 @@ class ClinicalLogForm(forms.ModelForm):
         self.fields['procedure_role'].choices = [('', 'Choose procedure role')] + list(ClinicalLog.ProcedureRole.choices)
         self.fields['area_details'].label = 'Specify area'
         self.fields['area_details'].widget.attrs['placeholder'] = 'Enter the area'
-        self.fields['patient_initials'].help_text = 'Only the patient initials will be saved.'
+        self.fields['patient_initials'].help_text = 'Only the patient initials will be shown in the clinical log.'
         if self.instance.pk and not self.is_bound:
-            self.initial['patient_initials'] = ''
+            self.initial['patient_initials'] = self.instance.patient_full_name
         self.fields['hospital_number'].label = 'Hospital number'
+        self.fields['hospital_number'].required = True
         self.fields['hospital'].label = 'Hospital name'
         self.fields['case_type'].label = 'Procedure performed'
         self.fields['procedure_details'].widget.attrs['placeholder'] = 'Enter the specific procedure'
@@ -68,13 +69,23 @@ class ClinicalLogForm(forms.ModelForm):
     def clean_patient_initials(self):
         full_name = self.cleaned_data['patient_initials'].strip()
         if not full_name:
+            self._patient_full_name = self.instance.patient_full_name if self.instance.pk else ''
             return self.instance.patient_initials if self.instance.pk else ''
 
+        self._patient_full_name = full_name
         initials = ''.join(part[0].upper() for part in full_name.split())
         max_length = self.instance._meta.get_field('patient_initials').max_length
         if len(initials) > max_length:
             raise forms.ValidationError('Enter a name with fewer parts.')
         return initials
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.patient_full_name = getattr(self, '_patient_full_name', instance.patient_full_name)
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance
 
     def clean(self):
         cleaned = super().clean()

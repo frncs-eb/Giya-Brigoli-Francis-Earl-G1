@@ -6,7 +6,7 @@
 {% block budget_content %}
 <main>
   <div class="budget-head">
-    <h1>Your budget allowances</h1>
+    <div class="budget-heading-copy"><h1>Your budget allowances</h1><p>Manage your allowances, track spending, and see what remains.</p></div>
     <a class="button-link" href="{% url 'budget:allowance_create' %}">Add allowance</a>
   </div>
   <section class="budget-list">
@@ -29,11 +29,13 @@
         <p>{{ summary.used_percent|floatformat:1 }}% used</p>
         <div class="allowance-activity">
           <h3>Recent spending activity</h3>
-          {% for expense in summary.recent_spending %}
-            <div class="allowance-activity-row"><span><strong>{{ expense.item_name }}</strong><small>{{ expense.category.name }} · {{ expense.expense_date|date:"M j" }}</small></span><strong>{{ expense.amount|money }}</strong></div>
-          {% empty %}
-            <p class="allowance-activity-empty">No spending activity yet.</p>
-          {% endfor %}
+          <div class="allowance-activity-list" role="region" aria-label="Recent spending entries" tabindex="0">
+            {% for expense in summary.recent_spending %}
+              <div class="allowance-activity-row"><span><strong>{{ expense.item_name }}</strong><small>{{ expense.category.name }} · {{ expense.expense_date|date:"M j" }}</small></span><strong>{{ expense.amount|money }}</strong></div>
+            {% empty %}
+              <p class="allowance-activity-empty">No spending activity yet.</p>
+            {% endfor %}
+          </div>
         </div>
       </a>
     {% empty %}

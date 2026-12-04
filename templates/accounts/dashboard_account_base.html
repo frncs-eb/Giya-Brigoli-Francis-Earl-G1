@@ -5,9 +5,8 @@
   body:has(.dashboard-shell) { overflow:hidden; background:#f4f6fb; color:#282d38; }
   body:has(.dashboard-shell) > header { display:none; }
   .dashboard-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; height:100vh; min-height:100vh; overflow:hidden; display:grid; grid-template-columns:280px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
-  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:2.35rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
+  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.75rem; padding:1rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
   .dash-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
-  .brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:#2864e8; }
   .side-group-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
   .side-nav { display:grid; gap:.85rem; }
   .side-nav-wrap.mobile-nav { display:none; }
@@ -49,10 +48,11 @@
   .profile-heading h1 { margin:.3rem 0 .25rem; color:#292e39; font-size:clamp(1.6rem,3vw,2rem); letter-spacing:-.045em; }
   .profile-heading p { margin:0; color:#7b8392; font-size:.84rem; }
   .profile-layout { display:grid; grid-template-columns:minmax(0,1fr); max-width:860px; margin:0 auto; }
-  .profile-form-card { min-width:0; padding:1.35rem; border:1px solid #e9edf4; border-radius:13px; background:rgba(255,255,255,.96); box-shadow:0 4px 16px #34426308; }
+  .profile-form-card { min-width:0; padding:1.5rem; border:1px solid #e3e8f1; border-radius:16px; background:#fff; box-shadow:0 8px 24px #3442630b; }
   .profile-card-heading { display:flex; align-items:center; gap:.75rem; margin-bottom:1.15rem; }
   .profile-card-icon { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; border-radius:11px; background:#eaf1ff; color:#356add; }
   .profile-card-icon svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .profile-card-avatar { display:grid; width:44px; height:44px; flex:0 0 44px; place-items:center; border:3px solid #eef3ff; border-radius:50%; background:#2864e8; color:#fff; font-size:1rem; font-weight:700; letter-spacing:.01em; box-shadow:0 2px 6px #2864e822; }
   .profile-card-heading h2 { margin:0; color:#303644; font-size:.98rem; }
   .profile-card-heading p { margin:.2rem 0 0; color:#87909e; font-size:.74rem; }
   .profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem .9rem; }
@@ -63,6 +63,14 @@
   .profile-fields .errorlist,.profile-form-errors { margin:.35rem 0 0; padding-left:1rem; color:#c44750; font-size:.74rem; }
   .profile-fields .helptext { display:block; margin:.4rem 0 0; color:#7b8392; font-size:.72rem; line-height:1.45; }
   .profile-fields .helptext ul { margin:.25rem 0 0; padding-left:1rem; }
+  .password-form-card .profile-card-heading { margin-bottom:1.35rem; }
+  .password-form-card .profile-fields { gap:1.05rem; }
+  .password-form-card .profile-fields .helptext.password-guidance { margin:.65rem 0 .1rem; padding:.75rem .9rem; border:1px solid #e5eaf2; border-radius:10px; background:#f7f9fc; color:#626e80; font-size:.76rem; }
+  .password-form-card .password-guidance > strong { display:block; margin-bottom:.3rem; color:#3d4859; font-size:.76rem; font-weight:700; }
+  .password-form-card .password-guidance ul { display:grid; gap:.18rem; margin:.3rem 0 0; padding-left:1.05rem; }
+  .password-form-card .password-guidance li { padding-left:.1rem; line-height:1.4; }
+  .password-form-card .profile-fields .profile-field:last-child > .helptext { margin-top:.5rem; color:#69768b; }
+  .password-form-card .profile-form-actions { margin-top:1.4rem; }
   .profile-fields.password-fields { grid-template-columns:1fr; }
   .password-input { position:relative; }
   .profile-fields .password-input input { padding-right:3rem; }
@@ -81,8 +89,8 @@
   .profile-form-actions .back-to-dashboard:hover { border-color:#cbd8f2; background:#f6f8ff; color:#2864e8; box-shadow:0 3px 9px #3442630c; }
   .profile-form-actions .back-to-dashboard:focus-visible { outline:3px solid #2864e833; outline-offset:2px; }
   .profile-form-actions .back-to-dashboard svg { width:16px; height:16px; flex:0 0 16px; }
-  .profile-form-actions button { min-height:42px; padding:.65rem 1rem; border-radius:8px; background:#2864e8; font-size:.82rem; }
-  .profile-form-actions button:hover { background:#1e54cb; }
+  .profile-form-actions button { min-height:42px; padding:.65rem 1rem; border:1px solid #cfd6e0; border-radius:10px; background:#fff; color:#202b3d; font-size:.82rem; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .profile-form-actions button:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
   .profile-empty { display:none; padding:.75rem 0; color:#7b8392; font-size:.8rem; }
   @media(max-width:980px) { .dashboard-shell { grid-template-columns:220px minmax(0,1fr); } }
   @media(max-width:720px) {
@@ -113,19 +121,19 @@
 
 <div class="dashboard-shell">
   <aside class="dash-sidebar" aria-label="Dashboard navigation">
-    <a class="dash-brand" href="{% url 'dashboard:home' %}"><span class="brand-mark">G</span> Giya</a>
+    <a class="dash-brand giya-brand" href="{% url 'dashboard:home' %}">{% include "components/_giya_brand_icon.html" %}Giya</a>
     {% if user.is_staff %}
       <div class="side-nav-wrap">
         <p class="side-group-title">Admin</p>
         <nav class="side-nav" aria-label="Admin dashboard">
-          <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+          <a href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
           <a href="{% url 'dashboard:manage_users' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20"/></svg></span> Manage all users</a>
         </nav>
       </div>
       <div class="side-nav-wrap mobile-nav">
         <p class="side-group-title">Admin</p>
         <nav class="side-nav" aria-label="Admin dashboard mobile navigation">
-          <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
+          <a href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
           <a href="{% url 'dashboard:manage_users' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20"/></svg></span> Manage all users</a>
         </nav>
       </div>
@@ -133,21 +141,21 @@
       <div class="side-nav-wrap">
         <p class="side-group-title">Workspace</p>
         <nav class="side-nav">
-          <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
-          <a href="{% url 'budget:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
-          <a href="{% url 'schedule:calendar' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
-          <a href="{% url 'clinical:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
-          <a href="{% url 'tasks:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+          <a href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
+          <a href="{% url 'schedule:calendar' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
+          <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
+          <a href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+          <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
         </nav>
       </div>
       <div class="side-nav-wrap mobile-nav">
         <p class="side-group-title">Workspace</p>
         <nav class="side-nav" aria-label="Mobile navigation">
-          <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
-          <a href="{% url 'budget:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
-          <a href="{% url 'schedule:calendar' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
-          <a href="{% url 'clinical:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
-          <a href="{% url 'tasks:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+          <a href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
+          <a href="{% url 'schedule:calendar' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
+          <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
+          <a href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+          <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
         </nav>
       </div>
     {% endif %}

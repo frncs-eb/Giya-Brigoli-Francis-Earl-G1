@@ -9,7 +9,6 @@
   .tasks-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:280px minmax(0,1fr); }
   .tasks-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.7rem; padding:1.4rem .9rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid var(--line); }
   .tasks-brand { display:flex; align-items:center; gap:.65rem; padding:.15rem .55rem; color:var(--ink); font-size:1.08rem; font-weight:750; text-decoration:none; }
-  .tasks-brand-mark { display:grid; width:31px; height:31px; place-items:center; border-radius:10px; background:#eaf0ff; color:var(--blue); }
   .tasks-nav-title { margin:0 0 .45rem .65rem; color:#9aa1ad; font-size:.67rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
   .tasks-nav { display:grid; gap:.18rem; }
   .tasks-nav-wrap.mobile { display:none; }
@@ -45,9 +44,11 @@
   .task-filter-advanced[open] summary { flex:0 0 auto; }
   .task-filter-advanced .advanced-field { min-width:140px; }
   .task-filter-advanced .advanced-field select { width:100%; }
-  .view-switch { display:inline-flex; gap:.25rem; padding:.25rem; border:1px solid #edf0f5; border-radius:9px; background:#f5f6f9; }
-  .view-switch a { padding: .55rem .8rem; border-radius: 6px; color:#303644; text-decoration: none; font-weight: 700; }
-  .view-switch a.active { background:#2864e8; color:#fff; }
+  .view-switch { display:inline-flex; width:180px; height:50px; align-items:center; gap:.1rem; box-sizing:border-box; padding:.25rem; border:1px solid #e2e6ed; border-radius:12px; background:#f2f4f7; }
+  .view-switch a { display:flex; min-width:0; height:42px; flex:1 1 0; align-items:center; justify-content:center; box-sizing:border-box; padding:.4rem .65rem; border:1px solid transparent; border-radius:9px; color:#687386; font-size:.82rem; font-weight:650; text-decoration:none; transition:background-color .15s,color .15s,border-color .15s,box-shadow .15s; }
+  .view-switch a:hover:not(.active) { background:#e9ecf1; color:#343b49; }
+  .view-switch a.active { border-color:#e5e8ee; background:#fff; color:#25334b; box-shadow:0 2px 5px #27354a1c; }
+  .view-switch a:focus-visible { outline:2px solid #738096; outline-offset:2px; }
   .group-toggle { display: flex; align-items: center; gap: .45rem; padding: .55rem 0; }
   .group-toggle input { width: auto; min-width: 0; }
   .quick-add { margin-bottom:1rem; }
@@ -74,10 +75,28 @@
   .task-table td { vertical-align: middle; }
   .task-table .activity-done { text-decoration: line-through; color: #718078; }
   .task-course { display: inline-block; padding: .3rem .6rem; border-radius: 999px; background: hsl(var(--course-hue) 60% 90%); color: hsl(var(--course-hue) 35% 28%); font-size: .85rem; font-weight: 700; }
-  .status-select { width:100%; min-width:0; padding:.45rem .4rem; border-radius:999px; font-weight:700; }
-  .status-select.status-not-started { background: #e8edf5; color: #364c6b; }
-  .status-select.status-in-progress { background: #fff1cd; color: #765400; }
-  .status-select.status-done { background: #dff2e6; color: #17603e; }
+  .status-select,.task-card-actions .task-move-select { width:100%; min-width:0; min-height:38px; padding:.5rem 2rem .5rem .75rem; appearance:none; -webkit-appearance:none; border:1px solid #d6dce5; border-radius:10px; background-color:#fff; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23576373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right .65rem center; color:#354052; font:inherit; font-size:.78rem; font-weight:650; cursor:pointer; transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease; }
+  .status-select:hover,.task-card-actions .task-move-select:hover { border-color:#bfc7d2; background-color:#fafbfc; }
+  .status-select:focus-visible,.task-card-actions .task-move-select:focus-visible { border-color:#8793a3; outline:0; box-shadow:0 0 0 3px #34405418; }
+  .status-select.status-not-started { border-color:#d6dce5; background-color:#f1f3f6; color:#465162; }
+  .status-select.status-in-progress { border-color:#e7d7ad; background-color:#fbf5e7; color:#715a24; }
+  .status-select.status-done { border-color:#c5dfd0; background-color:#e8f3ec; color:#285b40; }
+  .task-status-control { position:relative; width:100%; min-width:0; }
+  .task-status-native { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+  .task-status-trigger { display:flex; width:100%; min-width:0; min-height:38px; align-items:center; justify-content:space-between; gap:.55rem; padding:.5rem .7rem; border:1px solid #d6dce5; border-radius:10px; background:#fff; color:#354052; font:inherit; font-size:.78rem; font-weight:650; text-align:left; cursor:pointer; transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease; }
+  .task-status-trigger:hover,.task-status-control.is-open .task-status-trigger { border-color:#bfc7d2; background:#fafbfc; }
+  .task-status-trigger:focus-visible { outline:0; box-shadow:0 0 0 3px #34405418; }
+  .task-status-trigger::after { width:7px; height:7px; flex:0 0 7px; transform:translateY(-2px) rotate(45deg); border-right:1.6px solid #576373; border-bottom:1.6px solid #576373; content:""; }
+  .task-status-trigger.status-not-started { border-color:#d6dce5; background:#f1f3f6; color:#465162; }
+  .task-status-trigger.status-in-progress { border-color:#e7d7ad; background:#fbf5e7; color:#715a24; }
+  .task-status-trigger.status-done { border-color:#c5dfd0; background:#e8f3ec; color:#285b40; }
+  .task-status-menu { position:fixed; z-index:1000; display:none; width:max-content; min-width:180px; max-width:calc(100vw - 16px); padding:.25rem; border:1px solid #dce1e8; border-radius:10px; background:#fff; box-shadow:0 10px 24px #25334a20; }
+  .task-status-menu.is-open { display:grid; gap:2px; }
+  .task-status-option { width:100%; min-height:36px; padding:.5rem .65rem; border:0; border-radius:7px; background:transparent; color:#3e4756; font:inherit; font-size:.78rem; font-weight:500; text-align:left; cursor:pointer; transition:background-color .12s ease,color .12s ease; }
+  .task-status-option:hover,.task-status-option:focus-visible { outline:0; background:#f1f3f6; color:#263244; }
+  .task-status-option[aria-selected="true"] { background:#e9edf2; color:#263244; font-weight:700; }
+  .task-status-option[data-status="IN_PROGRESS"][aria-selected="true"] { background:#fbf5e7; color:#715a24; }
+  .task-status-option[data-status="DONE"][aria-selected="true"] { background:#e8f3ec; color:#285b40; }
   .deadline-overdue { color: #b42318; font-weight: 700; }
   .deadline-soon { color: #9a6700; font-weight: 700; }
   .deadline-done { color: #718078; }
@@ -85,20 +104,22 @@
   .task-actions a, .task-actions button { font-size:.85rem; }
   .task-actions-cell { position:relative; width:10%; text-align:center; }
   .task-table th:last-child { text-align:center; }
-  .task-row-actions { position:absolute; z-index:5; top:50%; right:50%; display:flex; align-items:center; gap:.25rem; padding:.25rem; border:1px solid #e7ebf2; border-radius:9px; background:#fff; box-shadow:0 8px 24px #28354d20; transform:translate(50%,-50%); }
+  .task-row-actions { display:inline-flex; align-items:center; gap:.1rem; padding:.25rem; border:1px solid #d6dbe3; border-radius:11px; background:#e8ebf0; }
+  .task-table .task-row-actions { position:absolute; z-index:5; top:50%; right:50%; transform:translate(50%,-50%); }
   .task-table .task-actions { gap:.4rem; margin-top:0; }
-  .task-table .task-action-link { display:inline-flex; align-items:center; padding:.2rem .38rem; border:1px solid #e3e8f1; border-radius:6px; background:#f8faff; color:#52627b; font-size:.68rem; font-weight:650; line-height:1.4; text-decoration:none; }
-  .task-table .task-action-link:hover { border-color:#cbd8f5; background:#eef3ff; color:#2859bd; text-decoration:none; }
-  .task-table .task-action-delete { border-color:#f0e1e1; background:#fffafa; color:#a65c62; }
-  .task-table .task-action-delete:hover { border-color:#e9c7ca; background:#fff0f1; color:#a8323b; }
-  .tasks-page .task-delete-dialog { width:min(420px,calc(100vw - 2rem)); margin:auto; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .task-row-actions .task-action-link { display:inline-flex; min-height:32px; align-items:center; justify-content:center; padding:.3rem .65rem; border:1px solid transparent; border-radius:8px; background:transparent; color:#465162; font-size:.72rem; font-weight:650; line-height:1.3; text-decoration:none; transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .task-row-actions .task-action-link:first-child { border-color:#d5dbe4; background:#fff; color:#202b3d; box-shadow:0 2px 5px #25334a20; }
+  .task-row-actions .task-action-link:first-child:hover { border-color:#c9d0db; background:#f8f9fb; color:#172438; }
+  .task-row-actions .task-action-link.task-action-delete { color:#465162; }
+  .task-row-actions .task-action-link.task-action-delete:hover { border-color:transparent; background:#dde2e9; color:#303744; }
+  .tasks-page .task-delete-dialog { width:min(504px,calc(100vw - 2rem)); margin:auto; padding:1.5rem; border:1px solid #e2e8f1; border-radius:20px; background:#fff; color:#303644; box-shadow:0 22px 60px #1c2b4526; }
   .tasks-page .task-delete-dialog::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
   .tasks-page .task-delete-heading { display:flex; align-items:flex-start; gap:.85rem; }
-  .tasks-page .task-delete-icon { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:12px; background:#fff1f2; color:#c44750; font-size:1.2rem; font-weight:750; }
-  .tasks-page .task-delete-heading h2 { margin:.1rem 0 .35rem; color:#283448; font-size:1rem; }
-  .tasks-page .task-delete-heading p { margin:0; color:#626e80; font-size:.83rem; line-height:1.5; }
-  .tasks-page .task-delete-actions { display:flex; justify-content:flex-end; gap:.55rem; margin-top:1.25rem; }
-  .tasks-page .task-delete-actions button { padding:.62rem .9rem; border:1px solid #e1e6ef; border-radius:8px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+  .tasks-page .task-delete-icon { display:grid; width:48px; height:48px; flex:0 0 48px; place-items:center; border-radius:14px; background:#fff1f2; color:#c44750; font-size:1.35rem; font-weight:750; }
+  .tasks-page .task-delete-heading h2 { margin:0 0 .35rem; color:#283448; font-size:1.05rem; line-height:1.35; }
+  .tasks-page .task-delete-heading p { margin:0; color:#626e80; font-size:.88rem; line-height:1.5; }
+  .tasks-page .task-delete-actions { display:flex; justify-content:flex-end; gap:.65rem; margin-top:1.4rem; }
+  .tasks-page .task-delete-actions button { min-height:44px; padding:.65rem 1rem; border:1px solid #e1e6ef; border-radius:9px; font:inherit; font-size:.84rem; font-weight:700; cursor:pointer; }
   .tasks-page .task-delete-cancel { background:#f6f8fc !important; color:#596579; }
   .tasks-page .task-delete-cancel:hover { background:#eef3ff !important; }
   .tasks-page .task-delete-confirm { border-color:#c44750 !important; background:#c44750 !important; color:#fff; }
@@ -125,15 +146,25 @@
   .task-card .activity-done { text-decoration: line-through; color: #718078; }
   .task-card-meta { display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
   .task-card-actions { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; padding-top:.75rem; border-top:1px solid #f0f2f6; }
+  .task-card-actions .task-row-actions { flex:0 0 auto; }
   .task-card-actions form { flex:1 1 145px; margin:0 0 0 auto; }
-  .task-card-actions .task-move-select { width:100%; min-width:0; padding:.45rem .55rem; border:1px solid #e2e7ef; border-radius:7px; background:#f8faff; color:#52627b; font-size:.75rem; }
-  .task-card-actions a { display:inline-flex; align-items:center; min-height:31px; padding:.35rem .6rem; border:1px solid #e2e7ef; border-radius:7px; color:#53627a; background:#fff; font-size:.75rem; text-decoration:none; }
-  .task-card-actions a:hover { border-color:#cbd8f5; background:#f6f8ff; color:#2859bd; }
-  .task-card-actions a:last-of-type { color:#a65c62; }
-  .task-card-actions a:last-of-type:hover { border-color:#e9c7ca; background:#fff6f6; color:#a8323b; }
   .board-column.drag-over { outline:2px dashed #2864e8; outline-offset:-4px; }
   .tasks-shell button,.tasks-shell .button-link { border-radius:8px; background:#2864e8; }
   .tasks-shell button:hover,.tasks-shell .button-link:hover { background:#1e54cb; }
+  .tasks-shell .task-status-trigger { border:1px solid #d6dce5; border-radius:10px; background:#fff; color:#354052; box-shadow:none; }
+  .tasks-shell .task-status-trigger:hover,.tasks-shell .task-status-control.is-open .task-status-trigger { border-color:#bfc7d2; background:#fafbfc; color:#354052; }
+  .tasks-shell .task-status-trigger.status-not-started { border-color:#d6dce5; background:#f1f3f6; color:#465162; }
+  .tasks-shell .task-status-trigger.status-in-progress { border-color:#e7d7ad; background:#fbf5e7; color:#715a24; }
+  .tasks-shell .task-status-trigger.status-done { border-color:#c5dfd0; background:#e8f3ec; color:#285b40; }
+  .tasks-shell .task-status-menu { border:1px solid #dce1e8; border-radius:10px; background:#fff; }
+  .tasks-shell .task-status-option { border:0; border-radius:7px; background:transparent; color:#3e4756; box-shadow:none; }
+  .tasks-shell .task-status-option:hover,.tasks-shell .task-status-option:focus-visible { background:#f1f3f6; color:#263244; }
+  .tasks-shell .task-status-option[aria-selected="true"] { background:#e9edf2; color:#263244; }
+  .tasks-shell .task-status-option[data-status="IN_PROGRESS"][aria-selected="true"] { background:#fbf5e7; color:#715a24; }
+  .tasks-shell .task-status-option[data-status="DONE"][aria-selected="true"] { background:#e8f3ec; color:#285b40; }
+  .tasks-shell .quick-add-fields > button,.tasks-shell .empty-state .button-link { border:1px solid #cfd6e0; border-radius:10px; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .tasks-shell .quick-add-fields > button:hover,.tasks-shell .empty-state .button-link:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
+  .tasks-shell .quick-add-fields > button:focus-visible,.tasks-shell .empty-state .button-link:focus-visible { outline:3px solid #73809655; outline-offset:3px; }
   .tasks-shell .task-datetime-trigger { width:100%; min-width:0; height:44px; padding:.62rem .7rem; border:1px solid #dce4f1; border-radius:9px; background:#fff; color:#343b49; font:inherit; font-size:.84rem; font-weight:400; text-align:left; }
   .tasks-shell .task-datetime-trigger:hover { border-color:#cdd3dc; background:#fff; color:#343b49; }
   .tasks-shell .side-nav a { color:#606977; }
@@ -229,13 +260,15 @@
             <div class="board-cards">
               {% for task in tasks %}
                 {% if task.status == status_value %}
-                  <article class="task-card" draggable="true" data-task-id="{{ task.pk }}" data-status="{{ task.status }}" data-status-url="{% url 'tasks:set_status' task.pk %}">
+                  <article class="task-card" data-search="{{ task.course }} {{ task.title }}" draggable="true" data-task-id="{{ task.pk }}" data-status="{{ task.status }}" data-status-url="{% url 'tasks:set_status' task.pk %}">
                     <div class="task-card-meta"><span class="task-course" style="--course-hue:{{ task.course_hue }}">{{ task.course }}</span></div>
                     <h3 class="{% if task.status == 'DONE' %}activity-done{% endif %}">{{ task.title }}</h3>
                     <p class="muted">{{ task.due_date|date:"M j, Y, g:i A" }}</p>
                     <div class="task-card-actions">
-                      <a href="{% url 'tasks:edit' task.pk %}?next={{ current_url|urlencode }}">Edit</a>
-                      <a href="{% url 'tasks:delete_confirm' task.pk %}?next={{ current_url|urlencode }}" data-task-delete-trigger data-delete-url="{% url 'tasks:delete' task.pk %}" data-delete-next="{{ current_url }}" data-task-title="{{ task.title }}" data-task-course="{{ task.course }}">Delete</a>
+                      <div class="task-row-actions" role="group" aria-label="Actions for {{ task.title }}">
+                        <a class="task-action-link" href="{% url 'tasks:edit' task.pk %}?next={{ current_url|urlencode }}">Edit</a>
+                        <a class="task-action-link task-action-delete" href="{% url 'tasks:delete_confirm' task.pk %}?next={{ current_url|urlencode }}" data-task-delete-trigger data-delete-url="{% url 'tasks:delete' task.pk %}" data-delete-next="{{ current_url }}" data-task-title="{{ task.title }}" data-task-course="{{ task.course }}">Delete</a>
+                      </div>
                       <form method="post" action="{% url 'tasks:set_status' task.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ current_url }}"><select class="task-move-select" name="status" aria-label="Move {{ task.title }} to another status" onchange="this.form.submit()">{% for target,label in status_columns %}<option value="{{ target }}"{% if target == task.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
                     </div>
                   </article>
@@ -272,7 +305,7 @@
               card.dataset.status = result.status;
               card.querySelector("h3").classList.toggle("activity-done", result.status === "DONE");
               const moveSelect = card.querySelector(".task-move-select");
-              if (moveSelect) moveSelect.value = result.status;
+              if (moveSelect) { moveSelect.value = result.status; moveSelect._refreshStatusUI?.(); }
               column.querySelector(".board-cards").appendChild(card);
               draggedCard = null;
             });
@@ -298,6 +331,123 @@
       </div>
     </form>
   </dialog>
+  <script>
+    (() => {
+      const statusClass = (value) => ({ NOT_STARTED: 'status-not-started', IN_PROGRESS: 'status-in-progress', DONE: 'status-done' }[value] || '');
+      const positionMenu = (control) => {
+        const trigger = control.querySelector('.task-status-trigger');
+        const menu = control._statusMenu;
+        const rect = trigger.getBoundingClientRect();
+        menu.style.width = `${Math.max(rect.width, 180)}px`;
+        const menuHeight = menu.offsetHeight;
+        const top = rect.bottom + menuHeight + 8 <= window.innerHeight ? rect.bottom + 5 : Math.max(8, rect.top - menuHeight - 5);
+        const left = Math.min(Math.max(8, rect.left), window.innerWidth - menu.offsetWidth - 8);
+        menu.style.top = `${top}px`;
+        menu.style.left = `${left}px`;
+      };
+      const closeMenus = (except) => document.querySelectorAll('.task-status-control.is-open').forEach((control) => {
+        if (control !== except) {
+          control.classList.remove('is-open');
+          control.querySelector('.task-status-trigger')?.setAttribute('aria-expanded', 'false');
+          control._statusMenu?.classList.remove('is-open');
+        }
+      });
+      document.querySelectorAll('.status-select,.task-move-select').forEach((select) => {
+        const control = document.createElement('div');
+        control.className = 'task-status-control';
+        select.parentNode.insertBefore(control, select);
+        control.appendChild(select);
+        select.classList.add('task-status-native');
+        select.tabIndex = -1;
+        select.setAttribute('aria-hidden', 'true');
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'task-status-trigger';
+        trigger.setAttribute('role', 'combobox');
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-label', select.getAttribute('aria-label') || 'Change task status');
+        const value = document.createElement('span');
+        trigger.append(value);
+        const menu = document.createElement('div');
+        menu.className = 'task-status-menu';
+        menu.setAttribute('role', 'listbox');
+        menu.setAttribute('aria-label', 'Task status');
+        control.append(trigger);
+        menu._statusControl = control;
+        control._statusMenu = menu;
+        document.body.append(menu);
+
+        const refresh = () => {
+          const selected = select.options[select.selectedIndex];
+          value.textContent = selected?.textContent.trim() || 'Choose status';
+          trigger.classList.remove('status-not-started', 'status-in-progress', 'status-done');
+          const cls = statusClass(select.value);
+          if (cls) trigger.classList.add(cls);
+          menu.querySelectorAll('.task-status-option').forEach((option) => option.setAttribute('aria-selected', String(option.dataset.status === select.value)));
+        };
+        select._refreshStatusUI = refresh;
+
+        [...select.options].forEach((option) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'task-status-option';
+          item.setAttribute('role', 'option');
+          item.dataset.status = option.value;
+          item.textContent = option.textContent.trim();
+          item.addEventListener('click', () => {
+            select.value = option.value;
+            refresh();
+            control.classList.remove('is-open');
+            menu.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            trigger.focus();
+          });
+          menu.appendChild(item);
+        });
+        trigger.addEventListener('click', () => {
+          const opening = !control.classList.contains('is-open');
+          closeMenus(control);
+          control.classList.toggle('is-open', opening);
+          trigger.setAttribute('aria-expanded', String(opening));
+          menu.classList.toggle('is-open', opening);
+          if (opening) {
+            positionMenu(control);
+            menu.querySelector('[aria-selected="true"]')?.focus();
+          }
+        });
+        trigger.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            control.classList.remove('is-open');
+            menu.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+          } else if (event.key === 'ArrowDown' && !control.classList.contains('is-open')) {
+            event.preventDefault();
+            trigger.click();
+          }
+        });
+        menu.addEventListener('keydown', (event) => {
+          const options = [...menu.querySelectorAll('.task-status-option')];
+          const index = options.indexOf(document.activeElement);
+          if (event.key === 'Escape') { control.classList.remove('is-open'); menu.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); trigger.focus(); }
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); options[(index + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length]?.focus(); }
+          if (event.key === 'Home') { event.preventDefault(); options[0]?.focus(); }
+          if (event.key === 'End') { event.preventDefault(); options.at(-1)?.focus(); }
+        });
+        refresh();
+      });
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('.task-status-control,.task-status-menu')) closeMenus();
+      });
+      window.addEventListener('resize', () => document.querySelectorAll('.task-status-control.is-open').forEach(positionMenu));
+      window.addEventListener('scroll', () => document.querySelectorAll('.task-status-control.is-open').forEach(positionMenu), true);
+      document.addEventListener('change', (event) => {
+        if (event.target.matches('.status-select,.task-move-select')) event.target._refreshStatusUI?.();
+      });
+    })();
+  </script>
   <script>
     (() => {
       const dialog = document.querySelector('.task-delete-dialog');

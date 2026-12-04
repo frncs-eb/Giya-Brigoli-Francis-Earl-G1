@@ -4,9 +4,8 @@
   body:has(.tasks-shell) { overflow:hidden; background:#f4f6fb; color:#282d38; }
   body:has(.tasks-shell) > header { display:none; }
   .tasks-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; height:100vh; min-height:100vh; overflow:hidden; display:grid; grid-template-columns:280px minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
-  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:2.35rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
+  .dash-sidebar { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:1.75rem; padding:1rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid #e9edf4; }
   .dash-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; text-decoration:none; letter-spacing:-.03em; }
-  .brand-mark { display:grid; width:38px; height:38px; place-items:center; border-radius:12px; background:#eaf0ff; color:#2864e8; }
   .side-group-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
   .side-nav { display:grid; gap:.85rem; }
   .mobile-nav { display:none; }
@@ -80,11 +79,13 @@
   .task-datetime-panel .task-calendar-days button.is-outside-month { color:#aab1bb; }
   .task-datetime-panel .task-calendar-days button.is-today { box-shadow:inset 0 0 0 1px #cbd1da; }
   .task-datetime-panel .task-calendar-days button.is-selected { background:#3d4654; color:#fff; }
-  .task-time-picker { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:.65rem; padding:.65rem 0; border-top:1px solid #edf0f3; }
-  .task-time-label { color:#667183; font-size:.75rem; font-weight:650; }
-  .task-time-fields { display:flex; align-items:center; gap:.3rem; }
-  .task-time-fields select { min-width:0; padding:.4rem .45rem; border:1px solid #e1e5eb; border-radius:7px; background:#fff; color:#3e4756; font:inherit; font-size:.76rem; }
-  .task-time-fields select:focus { outline:2px solid #34415820; border-color:#aab2bf; }
+  .task-time-picker { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:.65rem; padding:.75rem 0; border-top:1px solid #edf0f3; }
+  .task-time-label { color:#596579; font-size:.82rem; font-weight:650; }
+  .task-time-fields { display:flex; align-items:center; gap:.4rem; }
+  .task-time-fields select { width:70px; min-width:0; min-height:46px; padding:.45rem .6rem; border:1px solid #d7dfeb; border-radius:10px; background:linear-gradient(135deg,#fff,#fbfcff); color:#303b4c; font:inherit; font-size:.84rem; }
+  .task-time-fields select[data-time-minute],.task-time-fields select[data-end-time-minute] { width:74px; }
+  .task-time-fields select[data-time-period],.task-time-fields select[data-end-time-period] { width:78px; }
+  .task-time-fields select:focus { outline:0; border-color:#9eafd0; box-shadow:0 0 0 3px #647ba21c; }
   .task-time-fields [data-time-period] { margin-left:.15rem; }
   .task-datetime-actions { display:flex; align-items:center; gap:.4rem; padding-top:.55rem; border-top:1px solid #edf0f3; }
   .task-datetime-actions span { flex:1; color:#929aa6; font-size:.66rem; white-space:nowrap; }
@@ -93,7 +94,7 @@
   .task-datetime-panel .task-datetime-actions .task-datetime-clear { margin-right:auto; border-color:transparent; color:#7c8592; }
   .task-datetime-panel .task-datetime-actions .task-datetime-apply { border-color:#3d4654; background:#3d4654; color:#fff; }
   .task-datetime-panel .task-datetime-actions .task-datetime-apply:hover { background:#303846; }
-  .clinical-datetime-panel { position:fixed; inset:50% auto auto 50%; width:min(420px,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); margin:0; overflow-y:auto; scrollbar-gutter:stable; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; transform:translate(-50%,-50%); }
+  .clinical-datetime-panel { position:fixed; inset:50% auto auto 50%; width:min(420px,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); margin:0; overflow:visible; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; transform:translate(-50%,-50%); }
   .clinical-datetime-panel::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
   .clinical-datetime-panel .task-calendar-header { grid-template-columns:34px 1fr 34px; margin-bottom:.55rem; }
   .clinical-datetime-panel .task-calendar-header strong { color:#283448; font-size:.95rem; }
@@ -106,14 +107,15 @@
   .clinical-datetime-panel .task-time-picker { gap:.75rem; margin-top:.75rem; padding:.75rem 0; }
   .clinical-datetime-panel .task-time-label { color:#596579; font-size:.82rem; }
   .clinical-datetime-panel .task-time-fields { gap:.35rem; }
-  .clinical-datetime-panel .task-time-fields select { min-height:38px; padding:.4rem .5rem; border-radius:8px; font-size:.82rem; }
+  .clinical-datetime-panel .task-time-fields select { min-height:46px; padding:.45rem .6rem; border-radius:10px; font-size:.84rem; }
   .clinical-datetime-panel .task-datetime-actions { gap:.5rem; padding-top:.7rem; }
   .clinical-datetime-panel .task-datetime-actions span { font-size:.72rem; }
   .clinical-datetime-panel .task-datetime-actions button { min-height:38px; padding:.5rem .75rem; border-color:#e1e6ef; border-radius:8px; background:#f6f8fc; color:#596579; font-size:.8rem; font-weight:700; }
   .clinical-datetime-panel .task-datetime-actions button:hover { background:#eef3ff; }
   .clinical-datetime-panel .task-datetime-actions .task-datetime-clear { border-color:transparent; background:transparent; color:#7c8592; }
-  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply { border-color:#2864e8; background:#2864e8; color:#fff; }
-  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply:hover { background:#1e54cb; }
+  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply { border-color:#cfd6e0; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
+  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; }
+  @media(max-width:440px) { .task-time-picker { align-items:flex-start; flex-direction:column; gap:.5rem; } .task-time-fields { width:100%; } .task-time-fields select,.task-time-fields select[data-time-minute],.task-time-fields select[data-end-time-minute],.task-time-fields select[data-time-period],.task-time-fields select[data-end-time-period] { width:auto; flex:1 1 0; } }
   .clinical-datetime-picker .task-datetime-error { margin:.4rem 0 0; color:#bd414b; font-size:.78rem; }
   .clinical-datetime-picker .task-datetime-error[hidden] { display:none; }
   .task-datetime-error { margin:.3rem 0 0; color:#b54747; font-size:.74rem; }
@@ -128,21 +130,21 @@
 </style>
 <div class="tasks-shell">
   <aside class="dash-sidebar" aria-label="Dashboard navigation">
-    <a class="dash-brand" href="{% url 'dashboard:home' %}"><span class="brand-mark">G</span> Giya</a>
+    <a class="dash-brand giya-brand" href="{% url 'dashboard:home' %}">{% include "components/_giya_brand_icon.html" %}Giya</a>
     <div class="side-nav-wrap"><p class="side-group-title">Workspace</p><nav class="side-nav" aria-label="Workspace">
-      <a href="{% url 'dashboard:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span> Overview</a>
-      <a href="{% url 'budget:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M7 6V4h10v2"/><circle cx="16.5" cy="15" r="1"/></svg></span> Budget</a>
-      <a href="{% url 'schedule:calendar' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span> Schedule</a>
-      <a href="{% url 'clinical:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Z"/><path d="M12 8v8M8 12h8"/></svg></span> Clinical log</a>
-      <a class="active" href="{% url 'tasks:home' %}"><span class="side-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16.5 9"/></svg></span> Tasks</a>
+      <a href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
+      <a href="{% url 'schedule:calendar' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
+      <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
+      <a class="active" href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+      <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
     </nav></div>
     <div class="side-nav-wrap mobile-nav"><p class="side-group-title">Workspace</p><nav class="side-nav" aria-label="Mobile workspace">
-      <a href="{% url 'dashboard:home' %}">Overview</a><a href="{% url 'budget:home' %}">Budget</a><a href="{% url 'schedule:calendar' %}">Schedule</a><a href="{% url 'clinical:home' %}">Clinical log</a><a class="active" href="{% url 'tasks:home' %}">Tasks</a>
+      <a href="{% url 'dashboard:home' %}">Overview</a><a href="{% url 'schedule:calendar' %}">Schedule</a><a href="{% url 'clinical:home' %}">Clinical Cases</a><a class="active" href="{% url 'tasks:home' %}">Tasks</a><a href="{% url 'budget:home' %}">Budget</a>
     </nav></div>
   </aside>
   <div class="tasks-content">
     <div class="dash-topbar">
-      <form class="tasks-search" action="{% url 'tasks:home' %}" method="get"><span aria-hidden="true">&#8981;</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search your tasks..." aria-label="Search tasks"></form>
+      <form class="tasks-search" action="{% url 'tasks:home' %}" method="get"><span aria-hidden="true">&#8981;</span><input data-live-search="tasks" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search your tasks..." aria-label="Search tasks"></form>
       <span class="topbar-spacer"></span>
       {% include "notifications/_popover.html" %}
       <details class="account-menu"><summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
@@ -286,6 +288,7 @@
       const value = String(minute).padStart(2, "0");
       minuteSelect.add(new Option(value, value));
     }
+    window.initGiyaTimeControls(picker);
 
     const parseValue = (value) => {
       if (!value) return null;
@@ -325,6 +328,7 @@
       hourSelect.value = String(hour % 12 || 12);
       minuteSelect.value = String(draftDate.getMinutes()).padStart(2, "0");
       periodSelect.value = hour >= 12 ? "PM" : "AM";
+      [hourSelect, minuteSelect, periodSelect].forEach((select) => select.dispatchEvent(new Event("change", { bubbles: true })));
     };
     const updateDraftTime = () => {
       let hour = Number(hourSelect.value) % 12;
@@ -383,7 +387,7 @@
     };
     const openPicker = () => {
       draftDate = parseValue(valueInput.value) || getManilaDate();
-      if (!valueInput.value) draftDate.setHours(23, 59, 0, 0);
+      if (!valueInput.value) draftDate.setHours(0, 0, 0, 0);
       visibleMonth = new Date(draftDate.getFullYear(), draftDate.getMonth(), 1);
       syncTimeControls();
       renderCalendar();

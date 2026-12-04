@@ -45,7 +45,7 @@ def home(request):
             'used_percent': used_percent,
             'recent_spending': allowance.expenses.select_related(
                 'category',
-            ).order_by('-expense_date', '-created_at')[:3],
+            ).order_by('-expense_date', '-created_at'),
         })
     return render(request, 'budget/home.html', {'allowance_summaries': summaries})
 

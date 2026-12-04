@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.db.models import Case, IntegerField, Value, When
 
 from .models import BudgetAllowance, Expense
 
@@ -35,6 +36,9 @@ class BudgetAllowanceForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.user = user
         self.instance.user = user
+        self.fields['period_type'].choices = [('', 'Choose period')] + [
+            choice for choice in self.fields['period_type'].choices if choice[0]
+        ]
 
     def save(self, commit=True):
         allowance = super().save(commit=False)
@@ -71,6 +75,12 @@ class ExpenseForm(forms.ModelForm):
             user=user,
         ).order_by('-start_date', '-created_at')
         self.fields['allowance'].label_from_instance = self.allowance_label
+        self.fields['allowance'].empty_label = 'Choose allowance'
+        self.fields['category'].empty_label = 'Choose category'
+        self.fields['category'].queryset = self.fields['category'].queryset.order_by(
+            Case(When(name='Others', then=Value(1)), default=Value(0), output_field=IntegerField()),
+            'name',
+        )
 
     @staticmethod
     def allowance_label(allowance):

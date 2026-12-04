@@ -133,14 +133,31 @@ class BudgetReminderTests(TestCase):
 class ScheduleReminderTests(TestCase):
     def test_upcoming_and_started_classes(self):
         from schedule.models import ClassSchedule
-        user=get_user_model().objects.create_user(username='schedule-test')
-        now=timezone.localtime(); lead=now+timedelta(minutes=30); started=now-timedelta(minutes=5)
-        ClassSchedule.objects.create(user=user,subject_name='Soon',day_of_week=now.isoweekday(),start_time=lead.time().replace(second=0,microsecond=0),end_time=(lead+timedelta(hours=1)).time().replace(second=0,microsecond=0))
-        ClassSchedule.objects.create(user=user,subject_name='Started',day_of_week=now.isoweekday(),start_time=started.time().replace(second=0,microsecond=0),end_time=(now+timedelta(hours=1)).time().replace(second=0,microsecond=0))
-        generate_for_user(user,now)
-        rows=Notification.objects.filter(user=user,category='SCHEDULE')
-        self.assertEqual(rows.count(),1)
-        self.assertIn('Soon',rows.first().title)
+        user = get_user_model().objects.create_user(username='schedule-test')
+        now = timezone.make_aware(
+            timezone.datetime(2026, 12, 1, 9, 5),
+            timezone.get_current_timezone(),
+        )
+        lead = now + timedelta(minutes=30)
+        started = now - timedelta(minutes=5)
+        ClassSchedule.objects.create(
+            user=user,
+            subject_name='Soon',
+            day_of_week=now.isoweekday(),
+            start_time=lead.time().replace(second=0, microsecond=0),
+            end_time=(lead + timedelta(hours=1)).time().replace(second=0, microsecond=0),
+        )
+        ClassSchedule.objects.create(
+            user=user,
+            subject_name='Started',
+            day_of_week=now.isoweekday(),
+            start_time=started.time().replace(second=0, microsecond=0),
+            end_time=(now + timedelta(hours=1)).time().replace(second=0, microsecond=0),
+        )
+        generate_for_user(user, now)
+        rows = Notification.objects.filter(user=user, category='SCHEDULE')
+        self.assertEqual(rows.count(), 1)
+        self.assertIn('Soon', rows.first().title)
 
 @skipUnless(apps.is_installed('clinical'), 'clinical app is not installed')
 class ClinicalReminderTests(TestCase):
