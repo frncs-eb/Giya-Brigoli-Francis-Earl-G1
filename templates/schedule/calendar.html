@@ -31,7 +31,7 @@
  .schedule-user {display:flex;align-items:center;gap:.55rem;color:#292e39;font-size:.78rem;font-weight:650}.schedule-avatar {display:grid;width:32px;height:32px;place-items:center;border-radius:50%;background:linear-gradient(135deg,#d6e4ff,#f7dce8);color:#3656a2;font-weight:750}
  .schedule-mobile-logout {display:none;padding:.45rem .62rem;background:#fff7f6;color:#c34747;font-size:.73rem}
  .schedule-shell main.schedule-main {width:min(100% - 2.4rem,1280px);max-width:none;margin:1.35rem auto 3rem}
- .schedule-main .sched-head h1 {color:#292e39;font-size:1.7rem;letter-spacing:-.04em}.schedule-main .sched-head>button,.schedule-main .new-class {border-radius:8px;background:#2864e8;color:#fff}
+ .schedule-main .sched-head h1 {color:#292e39;font-size:1.7rem;letter-spacing:-.04em}.schedule-main .sched-heading-copy p { margin:.25rem 0 0; color:#858d9b; font-size:.9rem; }.schedule-main .sched-head>button,.schedule-main .new-class {border-radius:8px;background:#2864e8;color:#fff}
  .schedule-main .toolbar,.schedule-main .calendar-shell {border-color:#e9edf4;border-radius:13px;box-shadow:0 4px 16px #34426308}
  .schedule-main .toolbar {padding:.8rem 1rem;background:rgba(255,255,255,.94)}.schedule-main .toggle {border-color:#e9edf4;border-radius:8px}.schedule-main .toggle a {color:#586171}.schedule-main .toggle .selected {background:#2864e8;color:#fff}
  .schedule-main .button-link {border-radius:7px;background:#eef3ff;color:#315fbd}.schedule-main .button-link:hover {background:#dfe9ff}
@@ -200,7 +200,7 @@
 <div class="schedule-shell">
 {% include "schedule/_navigation.html" %}
 <main class="schedule-main">
-  <div class="sched-head"><h1>Schedule</h1><div class="toolbar-actions"><button type="button" class="new-class" data-day="{{ current.isoweekday }}">+ New class</button>{% if class_count %}<button type="submit" class="danger" form="drop-all-form">Drop All Classes</button>{% endif %}</div></div>
+  <div class="sched-head"><div class="sched-heading-copy"><h1>Schedule</h1><p>Plan your classes and keep track of the week ahead.</p></div><div class="toolbar-actions"><button type="button" class="new-class" data-day="{{ current.isoweekday }}">+ New class</button>{% if class_count %}<button type="submit" class="danger" form="drop-all-form">Drop All Classes</button>{% endif %}</div></div>
   {% if class_count %}<form method="post" id="drop-all-form" data-schedule-delete-form data-drop-all action="{% url 'schedule:class_drop_all' %}">{% csrf_token %}<input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="date" value="{{ current|date:'Y-m-d' }}"></form>{% endif %}
   <section class="schedule-summary" aria-label="Schedule overview">
     <article class="schedule-summary-next">

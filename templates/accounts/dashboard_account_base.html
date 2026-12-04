@@ -48,10 +48,11 @@
   .profile-heading h1 { margin:.3rem 0 .25rem; color:#292e39; font-size:clamp(1.6rem,3vw,2rem); letter-spacing:-.045em; }
   .profile-heading p { margin:0; color:#7b8392; font-size:.84rem; }
   .profile-layout { display:grid; grid-template-columns:minmax(0,1fr); max-width:860px; margin:0 auto; }
-  .profile-form-card { min-width:0; padding:1.35rem; border:1px solid #e9edf4; border-radius:13px; background:rgba(255,255,255,.96); box-shadow:0 4px 16px #34426308; }
+  .profile-form-card { min-width:0; padding:1.5rem; border:1px solid #e3e8f1; border-radius:16px; background:#fff; box-shadow:0 8px 24px #3442630b; }
   .profile-card-heading { display:flex; align-items:center; gap:.75rem; margin-bottom:1.15rem; }
   .profile-card-icon { display:grid; width:38px; height:38px; flex:0 0 38px; place-items:center; border-radius:11px; background:#eaf1ff; color:#356add; }
   .profile-card-icon svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .profile-card-avatar { display:grid; width:44px; height:44px; flex:0 0 44px; place-items:center; border:3px solid #eef3ff; border-radius:50%; background:#2864e8; color:#fff; font-size:1rem; font-weight:700; letter-spacing:.01em; box-shadow:0 2px 6px #2864e822; }
   .profile-card-heading h2 { margin:0; color:#303644; font-size:.98rem; }
   .profile-card-heading p { margin:.2rem 0 0; color:#87909e; font-size:.74rem; }
   .profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem .9rem; }
@@ -62,6 +63,14 @@
   .profile-fields .errorlist,.profile-form-errors { margin:.35rem 0 0; padding-left:1rem; color:#c44750; font-size:.74rem; }
   .profile-fields .helptext { display:block; margin:.4rem 0 0; color:#7b8392; font-size:.72rem; line-height:1.45; }
   .profile-fields .helptext ul { margin:.25rem 0 0; padding-left:1rem; }
+  .password-form-card .profile-card-heading { margin-bottom:1.35rem; }
+  .password-form-card .profile-fields { gap:1.05rem; }
+  .password-form-card .profile-fields .helptext.password-guidance { margin:.65rem 0 .1rem; padding:.75rem .9rem; border:1px solid #e5eaf2; border-radius:10px; background:#f7f9fc; color:#626e80; font-size:.76rem; }
+  .password-form-card .password-guidance > strong { display:block; margin-bottom:.3rem; color:#3d4859; font-size:.76rem; font-weight:700; }
+  .password-form-card .password-guidance ul { display:grid; gap:.18rem; margin:.3rem 0 0; padding-left:1.05rem; }
+  .password-form-card .password-guidance li { padding-left:.1rem; line-height:1.4; }
+  .password-form-card .profile-fields .profile-field:last-child > .helptext { margin-top:.5rem; color:#69768b; }
+  .password-form-card .profile-form-actions { margin-top:1.4rem; }
   .profile-fields.password-fields { grid-template-columns:1fr; }
   .password-input { position:relative; }
   .profile-fields .password-input input { padding-right:3rem; }

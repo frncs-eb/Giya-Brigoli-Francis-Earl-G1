@@ -4,15 +4,17 @@
 {% block title %}Delete expense | Giya{% endblock %}
 
 {% block budget_content %}
-<main>
-  <section class="card">
+<main class="confirmation-page">
+  <section class="card confirmation-card">
+    <div class="confirmation-heading"><span class="confirmation-icon" aria-hidden="true">!</span><div>
     <h1>Delete expense?</h1>
     <p>Delete <strong>{{ expense.item_name }}</strong> ({{ expense.amount|money }})?</p>
-    <form method="post">
+    </div></div>
+    <form class="confirmation-actions" method="post">
       {% csrf_token %}
-      <button class="submit" type="submit">Confirm delete</button>
+      <a href="{% url 'budget:allowance_detail' expense.allowance_id %}">Cancel</a>
+      <button class="submit confirmation-confirm" type="submit">Delete expense</button>
     </form>
-    <p><a href="{% url 'budget:allowance_detail' expense.allowance_id %}">Cancel</a></p>
   </section>
 </main>
 {% endblock %}

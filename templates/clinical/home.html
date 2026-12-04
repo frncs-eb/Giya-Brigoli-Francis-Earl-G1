@@ -38,7 +38,7 @@
             <div class="clinical-field{% if field.name == 'gravida' or field.name == 'term_count' or field.name == 'preterm_count' or field.name == 'abortion_count' or field.name == 'living_count' or field.name == 'multiple_count' %} clinical-obstetric-field{% endif %}"{% if field.name == 'gravida' or field.name == 'term_count' or field.name == 'preterm_count' or field.name == 'abortion_count' or field.name == 'living_count' or field.name == 'multiple_count' %} data-obstetric-field hidden{% endif %}{% if field.name == 'area_details' %} data-other-area-field hidden{% endif %}{% if field.name == 'end_time' or field.name == 'operation_type' or field.name == 'operation_type_details' or field.name == 'procedure_role' %} data-or-field hidden{% endif %}{% if field.name == 'operation_type_details' %} data-operation-type-details-field hidden{% endif %}{% if field.name == 'role_details' %} data-role-details-field hidden{% endif %}{% if field.name == 'procedure_details' %} data-procedure-field hidden{% endif %}>
               <label for="{{ field.id_for_label }}">{{ field.label }}</label>
               {{ field }}
-              {% if field.name == 'patient_initials' %}<p class="clinical-field-hint">{% if is_edit %}Leave blank to keep the saved initials.{% else %}Only the patient's initials will be saved.{% endif %}</p>{% endif %}
+              {% if field.name == 'patient_initials' %}<p class="clinical-field-hint">Only the patient's initials will be shown in the clinical log.</p>{% endif %}
               {% for error in field.errors %}<p class="clinical-field-errors">{{ error }}</p>{% endfor %}
             </div>
           {% endif %}

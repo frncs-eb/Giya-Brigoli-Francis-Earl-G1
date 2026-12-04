@@ -44,11 +44,13 @@
   .budget-account-menu .budget-logout { margin-top:.45rem; color:#e4415e; }
   .budget-account-menu .budget-logout svg { color:#e4415e; }
   .budget-scroll-area { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; }
-  .budget-page { width:min(100% - 2.4rem,1160px); margin:1.5rem auto 3rem; }
+  .budget-page { width:min(100% - 2.4rem,1230px); margin:1.35rem auto 3rem; }
   .budget-page > main { width:100%; margin:0 auto; }
   .budget-page .budget-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
   .budget-page > main > .budget-head { margin-bottom:1.25rem; }
   .budget-page h1 { color:#303644; font-size:1.55rem; letter-spacing:-.03em; }
+  .budget-page .budget-heading-copy h1 { margin:.1rem 0 .35rem; font-size:1.65rem; }
+  .budget-page .budget-heading-copy p { margin:.2rem 0 0; color:#858d9b; font-size:.9rem; }
   .budget-page .budget-back { margin:0 0 .9rem; }
   .budget-page .budget-back a { display:inline-flex; align-items:center; gap:.45rem; color:#5e6b80; font-size:.85rem; font-weight:600; text-decoration:none; }
   .budget-page .budget-back a:hover { color:#2864e8; }
@@ -60,14 +62,14 @@
   .budget-page .budget-action-delete { border-color:transparent; background:transparent; color:#465162; box-shadow:none; transition:transform .15s ease,background-color .15s ease,color .15s ease; }
   .budget-page .budget-action-delete:hover { border-color:transparent; background:#dce1e8; color:#303744; transform:translateY(-1px); box-shadow:none; }
   .budget-page .budget-action-edit:focus-visible,.budget-page .budget-action-delete:focus-visible { outline:3px solid #73809655; outline-offset:2px; }
-  .budget-page .budget-delete-dialog { width:min(420px,calc(100vw - 2rem)); margin:auto; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; }
+  .budget-page .budget-delete-dialog { width:min(504px,calc(100vw - 2rem)); margin:auto; padding:1.5rem; border:1px solid #e2e8f1; border-radius:20px; background:#fff; color:#303644; box-shadow:0 22px 60px #1c2b4526; }
   .budget-page .budget-delete-dialog::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
   .budget-page .budget-delete-heading { display:flex; align-items:flex-start; gap:.85rem; }
-  .budget-page .budget-delete-icon { display:grid; width:40px; height:40px; flex:0 0 40px; place-items:center; border-radius:12px; background:#fff1f2; color:#c44750; font-size:1.2rem; font-weight:750; }
-  .budget-page .budget-delete-heading h2 { margin:.1rem 0 .35rem; color:#283448; font-size:1rem; }
-  .budget-page .budget-delete-heading p { margin:0; color:#626e80; font-size:.83rem; line-height:1.5; }
-  .budget-page .budget-delete-actions { display:flex; justify-content:flex-end; gap:.55rem; margin-top:1.25rem; }
-  .budget-page .budget-delete-actions button { padding:.62rem .9rem; border:1px solid #e1e6ef; border-radius:8px; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+  .budget-page .budget-delete-icon { display:grid; width:48px; height:48px; flex:0 0 48px; place-items:center; border-radius:14px; background:#fff1f2; color:#c44750; font-size:1.35rem; font-weight:750; }
+  .budget-page .budget-delete-heading h2 { margin:0 0 .35rem; color:#283448; font-size:1.05rem; line-height:1.35; }
+  .budget-page .budget-delete-heading p { margin:0; color:#626e80; font-size:.88rem; line-height:1.5; }
+  .budget-page .budget-delete-actions { display:flex; justify-content:flex-end; gap:.65rem; margin-top:1.4rem; }
+  .budget-page .budget-delete-actions button { min-height:44px; padding:.65rem 1rem; border:1px solid #e1e6ef; border-radius:9px; font:inherit; font-size:.84rem; font-weight:700; cursor:pointer; }
   .budget-page .budget-delete-cancel { background:#f6f8fc; color:#596579; }
   .budget-page .budget-delete-cancel:hover { background:#eef3ff; }
   .budget-page .budget-delete-confirm { border-color:#c44750; background:#c44750; color:#fff; }
@@ -95,6 +97,17 @@
   .budget-page .budget-form-field label { display:block; margin:0 0 .4rem; color:#414958; font-size:.82rem; font-weight:650; }
   .budget-page .budget-form-field input,.budget-page .budget-form-field select { display:block; width:100%; min-height:46px; padding:.72rem .82rem; border:1px solid #dce3ef; border-radius:9px; background:#fff; color:#303644; font:inherit; font-size:.9rem; }
   .budget-page .budget-form-field input:focus,.budget-page .budget-form-field select:focus { border-color:#7da2f4; outline:0; box-shadow:0 0 0 3px #2864e81c; }
+  .budget-page .budget-choice-field { position:relative; }
+  .budget-page .budget-choice-field select { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+  .budget-page .budget-choice-trigger { display:flex; width:100%; min-height:46px; align-items:center; justify-content:space-between; gap:.6rem; padding:.72rem .82rem; border:1px solid #dce3ef; border-radius:9px; background:#fff; color:#303644; font:inherit; font-size:.9rem; text-align:left; cursor:pointer; transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease; }
+  .budget-page .budget-choice-trigger:hover,.budget-page .budget-choice-trigger[aria-expanded="true"] { border-color:#cbd3df; background:#fafbfc; }
+  .budget-page .budget-choice-trigger:focus-visible { outline:0; border-color:#aab2bf; box-shadow:0 0 0 3px #34405418; }
+  .budget-page .budget-choice-trigger i { width:8px; height:8px; flex:0 0 8px; transform:translateY(-2px) rotate(45deg); border-right:1.5px solid #657185; border-bottom:1.5px solid #657185; }
+  .budget-choice-menu { position:fixed; z-index:1200; display:none; max-height:min(280px,calc(100vh - 1rem)); overflow:auto; padding:.3rem; border:1px solid #dce1e8; border-radius:10px; background:#fff; box-shadow:0 10px 24px #25334a20; }
+  .budget-choice-menu.is-open { display:grid; gap:2px; }
+  .budget-choice-option { width:100%; min-height:38px; box-sizing:border-box; padding:.55rem .7rem; border:0; border-radius:7px; background:transparent; color:#3e4756; font:inherit; font-size:.86rem; font-weight:500; line-height:1.25; text-align:left; cursor:pointer; }
+  .budget-choice-option:hover,.budget-choice-option:focus-visible { outline:0; background:#f1f3f6; color:#263244; }
+  .budget-choice-option[aria-selected="true"] { background:#e9edf2; color:#263244; font-weight:700; }
   .budget-page .budget-form-errors { margin-top:.4rem; color:#bd414b; font-size:.78rem; }
   .budget-page .budget-form-errors ul { margin:.25rem 0 0; padding-left:1.2rem; }
   .budget-page button.submit { border:1px solid #cfd6e0; border-radius:10px; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
@@ -189,6 +202,70 @@
     <div class="budget-scroll-area"><div class="budget-page">{% block budget_content %}{% endblock %}</div></div>
   </div>
 </div>
+<script>
+  (() => {
+    document.querySelectorAll('.budget-choice-field select').forEach((select) => {
+      const trigger = select.parentElement.querySelector('.budget-choice-trigger');
+      if (!trigger || trigger.dataset.choiceReady) return;
+      trigger.dataset.choiceReady = 'true';
+      const label = trigger.querySelector('span');
+      const menu = document.createElement('div');
+      menu.className = 'budget-choice-menu';
+      menu.setAttribute('role', 'listbox');
+      menu.setAttribute('aria-labelledby', trigger.id);
+      document.body.append(menu);
+      const update = () => {
+        label.textContent = select.selectedOptions[0]?.textContent.trim() || 'Choose an option';
+        menu.querySelectorAll('[role="option"]').forEach((option) => option.setAttribute('aria-selected', String(option.dataset.value === select.value)));
+      };
+      const position = () => {
+        const rect = trigger.getBoundingClientRect();
+        const width = Math.min(Math.max(rect.width, 220), innerWidth - 16);
+        const maxHeight = Math.min(280, innerHeight - 16);
+        const height = Math.min(maxHeight, menu.scrollHeight || maxHeight);
+        const below = innerHeight - rect.bottom >= height + 4;
+        menu.style.left = `${Math.min(Math.max(8, rect.left), innerWidth - width - 8)}px`;
+        menu.style.width = `${width}px`;
+        menu.style.maxHeight = `${maxHeight}px`;
+        menu.style.top = `${below ? rect.bottom + 4 : Math.max(8, rect.top - height - 4)}px`;
+      };
+      const close = () => { menu.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); };
+      [...select.options].forEach((option) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'budget-choice-option';
+        item.setAttribute('role', 'option');
+        item.dataset.value = option.value;
+        item.textContent = option.textContent.trim();
+        item.disabled = option.disabled;
+        item.addEventListener('click', () => {
+          select.value = option.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          update(); close(); trigger.focus();
+        });
+        menu.append(item);
+      });
+      update();
+      trigger.addEventListener('click', () => {
+        const open = !menu.classList.contains('is-open');
+        document.querySelectorAll('.budget-choice-menu.is-open').forEach((node) => node.classList.remove('is-open'));
+        document.querySelectorAll('.budget-choice-trigger[aria-expanded="true"]').forEach((node) => node.setAttribute('aria-expanded', 'false'));
+        if (open) { menu.classList.add('is-open'); trigger.setAttribute('aria-expanded', 'true'); position(); menu.querySelector('[aria-selected="true"]')?.focus(); }
+      });
+      menu.addEventListener('keydown', (event) => {
+        const options = [...menu.querySelectorAll('[role="option"]:not(:disabled)')];
+        const index = options.indexOf(document.activeElement);
+        if (event.key === 'Escape') { close(); trigger.focus(); }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); options[(index + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length]?.focus(); }
+        if (event.key === 'Home') { event.preventDefault(); options[0]?.focus(); }
+        if (event.key === 'End') { event.preventDefault(); options.at(-1)?.focus(); }
+      });
+      document.addEventListener('pointerdown', (event) => { if (!menu.contains(event.target) && !trigger.contains(event.target)) close(); });
+      window.addEventListener('resize', () => { if (menu.classList.contains('is-open')) position(); });
+      window.addEventListener('scroll', () => { if (menu.classList.contains('is-open')) position(); }, true);
+    });
+  })();
+</script>
 <script>
   (() => {
     const search = document.getElementById('budget-search');

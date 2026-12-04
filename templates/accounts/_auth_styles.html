@@ -7,6 +7,16 @@
   body:has(.auth-main) > header nav a:hover { background:#f2f5fb; color:#2864e8; }
   body:has(.auth-main) > header nav a:last-child { border:1px solid #cfd6e0; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
   body:has(.auth-main) > header nav a:last-child:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; }
+  body:has(.auth-main) > header.landing-header { position:relative; z-index:2; display:grid; flex:0 0 auto; grid-template-columns:minmax(150px,1fr) auto minmax(190px,1fr); align-items:center; gap:1.25rem; min-height:72px; padding:.75rem max(1.5rem,calc((100% - 1240px)/2)); border-bottom:1px solid #f0f1f3; background:#fff; }
+  body:has(.auth-main) > header.landing-header .giya-brand { justify-self:start; font-size:1.35rem; }
+  body:has(.auth-main) > header.landing-header .landing-navigation { display:flex; min-width:330px; align-items:center; justify-content:space-around; gap:.35rem; padding:.3rem .45rem; border:1px solid #f0f1f2; border-radius:11px; background:#f8f8f8; }
+  body:has(.auth-main) > header.landing-header .landing-navigation a { padding:.68rem 1.15rem; border:0; border-radius:8px; background:transparent; color:#343434; font-size:.82rem; font-weight:500; text-decoration:none; white-space:nowrap; box-shadow:none; transition:background-color .15s ease,color .15s ease; }
+  body:has(.auth-main) > header.landing-header .landing-navigation a:hover { background:#ececec; color:#111; }
+  body:has(.auth-main) > header.landing-header .landing-header-actions { display:flex; align-items:center; justify-self:end; gap:1.15rem; }
+  body:has(.auth-main) > header.landing-header .landing-header-actions .landing-login { padding:.6rem .2rem; color:#333; font-size:.82rem; font-weight:500; text-decoration:none; }
+  body:has(.auth-main) > header.landing-header .landing-header-actions .landing-login:hover { color:#000; }
+  body:has(.auth-main) > header.landing-header .landing-header-actions .landing-trial { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:.6rem 1rem; border:1px solid #050505; border-radius:10px; background:#050505; color:#fff; font-size:.8rem; font-weight:550; text-decoration:none; white-space:nowrap; box-shadow:none; transition:background-color .15s ease,transform .15s ease; }
+  body:has(.auth-main) > header.landing-header .landing-header-actions .landing-trial:hover { transform:translateY(-1px); border-color:#252525; background:#252525; color:#fff; }
   .auth-scroll { display:flex; flex:1 1 auto; min-height:0; flex-direction:column; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }
   main.auth-main { display:grid; flex:1 0 auto; grid-template-columns:minmax(0,1fr); align-items:center; justify-items:center; width:min(100% - 2.4rem,1080px); max-width:none; margin:0 auto; padding:clamp(2rem,6vh,4rem) 0; }
   .auth-card { width:100%; max-width:600px; justify-self:center; padding:clamp(1.5rem,3vw,2.25rem); border:1px solid #e5eaf2; border-radius:16px; background:rgba(255,255,255,.96); box-shadow:0 14px 40px #34426316; }
@@ -49,5 +59,18 @@
     main.auth-main { width:calc(100% - 1.2rem); padding:1.5rem 0; }
     .auth-card { padding:1.35rem; }
     .name-row { gap:.6rem; }
+  }
+  @media(max-width:760px) {
+    body:has(.auth-main) > header.landing-header { grid-template-columns:1fr auto; gap:.4rem .8rem; padding:.6rem 1rem; }
+    body:has(.auth-main) > header.landing-header .landing-navigation { min-width:0; grid-column:1/-1; grid-row:2; justify-content:flex-start; overflow-x:auto; }
+    body:has(.auth-main) > header.landing-header .landing-navigation a { padding:.55rem .75rem; }
+  }
+  @media(max-width:480px) {
+    body:has(.auth-main) > header.landing-header { gap:.35rem .5rem; }
+    body:has(.auth-main) > header.landing-header .giya-brand { font-size:1.2rem; }
+    body:has(.auth-main) > header.landing-header .landing-header-actions { gap:.55rem; }
+    body:has(.auth-main) > header.landing-header .landing-header-actions .landing-trial { min-height:36px; padding:.5rem .7rem; font-size:.72rem; }
+    body:has(.auth-main) > header.landing-header .landing-header-actions .landing-login { font-size:.75rem; }
+    body:has(.auth-main) > header.landing-header .landing-navigation a { padding:.5rem .65rem; font-size:.75rem; }
   }
 </style>

@@ -7,12 +7,19 @@
   <section class="card budget-form-card">
     <h1>{{ title }}</h1>
     <p class="budget-form-intro">{% if expense %}Update the details for this expense.{% else %}Add a purchase to keep your allowance up to date.{% endif %}</p>
-    <form method="post" class="budget-form">
+    <form method="post" class="budget-form budget-expense-form">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="budget-form-errors">{{ form.non_field_errors }}</div>{% endif %}
       {% if return_allowance %}<input type="hidden" name="return_allowance" value="{{ return_allowance }}">{% endif %}
       {% for field in form %}
-        {% if field.name == "expense_date" %}
+        {% if field.name == "category" or field.name == "allowance" %}
+          <div class="budget-form-field budget-choice-field">
+            <label for="{{ field.id_for_label }}_trigger">{{ field.label }}</label>
+            {{ field }}
+            <button type="button" id="{{ field.id_for_label }}_trigger" class="budget-choice-trigger" aria-haspopup="listbox" aria-expanded="false"><span></span><i aria-hidden="true"></i></button>
+            {% if field.errors %}<div class="budget-form-errors">{{ field.errors }}</div>{% endif %}
+          </div>
+        {% elif field.name == "expense_date" %}
           <div class="budget-form-field">
             <label for="{{ field.id_for_label }}_trigger">{{ field.label }}</label>
             {{ field }}
@@ -65,6 +72,17 @@
 </dialog>
 
 <style>
+  .budget-page .budget-choice-field { position:relative; }
+  .budget-page .budget-choice-field select { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+  .budget-page .budget-choice-trigger { display:flex; width:100%; min-height:46px; align-items:center; justify-content:space-between; gap:.6rem; padding:.72rem .82rem; border:1px solid #dce3ef; border-radius:9px; background:#fff; color:#303644; font:inherit; font-size:.9rem; text-align:left; cursor:pointer; transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease; }
+  .budget-page .budget-choice-trigger:hover,.budget-page .budget-choice-trigger[aria-expanded="true"] { border-color:#cbd3df; background:#fafbfc; }
+  .budget-page .budget-choice-trigger:focus-visible { outline:0; border-color:#aab2bf; box-shadow:0 0 0 3px #34405418; }
+  .budget-page .budget-choice-trigger i { width:8px; height:8px; flex:0 0 8px; transform:translateY(-2px) rotate(45deg); border-right:1.5px solid #657185; border-bottom:1.5px solid #657185; }
+  .budget-choice-menu { position:fixed; z-index:1200; display:none; max-height:min(280px,calc(100vh - 1rem)); overflow:auto; padding:.3rem; border:1px solid #dce1e8; border-radius:10px; background:#fff; box-shadow:0 10px 24px #25334a20; }
+  .budget-choice-menu.is-open { display:grid; gap:2px; }
+  .budget-choice-option { width:100%; min-height:38px; box-sizing:border-box; padding:.55rem .7rem; border:0; border-radius:7px; background:transparent; color:#3e4756; font:inherit; font-size:.86rem; font-weight:500; line-height:1.25; text-align:left; cursor:pointer; }
+  .budget-choice-option:hover,.budget-choice-option:focus-visible { outline:0; background:#f1f3f6; color:#263244; }
+  .budget-choice-option[aria-selected="true"] { background:#e9edf2; color:#263244; font-weight:700; }
   .budget-page .budget-date-input { display:none !important; }
   .budget-page .budget-date-range-trigger { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:46px; padding:.72rem .82rem; border:1px solid #dce3ef; border-radius:9px; background:#fff; color:#303644; font:inherit; font-size:.9rem; cursor:pointer; text-align:left; transition:background-color .15s ease,border-color .15s ease; }
   .budget-page .budget-date-range-trigger:hover { border-color:#cbd0d8; background:#f7f8fa; color:#303644; }
@@ -107,6 +125,80 @@
 </style>
 
 <script>
+  (() => {
+    document.querySelectorAll('.budget-choice-field select').forEach((select) => {
+      const trigger = select.parentElement.querySelector('.budget-choice-trigger');
+      if (!trigger || trigger.dataset.choiceReady) return;
+      trigger.dataset.choiceReady = 'true';
+      const label = trigger.querySelector('span');
+      const menu = document.createElement('div');
+      menu.className = 'budget-choice-menu';
+      menu.setAttribute('role', 'listbox');
+      menu.setAttribute('aria-labelledby', trigger.id);
+      document.body.append(menu);
+
+      const updateLabel = () => {
+        label.textContent = select.selectedOptions[0]?.textContent.trim() || 'Choose an option';
+        menu.querySelectorAll('[role="option"]').forEach((option) => option.setAttribute('aria-selected', String(option.dataset.value === select.value)));
+      };
+      const positionMenu = () => {
+        const rect = trigger.getBoundingClientRect();
+        const width = Math.max(rect.width, 220);
+        const maxHeight = Math.min(280, innerHeight - 16);
+        const height = Math.min(maxHeight, menu.scrollHeight || maxHeight);
+        const below = innerHeight - rect.bottom >= height + 4;
+        menu.style.left = `${Math.min(Math.max(8, rect.left), innerWidth - width - 8)}px`;
+        menu.style.width = `${Math.min(width, innerWidth - 16)}px`;
+        menu.style.maxHeight = `${maxHeight}px`;
+        menu.style.top = `${below ? rect.bottom + 4 : Math.max(8, rect.top - height - 4)}px`;
+      };
+      const close = () => { menu.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); };
+      [...select.options].forEach((option) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'budget-choice-option';
+        item.setAttribute('role', 'option');
+        item.dataset.value = option.value;
+        item.textContent = option.textContent.trim();
+        item.disabled = option.disabled;
+        item.addEventListener('click', () => {
+          select.value = option.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          updateLabel();
+          close();
+          trigger.focus();
+        });
+        menu.append(item);
+      });
+      updateLabel();
+      trigger.addEventListener('click', () => {
+        const open = !menu.classList.contains('is-open');
+        document.querySelectorAll('.budget-choice-menu.is-open').forEach((openMenu) => openMenu.classList.remove('is-open'));
+        document.querySelectorAll('.budget-choice-trigger[aria-expanded="true"]').forEach((openTrigger) => openTrigger.setAttribute('aria-expanded', 'false'));
+        if (open) {
+          menu.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+          positionMenu();
+          menu.querySelector('[aria-selected="true"]')?.focus();
+        }
+      });
+      menu.addEventListener('keydown', (event) => {
+        const options = [...menu.querySelectorAll('[role="option"]:not(:disabled)')];
+        const index = options.indexOf(document.activeElement);
+        if (event.key === 'Escape') { close(); trigger.focus(); }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          options[(index + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length]?.focus();
+        }
+        if (event.key === 'Home') { event.preventDefault(); options[0]?.focus(); }
+        if (event.key === 'End') { event.preventDefault(); options.at(-1)?.focus(); }
+      });
+      document.addEventListener('pointerdown', (event) => { if (!menu.contains(event.target) && !trigger.contains(event.target)) close(); });
+      window.addEventListener('resize', () => { if (menu.classList.contains('is-open')) positionMenu(); });
+      window.addEventListener('scroll', () => { if (menu.classList.contains('is-open')) positionMenu(); }, true);
+    });
+  })();
+
   (() => {
     const dialog = document.querySelector('.budget-date-dialog');
     if (!dialog) return;
