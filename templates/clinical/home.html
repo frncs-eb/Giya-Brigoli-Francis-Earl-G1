@@ -7,7 +7,7 @@
   <section class="clinical-panel clinical-form-page-card">
     <h1>{% if is_edit %}Edit clinical case{% else %}Add clinical case{% endif %}</h1>
     <p class="clinical-form-intro">{% if is_edit %}Update the hospital, duty, and case details for this entry.{% else %}Record the hospital, duty, and case details for your clinical log.{% endif %}</p>
-    <form method="post" class="clinical-form">
+    <form method="post" class="clinical-form" id="clinical-save-form">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="clinical-form-errors">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}
@@ -44,15 +44,17 @@
           {% endif %}
         {% endif %}
       {% endfor %}
-      <button class="clinical-save" type="submit">{% if is_edit %}Save changes{% else %}Save clinical log{% endif %}</button>
     </form>
-    {% include "clinical/_datetime_picker_script.html" %}
+    <div class="clinical-form-actions{% if is_edit %} has-delete{% endif %}">
+      <button class="clinical-save" type="submit" form="clinical-save-form">{% if is_edit %}Save changes{% else %}Save clinical log{% endif %}</button>
     {% if is_edit %}
-    <form method="post" class="clinical-delete-form">
-      {% csrf_token %}
-      <input type="hidden" name="action" value="delete">
-      <button class="clinical-delete" type="button" data-clinical-delete-open>Delete case</button>
-    </form>
+      <form method="post" class="clinical-delete-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete">
+        <button class="clinical-delete" type="button" data-clinical-delete-open>Delete case</button>
+      </form>
+    </div>
+    {% include "clinical/_datetime_picker_script.html" %}
     <dialog class="clinical-delete-dialog" aria-labelledby="clinical-delete-title" aria-describedby="clinical-delete-description">
       <div class="clinical-delete-heading">
         <span class="clinical-delete-icon" aria-hidden="true">!</span>
@@ -86,6 +88,9 @@
         });
       })();
     </script>
+    {% else %}
+    </div>
+    {% include "clinical/_datetime_picker_script.html" %}
     {% endif %}
   </section>
 </div>
@@ -146,6 +151,119 @@
     roleSelect.addEventListener('change', syncAreaFields);
   }());
 </script>
+<script>
+  (() => {
+    const controls = new Map();
+    const closeMenus = (except) => controls.forEach((control) => {
+      if (control !== except) {
+        control.classList.remove('is-open');
+        control._clinicalMenu.classList.remove('is-open');
+        control._clinicalTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    const positionMenu = (control) => {
+      const trigger = control._clinicalTrigger;
+      const menu = control._clinicalMenu;
+      const rect = trigger.getBoundingClientRect();
+      menu.style.width = `${Math.max(rect.width, 180)}px`;
+      const height = menu.offsetHeight;
+      const headerBottom = document.querySelector('.clinical-topbar')?.getBoundingClientRect().bottom || 0;
+      const belowTop = Math.max(8, headerBottom + 5);
+      const belowTrigger = Math.max(belowTop, rect.bottom + 5);
+      const top = belowTrigger + height <= innerHeight - 8 ? belowTrigger : Math.max(belowTop, rect.top - height - 5);
+      menu.style.top = `${top}px`;
+      menu.style.left = `${Math.min(Math.max(8, rect.left), innerWidth - menu.offsetWidth - 8)}px`;
+    };
+    const refresh = (select) => {
+      const control = controls.get(select);
+      if (!control) return;
+      const trigger = control._clinicalTrigger;
+      const menu = control._clinicalMenu;
+      const selected = select.options[select.selectedIndex];
+      trigger.querySelector('span').textContent = selected?.textContent.trim() || 'Choose an option';
+      menu.replaceChildren();
+      [...select.options].forEach((option) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'clinical-select-option';
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(option.value === select.value));
+        item.dataset.value = option.value;
+        item.textContent = option.textContent.trim();
+        item.disabled = option.disabled;
+        item.addEventListener('click', () => {
+          select.value = option.value;
+          refresh(select);
+          control.classList.remove('is-open');
+          menu.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          trigger.focus();
+        });
+        menu.append(item);
+      });
+      if (control.classList.contains('is-open')) positionMenu(control);
+    };
+    document.querySelectorAll('.clinical-form .clinical-field:not(.clinical-datetime-field) select').forEach((select) => {
+      const control = document.createElement('div');
+      control.className = 'clinical-select-control';
+      select.parentNode.insertBefore(control, select);
+      control.append(select);
+      select.classList.add('clinical-select-native');
+      select.tabIndex = -1;
+      select.setAttribute('aria-hidden', 'true');
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.id = `${select.id}_trigger`;
+      trigger.className = 'clinical-select-trigger';
+      trigger.setAttribute('role', 'combobox');
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-label', select.getAttribute('aria-label') || select.closest('.clinical-field')?.querySelector('label')?.textContent.trim() || 'Choose an option');
+      trigger.innerHTML = '<span></span>';
+      const menu = document.createElement('div');
+      menu.className = 'clinical-select-menu';
+      menu.setAttribute('role', 'listbox');
+      control.append(trigger);
+      document.body.append(menu);
+      control._clinicalTrigger = trigger;
+      control._clinicalMenu = menu;
+      controls.set(select, control);
+      const label = select.closest('.clinical-field')?.querySelector(`label[for="${select.id}"]`);
+      if (label) label.htmlFor = trigger.id;
+      trigger.addEventListener('click', () => {
+        const open = !control.classList.contains('is-open');
+        closeMenus(control);
+        control.classList.toggle('is-open', open);
+        menu.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+        if (open) { positionMenu(control); menu.querySelector('[aria-selected="true"]')?.focus(); }
+      });
+      trigger.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeMenus();
+        if (event.key === 'ArrowDown' && !control.classList.contains('is-open')) { event.preventDefault(); trigger.click(); }
+      });
+      menu.addEventListener('keydown', (event) => {
+        const items = [...menu.querySelectorAll('.clinical-select-option:not(:disabled)')];
+        const index = items.indexOf(document.activeElement);
+        if (event.key === 'Escape') { closeMenus(); trigger.focus(); }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[(index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus(); }
+        if (event.key === 'Home') { event.preventDefault(); items[0]?.focus(); }
+        if (event.key === 'End') { event.preventDefault(); items.at(-1)?.focus(); }
+      });
+      refresh(select);
+      select.addEventListener('change', () => refresh(select));
+    });
+    const area = document.getElementById('id_area');
+    const caseSelect = document.getElementById('id_case_type');
+    area?.addEventListener('change', () => refresh(caseSelect));
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.clinical-select-control,.clinical-select-menu')) closeMenus();
+    });
+    window.addEventListener('resize', () => controls.forEach((control) => { if (control.classList.contains('is-open')) positionMenu(control); }));
+    window.addEventListener('scroll', () => closeMenus(), true);
+  })();
+</script>
 {% else %}
 <div class="clinical-page-heading">
   <div><h1>Your clinical logs</h1><p>Keep your hospital duties and case experience organized.</p></div>
@@ -156,7 +274,7 @@
   <span class="clinical-case-count clinical-history-count">{{ logs|length }} case{{ logs|length|pluralize }}</span>
   <div class="clinical-case-list">
     {% for log in logs %}
-      <a class="clinical-case-link clinical-log-row" href="{% url 'clinical:edit' log.pk %}" aria-label="Edit clinical case at {{ log.hospital }}">
+      <a class="clinical-case-link clinical-log-row" data-search="{{ log.hospital }} {{ log.hospital_number|default:'' }}" href="{% url 'clinical:edit' log.pk %}" aria-label="Edit clinical case at {{ log.hospital }}">
       <article class="clinical-case-card">
         <div class="clinical-case-card-head">
           <div><span class="clinical-detail-label">Hospital</span><h3>{{ log.hospital }}</h3><p class="clinical-hospital-number">Hospital no. {{ log.hospital_number|default:"Not provided" }}</p></div>
@@ -188,6 +306,7 @@
         {% if search_query %}<strong>No cases match your search.</strong><span>Try a different hospital name or hospital number.</span>{% else %}<strong>No clinical cases logged yet.</strong><span>Use Add clinical case above to create your first entry.</span>{% endif %}
       </div>
     {% endfor %}
+    <p class="clinical-empty clinical-live-no-results" hidden>No cases match your search. Try a hospital name or number.</p>
   </div>
 {% endif %}
 {% endblock %}

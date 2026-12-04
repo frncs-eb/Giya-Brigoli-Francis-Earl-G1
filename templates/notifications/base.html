@@ -53,9 +53,10 @@
   .notification-toolbar-actions { display:flex; align-items:center; gap:.5rem; }
   .notifications-button { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:.55rem .85rem; border:1px solid #dce3ef; border-radius:8px; background:#fff; color:#4d5a70; font:inherit; font-size:.8rem; font-weight:700; text-decoration:none; cursor:pointer; }
   .notifications-button:hover { background:#f6f8fc; }
-  .notifications-button.primary { border-color:#2864e8; background:#2864e8; color:#fff; }
-  .notifications-button.primary:hover { background:#1e54cb; }
-  .notifications-button.danger { border-color:#f1c9cf; background:#fff7f8; color:#d83f55; }
+  .notifications-button.primary { border-color:#cfd6e0; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .notifications-button.primary:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
+  .notifications-button.danger { border-color:#d5dbe4; background:#fff; color:#465162; box-shadow:0 2px 5px #25334a20; }
+  .notifications-button.danger:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; }
   .notification-list { display:grid; gap:.65rem; }
   .notification-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1rem; padding:1rem 1.05rem; border:1px solid #e9edf4; border-radius:11px; background:#fff; }
   .notification-card.unread { border-color:#d9e4ff; background:#f8faff; }
@@ -69,9 +70,14 @@
   .notification-card-title strong { color:#30394a; font-size:.9rem; }
   .notification-card-title span { color:#8490a1; font-size:.73rem; }
   .notification-card-copy p { margin:.35rem 0 0; color:#606c7e; font-size:.82rem; line-height:1.45; }
-  .notification-card-actions { display:flex; align-items:center; justify-content:flex-end; gap:.4rem; flex-wrap:wrap; }
+  .notification-card-actions { display:inline-flex; width:max-content; max-width:100%; align-items:center; justify-content:flex-end; gap:.1rem; flex-wrap:nowrap; padding:.25rem; border:1px solid #d6dbe3; border-radius:11px; background:#e8ebf0; }
   .notification-card-actions form { margin:0; }
-  .notification-card-actions .notifications-button { min-height:34px; padding:.4rem .65rem; font-size:.74rem; }
+  .notification-card-actions .notifications-button { min-height:34px; padding:.4rem .65rem; border:1px solid transparent; border-radius:8px; background:transparent; color:#465162; box-shadow:none; font-size:.74rem; transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .notification-card-actions .notifications-button:hover { border-color:transparent; background:#dce1e8; color:#303744; transform:none; box-shadow:none; }
+  .notification-card-actions .notifications-button.primary { border-color:#d5dbe4; background:#fff; color:#202b3d; box-shadow:0 2px 5px #25334a20; }
+  .notification-card-actions .notifications-button.primary:hover { border-color:#c9d0db; background:#f8f9fb; color:#172438; transform:none; box-shadow:0 2px 5px #25334a20; }
+  .notification-card-actions .notifications-button.danger { border-color:transparent; background:transparent; color:#465162; box-shadow:none; }
+  .notification-card-actions .notifications-button.danger:hover { border-color:transparent; background:#dce1e8; color:#303744; }
   .notification-card-actions .notification-read-toggle { width:92px; white-space:nowrap; }
   .notifications-empty { padding:2.5rem 1rem; color:#7b8392; text-align:center; }
   .notifications-empty strong { display:block; margin-bottom:.3rem; color:#3b4557; }
@@ -93,7 +99,7 @@
   .notification-delete-confirm:hover { background:#ad3540; }
   @media(max-width:980px) { .notifications-shell { grid-template-columns:220px minmax(0,1fr); } }
   @media(max-width:720px) { .notifications-shell { grid-template-columns:1fr; } .dash-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar>.side-nav-wrap { display:none; } .dash-sidebar>.side-nav-wrap.mobile-nav { display:block; grid-column:1/-1; overflow-x:auto; } .mobile-nav .side-nav { display:flex; width:max-content; gap:.4rem; } .mobile-nav .side-nav a { flex:0 0 auto; white-space:nowrap; } .dash-topbar { position:static; } .notifications-page { width:calc(100% - 1.2rem); margin-top:.9rem; } }
-  @media(max-width:560px) { .account-name { display:none; } .notifications-search { width:min(230px,48vw); } .notifications-panel { padding:.8rem; } .notification-card { grid-template-columns:1fr; gap:.75rem; } .notification-card-actions { justify-content:flex-start; padding-left:1.3rem; } .notifications-toolbar { align-items:stretch; } .notification-filters { align-items:flex-end; width:100%; } .notification-category-filter { flex:1; } .notification-category-filter select { min-width:0; width:100%; } .notification-toolbar-actions { justify-content:flex-end; } }
+  @media(max-width:560px) { .account-name { display:none; } .notifications-search { width:min(230px,48vw); } .notifications-panel { padding:.8rem; } .notification-card { grid-template-columns:1fr; gap:.75rem; } .notification-card-actions { justify-content:flex-start; padding:.25rem; } .notifications-toolbar { align-items:stretch; } .notification-filters { align-items:flex-end; width:100%; } .notification-category-filter { flex:1; } .notification-category-filter select { min-width:0; width:100%; } .notification-toolbar-actions { justify-content:flex-end; } }
 </style>
 <div class="notifications-shell">
   <aside class="dash-sidebar" aria-label="Dashboard navigation">
@@ -109,7 +115,7 @@
   </aside>
   <div class="notifications-content">
     <div class="dash-topbar">
-      <form class="notifications-search" action="{% url 'notifications:list' %}" method="get"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search notifications..." aria-label="Search notifications"></form>
+      <form class="notifications-search" action="{% url 'notifications:list' %}" method="get"><span aria-hidden="true">⌕</span><input data-live-search="notifications" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search notifications..." aria-label="Search notifications"></form>
       <span class="topbar-spacer"></span>
       {% include "notifications/_popover.html" %}
       <details class="account-menu"><summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>

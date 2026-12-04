@@ -1,0 +1,118 @@
+<style>
+  .schedule-custom-select { position:relative; width:100%; min-width:0; }
+  .schedule-custom-select-native { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+  .schedule-custom-select-trigger { display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:.55rem; padding:.65rem .78rem; border:1px solid #d6dce5; border-radius:10px; background:#fff; color:#354052; font:inherit; font-size:.86rem; font-weight:500; text-align:left; cursor:pointer; transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease; }
+  .schedule-custom-select-trigger:hover,.schedule-custom-select.is-open .schedule-custom-select-trigger { border-color:#bfc7d2; background:#fafbfc; }
+  .schedule-custom-select-trigger:focus-visible { outline:0; box-shadow:0 0 0 3px #34405418; }
+  .schedule-custom-select-trigger::after { width:7px; height:7px; flex:0 0 7px; transform:translateY(-2px) rotate(45deg); border-right:1.6px solid #576373; border-bottom:1.6px solid #576373; content:""; }
+  .schedule-custom-select-menu { position:fixed; z-index:1000; display:none; width:max-content; min-width:180px; max-width:calc(100vw - 16px); padding:.25rem; border:1px solid #dce1e8; border-radius:10px; background:#fff; box-shadow:0 10px 24px #25334a20; }
+  .schedule-custom-select-menu.is-open { display:grid; gap:2px; }
+  .schedule-custom-select-option { width:100%; height:36px; box-sizing:border-box; padding:.4rem .65rem; border:0; border-radius:7px; background:transparent; color:#3e4756; font:inherit; font-size:.84rem; font-weight:500; line-height:1.2; text-align:left; cursor:pointer; }
+  .schedule-custom-select-option:hover,.schedule-custom-select-option:focus-visible { outline:0; background:#f1f3f6; color:#263244; }
+  .schedule-custom-select-option[aria-selected="true"] { background:#e9edf2; color:#263244; font-weight:700; }
+</style>
+<script>
+  (() => {
+    const controls = new Map();
+    const closeMenus = (except) => controls.forEach((control) => {
+      if (control !== except) {
+        control.classList.remove('is-open');
+        control._scheduleMenu.classList.remove('is-open');
+        control._scheduleTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    const positionMenu = (control) => {
+      const trigger = control._scheduleTrigger;
+      const menu = control._scheduleMenu;
+      const rect = trigger.getBoundingClientRect();
+      menu.style.width = `${Math.max(rect.width, 180)}px`;
+      const height = menu.offsetHeight;
+      menu.style.top = `${rect.bottom + height + 8 <= innerHeight ? rect.bottom + 5 : Math.max(8, rect.top - height - 5)}px`;
+      menu.style.left = `${Math.min(Math.max(8, rect.left), innerWidth - menu.offsetWidth - 8)}px`;
+    };
+    const refresh = (select) => {
+      const control = controls.get(select);
+      if (!control) return;
+      const trigger = control._scheduleTrigger;
+      const menu = control._scheduleMenu;
+      trigger.querySelector('span').textContent = select.options[select.selectedIndex]?.textContent.trim() || 'Choose an option';
+      menu.replaceChildren();
+      [...select.options].forEach((option) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'schedule-custom-select-option';
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', String(option.value === select.value));
+        item.textContent = option.textContent.trim();
+        item.disabled = option.disabled;
+        item.addEventListener('click', () => {
+          select.value = option.value;
+          refresh(select);
+          control.classList.remove('is-open');
+          menu.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          trigger.focus();
+        });
+        menu.append(item);
+      });
+      if (control.classList.contains('is-open')) positionMenu(control);
+    };
+    document.querySelectorAll('#class-form select[name="day_of_week"],.schedule-form-card select').forEach((select) => {
+      const control = document.createElement('div');
+      control.className = 'schedule-custom-select';
+      select.parentNode.insertBefore(control, select);
+      control.append(select);
+      select.classList.add('schedule-custom-select-native');
+      select.tabIndex = -1;
+      select.setAttribute('aria-hidden', 'true');
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.id = `${select.id}_custom_trigger`;
+      trigger.className = 'schedule-custom-select-trigger';
+      trigger.setAttribute('role', 'combobox');
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-label', select.closest('.modal-field,.schedule-form-card')?.querySelector(`label[for="${select.id}"]`)?.textContent.trim() || 'Choose an option');
+      trigger.innerHTML = '<span></span>';
+      const menu = document.createElement('div');
+      menu.className = 'schedule-custom-select-menu';
+      menu.setAttribute('role', 'listbox');
+      control.append(trigger);
+      document.body.append(menu);
+      control._scheduleTrigger = trigger;
+      control._scheduleMenu = menu;
+      controls.set(select, control);
+      const label = select.closest('.modal-field,.schedule-form-card')?.querySelector(`label[for="${select.id}"]`);
+      if (label) label.htmlFor = trigger.id;
+      trigger.addEventListener('click', () => {
+        const open = !control.classList.contains('is-open');
+        closeMenus(control);
+        control.classList.toggle('is-open', open);
+        menu.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+        if (open) { positionMenu(control); menu.querySelector('[aria-selected="true"]')?.focus(); }
+      });
+      trigger.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeMenus();
+        if (event.key === 'ArrowDown' && !control.classList.contains('is-open')) { event.preventDefault(); trigger.click(); }
+      });
+      menu.addEventListener('keydown', (event) => {
+        const items = [...menu.querySelectorAll('.schedule-custom-select-option:not(:disabled)')];
+        const index = items.indexOf(document.activeElement);
+        if (event.key === 'Escape') { closeMenus(); trigger.focus(); }
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[(index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus(); }
+        if (event.key === 'Home') { event.preventDefault(); items[0]?.focus(); }
+        if (event.key === 'End') { event.preventDefault(); items.at(-1)?.focus(); }
+      });
+      select.addEventListener('change', () => refresh(select));
+      refresh(select);
+    });
+    window.refreshScheduleCustomSelects = () => controls.forEach((_control, select) => refresh(select));
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.schedule-custom-select,.schedule-custom-select-menu')) closeMenus();
+    });
+    window.addEventListener('resize', () => controls.forEach((control) => { if (control.classList.contains('is-open')) positionMenu(control); }));
+    window.addEventListener('scroll', () => closeMenus(), true);
+  })();
+</script>

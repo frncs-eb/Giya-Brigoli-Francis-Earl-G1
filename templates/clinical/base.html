@@ -48,8 +48,9 @@
   .clinical-page-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.2rem; }
   .clinical-page-heading h1 { margin:0; color:#303644; font-size:1.55rem; letter-spacing:-.03em; }
   .clinical-page-heading p { margin:.35rem 0 0; color:var(--muted); font-size:.88rem; }
-  .clinical-primary-link { display:inline-flex; align-items:center; justify-content:center; padding:.72rem 1rem; border:0; border-radius:9px; background:#2864e8; color:#fff; font:inherit; font-size:.88rem; font-weight:700; text-decoration:none; cursor:pointer; }
-  .clinical-primary-link:hover { background:#1e54cb; color:#fff; }
+  .clinical-primary-link { display:inline-flex; min-height:50px; align-items:center; justify-content:center; padding:.7rem 1.1rem; border:1px solid #d5dbe4; border-radius:10px; background:#fff; color:#202b3d; font:inherit; font-size:.9rem; font-weight:700; text-decoration:none; cursor:pointer; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease; }
+  .clinical-primary-link:hover { border-color:#c9d0db; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
+  .clinical-primary-link:focus-visible { outline:3px solid #73809655; outline-offset:3px; }
   .clinical-form-page { width:100%; }
   .clinical-back { width:min(100%,560px); margin:0 auto .9rem; }
   .clinical-back a { display:inline-flex; align-items:center; gap:.45rem; color:#66748a; font-size:.84rem; font-weight:600; text-decoration:none; }
@@ -59,6 +60,13 @@
   .clinical-form-intro { margin:.45rem 0 1.5rem; color:#7b8392; font-size:.88rem; line-height:1.5; }
   .clinical-form-page-card .clinical-form { grid-template-columns:1fr; gap:1rem; }
   .clinical-form-page-card .clinical-save { width:100%; }
+  .clinical-form-actions { display:grid; grid-template-columns:1fr; gap:.75rem; margin-top:1rem; }
+  .clinical-form-actions.has-delete { grid-template-columns:1fr 1fr; gap:.1rem; padding:.25rem; border:1px solid #d6dbe3; border-radius:12px; background:#e8ebf0; }
+  .clinical-form-page-card .clinical-form-actions .clinical-save { width:100%; min-width:0; min-height:50px; grid-column:auto; justify-self:stretch; margin:0; padding:.65rem .8rem; border:1px solid #d5dbe4; border-radius:9px; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
+  .clinical-form-page-card .clinical-form-actions .clinical-save:hover { border-color:#c3cbd6; background:#f8f9fb; color:#172438; transform:none; box-shadow:0 2px 5px #25334a20; }
+  .clinical-form-actions .clinical-delete-form { min-width:0; margin:0; }
+  .clinical-form-actions .clinical-delete { width:100%; min-height:50px; padding:.65rem .8rem; border:1px solid transparent; border-radius:9px; background:transparent; color:#465162; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; transition:background-color .15s ease,color .15s ease; }
+  .clinical-form-actions .clinical-delete:hover { border-color:transparent; background:#dce1e8; color:#303744; }
   .clinical-layout { display:grid; grid-template-columns:1fr; align-items:start; gap:1rem; }
   .clinical-panel { min-width:0; padding:1.4rem; border:1px solid #e7ecf4; border-radius:14px; background:rgba(255,255,255,.97); box-shadow:0 5px 18px #3442630a; }
   .clinical-panel-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; margin-bottom:1rem; }
@@ -88,6 +96,17 @@
   .clinical-field[hidden] { display:none !important; }
   .clinical-field input:not([type="hidden"]),.clinical-field select { display:block; width:100%; min-height:44px; padding:.68rem .78rem; border:1px solid #dce3ef; border-radius:9px; background:#fff; color:#303644; font:inherit; font-size:.86rem; }
   .clinical-field input:not([type="hidden"]):focus,.clinical-field select:focus { border-color:#7da2f4; outline:0; box-shadow:0 0 0 3px #2864e81c; }
+  .clinical-form .clinical-select-control { position:relative; width:100%; min-width:0; }
+  .clinical-form .clinical-select-native { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+  .clinical-select-trigger { display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:.55rem; margin-top:.15rem; padding:.65rem .78rem; border:1px solid #d6dce5; border-radius:10px; background:#fff; color:#354052; font:inherit; font-size:.86rem; font-weight:500; text-align:left; cursor:pointer; transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease; }
+  .clinical-select-trigger:hover,.clinical-select-control.is-open .clinical-select-trigger { border-color:#bfc7d2; background:#fafbfc; }
+  .clinical-select-trigger:focus-visible { outline:0; box-shadow:0 0 0 3px #34405418; }
+  .clinical-select-trigger::after { width:7px; height:7px; flex:0 0 7px; transform:translateY(-2px) rotate(45deg); border-right:1.6px solid #576373; border-bottom:1.6px solid #576373; content:""; }
+  .clinical-select-menu { position:fixed; z-index:1000; display:none; width:max-content; min-width:180px; max-width:calc(100vw - 16px); padding:.25rem; border:1px solid #dce1e8; border-radius:10px; background:#fff; box-shadow:0 10px 24px #25334a20; }
+  .clinical-select-menu.is-open { display:grid; gap:2px; }
+  .clinical-select-option { width:100%; height:36px; box-sizing:border-box; padding:.4rem .65rem; border:0; border-radius:7px; background:transparent; color:#3e4756; font:inherit; font-size:.84rem; font-weight:500; line-height:1.2; text-align:left; cursor:pointer; transition:background-color .12s ease,color .12s ease; }
+  .clinical-select-option:hover,.clinical-select-option:focus-visible { outline:0; background:#f1f3f6; color:#263244; }
+  .clinical-select-option[aria-selected="true"] { background:#e9edf2; color:#263244; font-weight:700; }
   .clinical-gtpalm-scroll { overflow-x:auto; }
   .clinical-gtpalm-row { display:grid; grid-template-columns:repeat(6,minmax(48px,1fr)); gap:.55rem; min-width:360px; }
   .clinical-gtpalm-item label { margin:0 0 .32rem; color:#596273; font-size:.72rem; text-align:center; }
@@ -100,7 +119,7 @@
   .clinical-datetime-picker .task-datetime-trigger svg { position:absolute; top:50%; right:.7rem; width:18px; height:18px; fill:none; stroke:#78818d; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; transform:translateY(-50%); }
   .clinical-datetime-picker .task-datetime-trigger span { display:block; width:100%; min-width:0; overflow:hidden; color:#343b49; text-overflow:ellipsis; white-space:nowrap; }
   .clinical-datetime-picker .task-datetime-trigger span.is-placeholder { color:#7b8392; }
-  .clinical-datetime-panel { position:fixed; inset:50% auto auto 50%; width:min(420px,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); margin:0; overflow-y:auto; scrollbar-gutter:stable; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; transform:translate(-50%,-50%); }
+  .clinical-datetime-panel { position:fixed; inset:50% auto auto 50%; width:min(420px,calc(100vw - 2rem)); max-height:calc(100vh - 2rem); margin:0; overflow:visible; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 18px 42px #21304a24; transform:translate(-50%,-50%); }
   .clinical-datetime-panel[hidden] { display:none; }
   .clinical-datetime-panel [data-end-time-picker][hidden] { display:none; }
   .clinical-datetime-panel::backdrop { background:#202a3a66; backdrop-filter:blur(3px); }
@@ -117,26 +136,30 @@
   .clinical-datetime-panel .task-calendar-days button.is-outside-month { color:#aab1bb; }
   .clinical-datetime-panel .task-calendar-days button.is-today { box-shadow:inset 0 0 0 1px #cbd1da; }
   .clinical-datetime-panel .task-calendar-days button.is-selected { background:#3d4654; color:#fff; }
-  .clinical-datetime-panel .task-time-picker { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:.75rem; padding:.75rem 0; border-top:1px solid #edf0f3; }
+  .clinical-datetime-panel .task-time-picker { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-top:.75rem; padding:.8rem 0; border-top:1px solid #edf0f3; }
   .clinical-datetime-panel .task-time-label { color:#596579; font-size:.82rem; font-weight:650; }
-  .clinical-datetime-panel .task-time-fields { display:flex; align-items:center; gap:.35rem; }
-  .clinical-datetime-panel .task-time-fields select { width:auto; min-width:0; min-height:38px; padding:.4rem .5rem; border:1px solid #e1e6ef; border-radius:8px; background:#fff; color:#3e4756; font:inherit; font-size:.82rem; }
-  .clinical-datetime-panel .task-time-fields select:focus { outline:2px solid #2864e81c; border-color:#aab2bf; }
+  .clinical-datetime-panel .task-time-fields { display:flex; align-items:center; gap:.4rem; }
+  .clinical-datetime-panel .task-time-fields select { width:70px; min-width:0; min-height:46px; padding:.45rem .6rem; border:1px solid #d7dfeb; border-radius:10px; background:linear-gradient(135deg,#fff,#fbfcff); color:#303b4c; font:inherit; font-size:.84rem; }
+  .clinical-datetime-panel .task-time-fields select[data-time-minute],.clinical-datetime-panel .task-time-fields select[data-end-time-minute] { width:74px; }
+  .clinical-datetime-panel .task-time-fields select[data-time-period],.clinical-datetime-panel .task-time-fields select[data-end-time-period] { width:78px; }
+  .clinical-datetime-panel .task-time-fields select:focus { outline:0; border-color:#9eafd0; box-shadow:0 0 0 3px #647ba21c; }
   .clinical-datetime-panel .task-time-fields [data-time-period] { margin-left:.15rem; }
   .clinical-datetime-panel .task-datetime-actions { display:flex; align-items:center; gap:.5rem; padding-top:.7rem; border-top:1px solid #edf0f3; }
   .clinical-datetime-panel .task-datetime-actions span { flex:1; color:#929aa6; font-size:.72rem; white-space:nowrap; }
   .clinical-datetime-panel .task-datetime-actions button { min-height:38px; padding:.5rem .75rem; border:1px solid #e1e6ef; border-radius:8px; background:#f6f8fc; color:#596579; font:inherit; font-size:.8rem; font-weight:700; }
   .clinical-datetime-panel .task-datetime-actions button:hover { background:#eef3ff; }
   .clinical-datetime-panel .task-datetime-actions .task-datetime-clear { margin-right:auto; border-color:transparent; background:transparent; color:#7c8592; }
-  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply { border-color:#2864e8; background:#2864e8; color:#fff; }
-  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply:hover { background:#1e54cb; }
+  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply { border-color:#cfd6e0; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
+  .clinical-datetime-panel .task-datetime-actions .task-datetime-apply:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; }
+  @media(max-width:440px) { .clinical-datetime-panel .task-time-picker { align-items:flex-start; flex-direction:column; gap:.5rem; } .clinical-datetime-panel .task-time-fields { width:100%; } .clinical-datetime-panel .task-time-fields select,.clinical-datetime-panel .task-time-fields select[data-time-minute],.clinical-datetime-panel .task-time-fields select[data-end-time-minute],.clinical-datetime-panel .task-time-fields select[data-time-period],.clinical-datetime-panel .task-time-fields select[data-end-time-period] { width:auto; flex:1 1 0; } }
   .clinical-datetime-picker .task-datetime-error { margin:.4rem 0 0; color:#bd414b; font-size:.78rem; }
   .clinical-datetime-picker .task-datetime-error[hidden] { display:none; }
   .clinical-field-errors { margin-top:.35rem; color:#bd414b; font-size:.76rem; }
   .clinical-field-hint { margin:.35rem 0 0; color:#7b8392; font-size:.76rem; }
   .clinical-form-errors { padding:.7rem .8rem; border:1px solid #f3cbd0; border-radius:8px; background:#fff4f4; color:#bd414b; font-size:.8rem; }
-  .clinical-save { grid-column:1/-1; width:auto; min-width:200px; justify-self:start; margin:.2rem 0 0; padding:.75rem 1rem; border:0; border-radius:9px; background:#2864e8; color:#fff; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; }
-  .clinical-save:hover { background:#1e54cb; }
+  .clinical-save { grid-column:1/-1; width:auto; min-width:200px; justify-self:start; margin:.2rem 0 0; padding:.75rem 1rem; border:1px solid #cfd6e0; border-radius:10px; background:#fff; color:#202b3d; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .clinical-save:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
+  .clinical-save:focus-visible { outline:3px solid #73809655; outline-offset:3px; }
   .clinical-delete-form { margin-top:.75rem; }
   .clinical-delete { width:100%; padding:.7rem 1rem; border:1px solid #f1c9cf; border-radius:9px; background:#fff7f8; color:#d83f55; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer; }
   .clinical-delete:hover { border-color:#eaa6b0; background:#fff0f2; }
@@ -190,7 +213,7 @@
   </aside>
   <div class="clinical-content">
     <div class="clinical-topbar">
-      <form class="clinical-search" method="get" action="{% url 'clinical:home' %}"><span aria-hidden="true">&#8981;</span><input id="clinical-search" name="q" type="search" value="{{ search_query|default:'' }}" placeholder="Search by hospital name or number..." aria-label="Search by hospital name or number"></form>
+      <form class="clinical-search" method="get" action="{% url 'clinical:home' %}"><span aria-hidden="true">&#8981;</span><input id="clinical-search" data-live-search="clinical" name="q" type="search" value="{{ search_query|default:'' }}" placeholder="Search by hospital name or number..." aria-label="Search by hospital name or number"></form>
       <span class="clinical-topbar-spacer"></span>
       {% include "notifications/_popover.html" %}
       <details class="clinical-account">

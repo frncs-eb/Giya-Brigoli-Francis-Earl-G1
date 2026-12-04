@@ -3,7 +3,7 @@
     <thead><tr><th>Course</th><th>Activity</th><th>Status</th><th>Deadline</th><th>Actions</th></tr></thead>
     <tbody>
       {% for task in rows %}
-        <tr>
+        <tr data-search="{{ task.course }} {{ task.title }}">
           <td><span class="task-course" style="--course-hue:{{ task.course_hue }}">{{ task.course }}</span></td>
           <td class="{% if task.status == 'DONE' %}activity-done{% endif %}"><strong>{{ task.title }}</strong>{% if task.description %}<br><span class="muted">{{ task.description|truncatechars:90 }}</span>{% endif %}</td>
           <td><form method="post" action="{% url 'tasks:set_status' task.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ current_url }}"><select class="status-select status-{{ task.status|lower|cut:'_' }}" name="status" aria-label="Status for {{ task.title }}" onchange="this.form.submit()">{% for value,label in statuses %}<option value="{{ value }}"{% if task.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></form></td>

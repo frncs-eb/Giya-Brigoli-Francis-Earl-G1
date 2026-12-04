@@ -270,5 +270,84 @@
     })();
   </script>
   {% block content %}{% endblock %}
+  <script>
+    (() => {
+      const configs = {
+        clinical: { selector: '.clinical-log-row', empty: '.clinical-live-no-results', count: '.clinical-history-count', text: (item) => item.dataset.search || item.textContent },
+        tasks: { selector: '.task-table tbody tr, .task-card', container: '.tasks-main', emptyText: 'No tasks match your search.', text: (item) => item.dataset.search || item.textContent },
+        notifications: { selector: '.notification-list .notification-card', container: '.notification-list', emptyText: 'No notifications match your search.' },
+      };
+      const normalize = (value) => value.trim().toLocaleLowerCase();
+      const ensureEmptyMessage = (container, text) => {
+        if (!container) return null;
+        let message = container.querySelector('.live-search-empty');
+        if (!message) {
+          message = document.createElement('p');
+          message.className = 'live-search-empty';
+          message.textContent = text;
+          message.hidden = true;
+          container.append(message);
+        }
+        return message;
+      };
+      document.querySelectorAll('[data-live-search]').forEach((input) => {
+        const config = configs[input.dataset.liveSearch];
+        if (!config) return;
+        const targets = [...document.querySelectorAll(config.selector)];
+        const container = config.container ? document.querySelector(config.container) : null;
+        const empty = config.empty
+          ? document.querySelector(config.empty)
+          : ensureEmptyMessage(container, config.emptyText);
+        const run = () => {
+          const query = normalize(input.value);
+          let visible = 0;
+          targets.forEach((item) => {
+            const haystack = normalize(config.text ? config.text(item) : item.textContent);
+            const matches = !query || haystack.includes(query);
+            item.classList.toggle('live-search-hidden', !matches);
+            if (matches) visible += 1;
+          });
+          if (empty) {
+            const hideEmpty = !query || visible > 0 || (!targets.length && config.empty === '.clinical-live-no-results');
+            empty.hidden = hideEmpty;
+            empty.classList.toggle('live-search-hidden', hideEmpty);
+          }
+          if (config.count) {
+            const count = document.querySelector(config.count);
+            if (count) count.textContent = `${visible} case${visible === 1 ? '' : 's'}`;
+          }
+          if (config.container === '.tasks-main' && query) {
+            document.querySelectorAll('.task-group, .board-column, .task-table-wrap').forEach((group) => {
+              const entries = group.querySelectorAll('.task-table tbody tr, .task-card');
+              group.classList.toggle('live-search-hidden', entries.length > 0 && ![...entries].some((entry) => !entry.classList.contains('live-search-hidden')));
+            });
+          } else if (config.container === '.tasks-main') {
+            document.querySelectorAll('.task-group, .board-column, .task-table-wrap').forEach((group) => group.classList.remove('live-search-hidden'));
+          }
+        };
+        input.addEventListener('input', run);
+        input.addEventListener('search', run);
+        run();
+      });
+    })();
+  </script>
+  <style>
+    body .live-search-hidden { display:none !important; }
+    body .live-search-empty { margin:0; padding:1.25rem; color:#68707b; text-align:center; }
+    body .dash-search, body .notifications-search, body .tasks-search, body .budget-search, body .clinical-search, body .schedule-search { display:flex; width:min(260px,45vw) !important; height:44px !important; min-height:44px !important; align-items:center; gap:.65rem; margin:0 !important; padding:.35rem .85rem; border:1px solid #e1e3e7; border-radius:999px; background:#fff; color:#41454c; }
+    body .dash-topbar .dash-search, body .dash-topbar .notifications-search, body .dash-topbar .tasks-search, body .budget-topbar .budget-search, body .clinical-topbar .clinical-search, body .schedule-topbar .schedule-search { width:min(260px,45vw) !important; height:44px !important; min-height:44px !important; margin:0 !important; }
+    body .dash-search:focus-within, body .notifications-search:focus-within, body .tasks-search:focus-within, body .budget-search:focus-within, body .clinical-search:focus-within, body .schedule-search:focus-within { border-color:#c8ccd2; box-shadow:0 0 0 3px #2424260c; }
+    body .dash-search > span, body .notifications-search > span, body .tasks-search > span, body .budget-search > span, body .clinical-search > span, body .schedule-search > span { position:relative; display:block; width:18px; height:18px; flex:0 0 18px; overflow:hidden; padding:0; color:#42464d; font-size:0; font-weight:400; }
+    body .dash-search > span::before, body .notifications-search > span::before, body .tasks-search > span::before, body .budget-search > span::before, body .clinical-search > span::before, body .schedule-search > span::before { position:absolute; top:2px; left:1px; width:10px; height:10px; border:1.6px solid currentColor; border-radius:50%; content:""; }
+    body .dash-search > span::after, body .notifications-search > span::after, body .tasks-search > span::after, body .budget-search > span::after, body .clinical-search > span::after, body .schedule-search > span::after { position:absolute; top:12px; left:11px; width:6px; height:1.6px; transform:rotate(45deg); transform-origin:left center; border-radius:2px; background:currentColor; content:""; }
+    body .dash-search input, body .notifications-search input, body .tasks-search input, body .budget-search input, body .clinical-search input, body .schedule-search input { width:100%; min-width:0; height:100%; min-height:0; padding:0; border:0; outline:0; border-radius:0; background:transparent; box-shadow:none; color:#292d33; font-size:.84rem; font-weight:400; }
+    body .dash-search input::placeholder, body .notifications-search input::placeholder, body .tasks-search input::placeholder, body .budget-search input::placeholder, body .clinical-search input::placeholder, body .schedule-search input::placeholder { color:#858a92; opacity:1; }
+    body input[type="search"] { min-height:44px; padding:0 .9rem; border:1px solid #e1e3e7; border-radius:999px; background:#fff; color:#292d33; }
+    body .dash-search input[type="search"], body .notifications-search input[type="search"], body .tasks-search input[type="search"], body .budget-search input[type="search"], body .clinical-search input[type="search"], body .schedule-search input[type="search"] { width:100% !important; height:100% !important; min-height:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; outline:0 !important; background:transparent !important; box-shadow:none !important; }
+    body input[type="search"]:focus { border-color:#c8ccd2; outline:0; box-shadow:0 0 0 3px #2424260c; }
+    @media(max-width:560px) { body .dash-search, body .notifications-search, body .tasks-search, body .budget-search, body .clinical-search, body .schedule-search, body .dash-topbar .dash-search, body .dash-topbar .notifications-search, body .dash-topbar .tasks-search, body .budget-topbar .budget-search, body .clinical-topbar .clinical-search, body .schedule-topbar .schedule-search { width:min(230px,48vw) !important; } }
+    body .schedule-nav a.active, body .side-nav a.active, body .budget-nav a.active, body .clinical-nav a.active, body .tasks-nav a.active { color:#29292c !important; background:#e9e9e9 !important; border:1px solid #d7d7d7; box-shadow:0 2px 7px #22222512; }
+    body .schedule-nav a.active .workspace-nav-icon, body .side-nav a.active .workspace-nav-icon, body .budget-nav a.active .workspace-nav-icon, body .clinical-nav a.active .workspace-nav-icon { filter:brightness(0) !important; opacity:1; }
+  </style>
 </body>
 </html>

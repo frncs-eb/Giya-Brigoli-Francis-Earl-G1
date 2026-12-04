@@ -18,7 +18,7 @@
   .schedule-main{width:min(100% - 2.4rem,900px);margin:1.5rem auto 3rem}.schedule-form-card{padding:1.6rem;background:rgba(255,255,255,.95);border:1px solid #e9edf4;border-radius:14px;box-shadow:0 6px 22px #3442630c}
   .schedule-form-card h1{margin-top:0;color:#292e39;font-size:1.6rem;letter-spacing:-.04em}.schedule-form-card label{display:block;margin:1rem 0 .4rem;color:#4d5665;font-size:.85rem;font-weight:650}
   .schedule-form-card input,.schedule-form-card select{width:100%;padding:.72rem .8rem;border:1px solid #dce2ec;border-radius:8px;background:#fff;color:#303644;font:inherit}.schedule-form-card input:focus,.schedule-form-card select:focus{outline:2px solid #2864e833;border-color:#6a91e9}
-  .schedule-form-card ul.errorlist{color:#bd414a;font-size:.8rem}.schedule-form-card .submit{width:auto;margin-top:1.2rem;padding:.7rem 1rem;border-radius:8px;background:#2864e8;color:#fff}.schedule-form-card a{color:#315fbd;font-size:.84rem}
+  .schedule-form-card ul.errorlist{color:#bd414a;font-size:.8rem}.schedule-form-card .submit{width:auto;margin-top:1.2rem;padding:.7rem 1rem;border:1px solid #cfd6e0;border-radius:10px;background:#fff;color:#202b3d;box-shadow:0 2px 6px #25334a24;transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}.schedule-form-card .submit:hover{border-color:#c3cbd6;background:#e8ebf0;color:#303744;transform:translateY(-1px);box-shadow:0 3px 8px #25334a20}.schedule-form-card a{color:#315fbd;font-size:.84rem}
   .schedule-form-card .delete-class{margin-top:1rem;background:#c44750;color:#fff}
   @media(max-width:980px){.schedule-shell{grid-template-columns:180px minmax(0,1fr)}}
   @media(max-width:720px){.schedule-shell{grid-template-columns:1fr}.schedule-sidebar{position:static;height:auto;display:grid;grid-template-columns:1fr auto;gap:.5rem;padding:.7rem .8rem;border-right:0;border-bottom:1px solid #e9edf4}.schedule-brand{padding:.1rem .3rem}.schedule-sidebar>.schedule-nav-wrap{display:none}.schedule-sidebar>.schedule-mobile-nav{display:block;grid-column:1/-1;overflow-x:auto}.schedule-mobile-nav .schedule-nav{display:flex;width:max-content}.schedule-mobile-nav .schedule-nav a{white-space:nowrap}.schedule-side-bottom{display:none}.schedule-mobile-logout{display:block}.schedule-topbar{position:static}.schedule-main{width:calc(100% - 1.2rem);margin-top:.8rem}}
@@ -157,7 +157,9 @@
   .schedule-time-actions > span { flex:1; color:#8a94a5; font-size:.72rem; }
   .schedule-time-actions div { display:flex; gap:.45rem; }
   .schedule-time-actions button { min-height:36px; padding:.45rem .8rem; border:1px solid #e1e6ef; border-radius:9px; background:#fff; color:#66748a; font:inherit; font-size:.78rem; font-weight:650; cursor:pointer; }
-  .schedule-time-actions button.apply { border-color:#2864e8; background:#2864e8; color:#fff; }
+  .schedule-time-actions button:not(.apply):hover { border-color:#cbd3df; background:#f4f6f9; color:#465162; }
+  .schedule-time-actions button.apply { border-color:#cfd6e0; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
+  .schedule-time-actions button.apply:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; }
   @media(max-width:420px) { .schedule-form-card .schedule-time-trigger { grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) 18px; gap:.55rem; padding:.65rem .7rem; } .schedule-form-card .schedule-time-value strong { font-size:.78rem; } .schedule-time-dialog { padding:1rem 1rem 0; } .schedule-time-row { align-items:flex-start; flex-direction:column; justify-content:center; gap:.35rem; padding:.55rem 0; } .schedule-time-selects { width:100%; } .schedule-time-picker { flex:1; min-width:0; } .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-minute"] .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-period"] .schedule-time-select { width:100%; min-width:0; } .schedule-time-options { min-width:64px; } .schedule-time-actions { margin:0 -1rem; padding:.7rem 1rem; } .schedule-time-actions > span { display:none; } }
 </style>
 <script>
@@ -301,4 +303,5 @@
   })();
 </script>
 {% if is_edit %}{% include "schedule/_delete_confirmation.html" %}{% endif %}
+{% include "schedule/_custom_select.html" %}
 {% endblock %}

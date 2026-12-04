@@ -49,3 +49,124 @@
     {% if modal_picker %}</dialog>{% else %}</div>{% endif %}
   {% if not modal_picker %}<p class="task-datetime-error" data-deadline-error role="alert" hidden>{{ error_text|default:"Please select a deadline." }}</p>{% endif %}
 </div>
+<style>
+  .task-time-control { position:relative; width:70px; min-width:0; }
+  .task-time-control.is-minute { width:74px; }
+  .task-time-control.is-period { width:78px; margin-left:.15rem; }
+  .task-time-control > select { position:absolute !important; width:1px !important; height:1px !important; min-height:1px !important; padding:0 !important; border:0 !important; opacity:0 !important; pointer-events:none !important; }
+  .task-time-control-trigger { display:flex; width:100%; height:46px; align-items:center; justify-content:space-between; gap:.3rem; padding:.45rem .6rem; border:1px solid #d7dfeb; border-radius:10px; background:#fff; color:#303b4c; font:inherit; font-size:.84rem; cursor:pointer; }
+  .task-datetime-panel .task-time-control-trigger { min-height:46px; border-color:#d7dfeb !important; background:#fff !important; color:#303b4c !important; }
+  .task-time-control-trigger:hover,.task-time-control-trigger[aria-expanded="true"] { border-color:#b6c7f1; background:#f4f7ff; }
+  .task-datetime-panel .task-time-control-trigger:hover,.task-datetime-panel .task-time-control-trigger[aria-expanded="true"],.task-datetime-panel .task-time-control-trigger:focus-visible { border-color:#b6c7f1 !important; background:#f4f7ff !important; color:#303b4c !important; }
+  .task-time-control-trigger:focus-visible { outline:0; border-color:#9eafd0; box-shadow:0 0 0 3px #647ba21c; }
+  .task-time-control-trigger::after { content:""; width:0; height:0; border:4px solid transparent; border-top-color:#718096; transform:translateY(2px); }
+  .task-time-options { position:absolute; top:calc(100% + 5px); left:0; z-index:50; display:none; width:max(100%,64px); max-height:176px; overflow-x:hidden; overflow-y:auto; scrollbar-width:none; overscroll-behavior:contain; padding:.25rem; border:1px solid #dfe5ef; border-radius:10px; background:#fff; box-shadow:0 12px 28px #26365024; }
+  .task-time-options::-webkit-scrollbar { display:none; }
+  .task-time-options.is-open { display:grid; }
+  .task-time-option { min-height:30px; border:0; border-radius:6px; background:transparent; color:#465162; font:inherit; font-size:.8rem; cursor:pointer; }
+  .task-time-option:hover,.task-time-option:focus-visible { outline:0; background:#eef4ff; color:#2864e8; }
+  .task-time-option[aria-selected="true"] { background:#2864e8; color:#fff; }
+  .tasks-shell .task-time-options .task-time-option { display:block; width:100%; min-height:30px; padding:0; border:0; border-radius:6px; background:transparent; color:#465162; font-size:.8rem; font-weight:400; line-height:1.2; }
+  .tasks-shell .task-time-options .task-time-option:hover,.tasks-shell .task-time-options .task-time-option:focus-visible { background:#eef4ff; color:#2864e8; }
+  .tasks-shell .task-time-options .task-time-option[aria-selected="true"] { background:#2864e8; color:#fff; }
+  @media(max-width:440px) { .task-time-control,.task-time-control.is-minute,.task-time-control.is-period { width:auto; flex:1 1 0; } }
+</style>
+<script>
+  (() => {
+    if (window.initGiyaTimeControls) return;
+    window.initGiyaTimeControls = (root) => {
+      const controls = [];
+      const closeAll = () => controls.forEach(({ button, menu }) => {
+        menu.classList.remove("is-open");
+        button.setAttribute("aria-expanded", "false");
+      });
+      root.querySelectorAll(".task-time-fields select").forEach((select) => {
+        if (select.dataset.customTimeReady) return;
+        select.dataset.customTimeReady = "true";
+        select.tabIndex = -1;
+        const wrapper = document.createElement("div");
+        wrapper.className = "task-time-control";
+        if (select.matches("[data-time-minute],[data-end-time-minute]")) wrapper.classList.add("is-minute");
+        if (select.matches("[data-time-period],[data-end-time-period]")) wrapper.classList.add("is-period");
+        select.before(wrapper);
+        wrapper.appendChild(select);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "task-time-control-trigger";
+        button.setAttribute("aria-haspopup", "listbox");
+        button.setAttribute("aria-expanded", "false");
+        button.setAttribute("aria-label", select.getAttribute("aria-label") || "Choose time");
+        wrapper.appendChild(button);
+        const menu = document.createElement("div");
+        menu.className = "task-time-options";
+        menu.setAttribute("role", "listbox");
+        menu.setAttribute("aria-label", select.getAttribute("aria-label") || "Time options");
+        wrapper.appendChild(menu);
+        const update = () => {
+          const selected = select.options[select.selectedIndex];
+          button.textContent = selected ? (selected.textContent.trim() || "--") : "--";
+          menu.querySelectorAll("[role=option]").forEach((option) => option.setAttribute("aria-selected", String(option.dataset.value === select.value)));
+        };
+        const renderOptions = () => {
+          menu.replaceChildren();
+          Array.from(select.options).forEach((item) => {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.className = "task-time-option";
+            option.setAttribute("role", "option");
+            option.dataset.value = item.value;
+            option.textContent = item.textContent.trim() || "--";
+            option.addEventListener("click", () => {
+              select.value = item.value;
+              select.dispatchEvent(new Event("change", { bubbles: true }));
+              update();
+              closeAll();
+              button.focus();
+            });
+            menu.appendChild(option);
+          });
+          update();
+        };
+        const control = { button, menu, update, wrapper };
+        controls.push(control);
+        select.addEventListener("change", update);
+        button.addEventListener("click", () => {
+          const open = !menu.classList.contains("is-open");
+          closeAll();
+          if (!open) return;
+          renderOptions();
+          menu.classList.add("is-open");
+          button.setAttribute("aria-expanded", "true");
+          const selected = menu.querySelector('[aria-selected="true"]');
+          if (selected) menu.scrollTop = selected.offsetTop;
+        });
+        button.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            if (!menu.classList.contains("is-open")) button.click();
+            const current = menu.querySelector('[aria-selected="true"]');
+            (current || menu.querySelector(".task-time-option"))?.focus();
+          }
+        });
+        menu.addEventListener("keydown", (event) => {
+          const options = Array.from(menu.querySelectorAll(".task-time-option"));
+          const index = options.indexOf(document.activeElement);
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            options[Math.max(0, Math.min(options.length - 1, index + (event.key === "ArrowDown" ? 1 : -1)))]?.focus();
+          } else if (event.key === "Escape") {
+            closeAll(); button.focus();
+          }
+        });
+        update();
+      });
+      document.addEventListener("pointerdown", (event) => {
+        if (!controls.some(({ wrapper }) => wrapper.contains(event.target))) closeAll();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeAll();
+      });
+      window.addEventListener("resize", closeAll);
+    };
+  })();
+</script>
