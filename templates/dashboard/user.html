@@ -24,6 +24,12 @@
   .dash-search input { min-width:0; padding:0; border:0; outline:0; background:transparent; color:#343b49; font-size:.82rem; }
   .dash-search input:focus { box-shadow:none; }
   .dash-scroll-area { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; }
+  .dash-scroll-area { scrollbar-width:thin; scrollbar-color:#aeb7c5 #eef1f6; }
+  .dash-scroll-area::-webkit-scrollbar { width:10px; }
+  .dash-scroll-area::-webkit-scrollbar-track { background:#eef1f6; }
+  .dash-scroll-area::-webkit-scrollbar-thumb { border:2px solid #eef1f6; border-radius:999px; background:#aeb7c5; }
+  .dash-scroll-area::-webkit-scrollbar-thumb:hover { background:#8995a6; }
+  .dash-scroll-area::-webkit-scrollbar-button { display:none; width:0; height:0; }
   .topbar-spacer { flex:1; }
   .top-icon { position:relative; display:grid; width:34px; height:34px; place-items:center; border:1px solid var(--line); border-radius:50%; background:#fff; color:#586171; text-decoration:none; }
   .top-icon svg { display:block; width:18px; height:18px; }
@@ -161,10 +167,10 @@
 
       <nav class="action-dock" aria-label="Quick actions">
         <span class="dock-label">What would you like to do?</span>
-        <a href="{% url 'tasks:create' %}">New task</a>
         <a href="{% url 'schedule:class_create' %}">Add class</a>
+        <a href="{% url 'clinical:home' %}?add=1">Clinical entry</a>
+        <a href="{% url 'tasks:home' %}">New task</a>
         <a href="{% url 'budget:expense_create' %}">Record expense</a>
-        <a href="{% url 'clinical:home' %}">Clinical entry</a>
       </nav>
 
 <div class="content-columns">

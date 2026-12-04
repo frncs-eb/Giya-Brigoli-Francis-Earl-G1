@@ -7,6 +7,12 @@
   <style>
     :root { color-scheme: light; font-family: Arial, sans-serif; color: #18332b; background: #f3f7f4; }
     * { box-sizing: border-box; }
+    * { scrollbar-width: thin; scrollbar-color: #aeb7c5 #eef1f6; }
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-track { background: #eef1f6; }
+    *::-webkit-scrollbar-thumb { border: 2px solid #eef1f6; border-radius: 999px; background: #aeb7c5; }
+    *::-webkit-scrollbar-thumb:hover { background: #8995a6; }
+    *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
     body { margin: 0; min-height: 100vh; }
     header { display: flex; justify-content: space-between; align-items: center; padding: 1rem max(1.25rem, calc((100% - 960px) / 2)); background: #fff; border-bottom: 1px solid #dfe9e2; }
     a { color: #176b4a; }
@@ -69,7 +75,7 @@
     body:has(.dashboard-shell) .messages li { max-width: 100%; padding: .95rem 1.35rem; overflow-wrap: anywhere; border: 1px solid #e6ebf4; border-radius: 999px; background: #fff; color: #465166; font-size: .95rem; font-weight: 650; box-shadow: 0 8px 24px #21304a1f; }
     body:has(.dashboard-shell) .messages.is-dismissing { opacity: 0; transform: translate(-50%, .6rem); pointer-events: none; }
     @media (prefers-reduced-motion: reduce) { body:has(.dashboard-shell) .messages { transition: none; } }
-    body:has(.schedule-shell) .schedule-delete-dialog { width: min(420px, calc(100vw - 2rem)); margin: auto; padding: 1.35rem; border: 1px solid #e2e8f1; border-radius: 18px; background: #fff; color: #303644; box-shadow: 0 18px 42px #21304a24; }
+    body:has(.schedule-shell) .schedule-delete-dialog { width: min(504px, calc(100vw - 2rem)); margin: auto; padding: 1.5rem; border: 1px solid #e2e8f1; border-radius: 20px; background: #fff; color: #303644; box-shadow: 0 22px 60px #1c2b4526; }
     body:has(.schedule-shell) .schedule-delete-dialog::backdrop { background: #202a3a66; backdrop-filter: blur(3px); }
     .schedule-delete-heading { display: flex; align-items: flex-start; gap: .85rem; }
     .schedule-delete-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; background: #fff1f2; color: #c44750; font-size: 1.2rem; font-weight: 750; }
@@ -126,8 +132,19 @@
   </style>
 </head>
 <body>
-  <header>
+  <header{% if request.resolver_match.url_name == 'landing' or request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' %} class="landing-header"{% endif %}>
     <a class="brand giya-brand" href="{% if user.is_authenticated %}{% url 'dashboard:home' %}{% else %}{% url 'landing' %}{% endif %}">{% include "components/_giya_brand_icon.html" %}Giya</a>
+    {% if request.resolver_match.url_name == 'landing' or request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' %}
+    <nav class="landing-navigation" aria-label="Main navigation">
+      <a href="{% if request.resolver_match.url_name == 'landing' %}#home{% else %}{% url 'landing' %}#home{% endif %}">Home</a>
+      <a href="{% if request.resolver_match.url_name == 'landing' %}#features{% else %}{% url 'landing' %}#features{% endif %}">Features</a>
+      <a href="{% if request.resolver_match.url_name == 'landing' %}#workflow{% else %}{% url 'landing' %}#workflow{% endif %}">Workflow</a>
+    </nav>
+    <div class="landing-header-actions">
+      <a class="landing-login" href="{% url 'accounts:login' %}">Log in</a>
+      <a class="landing-trial" href="{% url 'accounts:register' %}">Create account</a>
+    </div>
+    {% else %}
     <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'schedule:calendar' %}">Schedule</a>
@@ -148,6 +165,7 @@
         <a href="{% url 'accounts:register' %}">Create account</a>
       {% endif %}
     </nav>
+    {% endif %}
   </header>
   <div class="notification-toast" role="status" aria-live="polite"></div>
   {% if user.is_authenticated %}<script>
@@ -331,6 +349,58 @@
       });
     })();
   </script>
+  <script>
+    (() => {
+      let messageNode = null;
+      let invalidField = null;
+      const removeMessage = () => {
+        messageNode?.remove();
+        messageNode = null;
+        invalidField = null;
+      };
+      const visibleField = (field) => {
+        if (field.matches('[data-schedule-time-input]')) return document.querySelector('#class-form .schedule-time-trigger');
+        if (field.classList.contains('schedule-custom-select-native')) return field.closest('.schedule-custom-select')?.querySelector('.schedule-custom-select-trigger');
+        if (field.classList.contains('clinical-select-native')) return field.closest('.clinical-select-control')?.querySelector('.clinical-select-trigger');
+        if (field.matches('.clinical-date-value,.clinical-time-value,.clinical-end-time-value')) return field.closest('.clinical-datetime-picker')?.querySelector('.task-datetime-trigger');
+        if (field.matches('.budget-choice-field select')) return field.closest('.budget-choice-field')?.querySelector('.budget-choice-trigger');
+        return field;
+      };
+      const positionMessage = (field) => {
+        if (!messageNode || !field) return;
+        const rect = field.getBoundingClientRect();
+        const width = messageNode.offsetWidth;
+        const height = messageNode.offsetHeight;
+        const left = Math.min(Math.max(8, rect.left), innerWidth - width - 8);
+        const below = rect.bottom + height + 10 <= innerHeight;
+        messageNode.classList.toggle('is-above', !below);
+        messageNode.style.left = `${left}px`;
+        messageNode.style.top = `${below ? rect.bottom + 8 : Math.max(8, rect.top - height - 8)}px`;
+        messageNode.style.setProperty('--validation-arrow-left', `${Math.min(Math.max(16, rect.left + 18 - left), width - 24)}px`);
+      };
+      document.addEventListener('invalid', (event) => {
+        const form = event.target.form;
+        if (!form?.matches('#class-form,.schedule-form-card form,.clinical-form,.budget-expense-form,.budget-allowance-form')) return;
+        event.preventDefault();
+        if (messageNode) return;
+        invalidField = visibleField(event.target);
+        messageNode = document.createElement('div');
+        messageNode.className = 'validation-message';
+        messageNode.setAttribute('role', 'alert');
+        messageNode.innerHTML = '<span class="validation-message-icon" aria-hidden="true">!</span><span class="validation-message-copy"></span><button class="validation-message-close" type="button" aria-label="Dismiss message">×</button>';
+        messageNode.querySelector('.validation-message-copy').textContent = event.target.validationMessage || 'Please fill out this field.';
+        messageNode.querySelector('.validation-message-close').addEventListener('click', removeMessage);
+        document.body.append(messageNode);
+        requestAnimationFrame(() => positionMessage(invalidField));
+        invalidField?.focus({ preventScroll: true });
+      }, true);
+      document.addEventListener('input', (event) => { if (event.target.form?.matches('#class-form,.schedule-form-card form,.clinical-form,.budget-expense-form,.budget-allowance-form')) removeMessage(); });
+      document.addEventListener('change', (event) => { if (event.target.form?.matches('#class-form,.schedule-form-card form,.clinical-form,.budget-expense-form,.budget-allowance-form')) removeMessage(); });
+      document.addEventListener('pointerdown', (event) => { if (messageNode && !messageNode.contains(event.target) && event.target !== invalidField) removeMessage(); });
+      window.addEventListener('resize', () => positionMessage(invalidField));
+      window.addEventListener('scroll', removeMessage, true);
+    })();
+  </script>
   <style>
     body .live-search-hidden { display:none !important; }
     body .live-search-empty { margin:0; padding:1.25rem; color:#68707b; text-align:center; }
@@ -348,6 +418,39 @@
     @media(max-width:560px) { body .dash-search, body .notifications-search, body .tasks-search, body .budget-search, body .clinical-search, body .schedule-search, body .dash-topbar .dash-search, body .dash-topbar .notifications-search, body .dash-topbar .tasks-search, body .budget-topbar .budget-search, body .clinical-topbar .clinical-search, body .schedule-topbar .schedule-search { width:min(230px,48vw) !important; } }
     body .schedule-nav a.active, body .side-nav a.active, body .budget-nav a.active, body .clinical-nav a.active, body .tasks-nav a.active { color:#29292c !important; background:#e9e9e9 !important; border:1px solid #d7d7d7; box-shadow:0 2px 7px #22222512; }
     body .schedule-nav a.active .workspace-nav-icon, body .side-nav a.active .workspace-nav-icon, body .budget-nav a.active .workspace-nav-icon, body .clinical-nav a.active .workspace-nav-icon { filter:brightness(0) !important; opacity:1; }
+    body .clinical-delete-dialog, body .schedule-delete-dialog, body .task-delete-dialog, body .budget-delete-dialog, body .notification-delete-dialog, body .notification-clear-dialog { width:min(504px,calc(100vw - 2rem)); box-sizing:border-box; margin:auto; padding:1.5rem; border:1px solid #e2e8f1; border-radius:20px; background:#fff; color:#303644; box-shadow:0 22px 60px #1c2b4526; }
+    body .clinical-delete-dialog::backdrop, body .schedule-delete-dialog::backdrop, body .task-delete-dialog::backdrop, body .budget-delete-dialog::backdrop, body .notification-delete-dialog::backdrop, body .notification-clear-dialog::backdrop { background:#27324570; backdrop-filter:blur(4px); }
+    body .clinical-delete-heading, body .schedule-delete-heading, body .task-delete-heading, body .budget-delete-heading, body .notification-delete-heading { display:flex; align-items:flex-start; gap:1rem; }
+    body .clinical-delete-icon, body .schedule-delete-icon, body .task-delete-icon, body .budget-delete-icon, body .notification-delete-icon { display:grid; width:48px; height:48px; flex:0 0 48px; place-items:center; border-radius:14px; background:#fff1f2; color:#c44750; font-size:1.35rem; font-weight:750; }
+    body .clinical-delete-heading h2, body .schedule-delete-heading h2, body .task-delete-heading h2, body .budget-delete-heading h2, body .notification-delete-heading h2 { margin:0 0 .35rem; color:#283448; font-size:1.05rem; line-height:1.35; letter-spacing:-.015em; }
+    body .clinical-delete-heading p, body .schedule-delete-heading p, body .task-delete-heading p, body .budget-delete-heading p, body .notification-delete-heading p { margin:0; color:#626e80; font-size:.88rem; line-height:1.5; }
+    body .clinical-delete-actions, body .schedule-delete-actions, body .task-delete-actions, body .budget-delete-actions, body .notification-delete-actions { display:flex; justify-content:flex-end; gap:.65rem; margin-top:1.4rem; }
+    body .clinical-delete-actions button, body .schedule-delete-actions button, body .task-delete-actions button, body .budget-delete-actions button, body .notification-delete-actions button { min-height:44px; box-sizing:border-box; padding:.65rem 1rem; border:1px solid #dce3ed; border-radius:9px; font:inherit; font-size:.84rem; font-weight:700; cursor:pointer; transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease,box-shadow .15s ease; }
+    body .clinical-delete-cancel, body .schedule-delete-cancel, body .task-delete-cancel, body .budget-delete-cancel, body .notification-delete-cancel { border-color:#dce3ed !important; background:#f5f7fa !important; color:#536176 !important; }
+    body .clinical-delete-cancel:hover, body .schedule-delete-cancel:hover, body .task-delete-cancel:hover, body .budget-delete-cancel:hover, body .notification-delete-cancel:hover { border-color:#cbd3df !important; background:#e9edf2 !important; color:#303b4c !important; }
+    body .clinical-delete-confirm, body .schedule-delete-confirm, body .task-delete-confirm, body .budget-delete-confirm, body .notification-delete-confirm { border:1px solid #c44750 !important; background:#c44750 !important; color:#fff !important; box-shadow:0 2px 6px #a8323d24; }
+    body .clinical-delete-confirm:hover, body .schedule-delete-confirm:hover, body .task-delete-confirm:hover, body .budget-delete-confirm:hover, body .notification-delete-confirm:hover { border-color:#ad3540 !important; background:#ad3540 !important; color:#fff !important; transform:translateY(-1px); box-shadow:0 4px 10px #a8323d30; }
+    @media(max-width:480px) { body .clinical-delete-dialog, body .schedule-delete-dialog, body .task-delete-dialog, body .budget-delete-dialog, body .notification-delete-dialog, body .notification-clear-dialog { padding:1.2rem; border-radius:17px; } body .clinical-delete-actions, body .schedule-delete-actions, body .task-delete-actions, body .budget-delete-actions, body .notification-delete-actions { gap:.5rem; } }
+    body .confirmation-page { width:min(100% - 2rem,540px); margin:clamp(1.5rem,6vh,4rem) auto; }
+    body .confirmation-card { padding:1.5rem; border:1px solid #e2e8f1; border-radius:20px; background:#fff; box-shadow:0 18px 42px #21304a18; }
+    body .budget-page .confirmation-card { width:min(100%,540px); box-sizing:border-box; margin:0 auto; padding:1.5rem; border:1px solid #e2e8f1; border-radius:20px; background:#fff; box-shadow:0 18px 42px #21304a18; }
+    body .confirmation-heading { display:flex; align-items:flex-start; gap:1rem; }
+    body .confirmation-icon { display:grid; width:48px; height:48px; flex:0 0 48px; place-items:center; border-radius:14px; background:#fff1f2; color:#c44750; font-size:1.35rem; font-weight:750; }
+    body .confirmation-heading h1, body .confirmation-heading h2 { margin:.1rem 0 .35rem; color:#283448; font-size:1.15rem; line-height:1.35; letter-spacing:-.02em; }
+    body .confirmation-heading p { margin:0 0 .35rem; color:#626e80; font-size:.88rem; line-height:1.5; }
+    body .confirmation-actions { display:flex; justify-content:flex-end; align-items:center; gap:.65rem; margin-top:1.35rem; }
+    body .confirmation-actions button, body .confirmation-actions a { display:inline-flex; min-height:44px; box-sizing:border-box; align-items:center; justify-content:center; padding:.65rem 1rem; border:1px solid #dce3ed; border-radius:9px; background:#f5f7fa; color:#536176; font:inherit; font-size:.84rem; font-weight:700; text-decoration:none; cursor:pointer; }
+    body .confirmation-actions button:hover, body .confirmation-actions a:hover { border-color:#cbd3df; background:#e9edf2; color:#303b4c; }
+    body .confirmation-actions .confirmation-confirm { border-color:#c44750; background:#c44750; color:#fff; }
+    body .confirmation-actions .confirmation-confirm:hover { border-color:#ad3540; background:#ad3540; color:#fff; transform:translateY(-1px); }
+    body .clinical-delete-actions button:focus-visible, body .schedule-delete-actions button:focus-visible, body .task-delete-actions button:focus-visible, body .budget-delete-actions button:focus-visible, body .notification-delete-actions button:focus-visible, body .confirmation-actions button:focus-visible, body .confirmation-actions a:focus-visible { outline:3px solid #73809655; outline-offset:3px; }
+    body .validation-message { position:fixed; z-index:1300; display:flex; max-width:min(340px,calc(100vw - 1rem)); align-items:center; gap:.65rem; box-sizing:border-box; padding:.65rem .75rem; border:1px solid #d9dfe8; border-radius:10px; background:#fff; color:#344054; font-size:.82rem; font-weight:550; line-height:1.4; box-shadow:0 10px 28px #1e293b25; }
+    body .validation-message::before { position:absolute; top:-6px; left:var(--validation-arrow-left,18px); width:10px; height:10px; transform:rotate(45deg); border-top:1px solid #d9dfe8; border-left:1px solid #d9dfe8; background:#fff; content:""; }
+    body .validation-message.is-above::before { top:auto; bottom:-6px; transform:rotate(225deg); }
+    body .validation-message-icon { display:grid; width:23px; height:23px; flex:0 0 23px; place-items:center; border-radius:7px; background:#fff1f2; color:#c44750; font-size:.85rem; font-weight:800; }
+    body .validation-message-copy { flex:1; }
+    body .validation-message-close { display:grid; width:24px; height:24px; flex:0 0 24px; place-items:center; padding:0; border:0; border-radius:6px; background:transparent; color:#7b8493; font:inherit; font-size:1rem; cursor:pointer; }
+    body .validation-message-close:hover { background:#f1f3f6; color:#303744; }
   </style>
 </body>
 </html>

@@ -25,6 +25,12 @@
   .dash-search input:focus { box-shadow:none; }
   .manage-users-search > span,.manage-users-search input { font-weight:700; }
   .dash-scroll-area { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; }
+  .dash-scroll-area { scrollbar-width:thin; scrollbar-color:#aeb7c5 #eef1f6; }
+  .dash-scroll-area::-webkit-scrollbar { width:10px; }
+  .dash-scroll-area::-webkit-scrollbar-track { background:#eef1f6; }
+  .dash-scroll-area::-webkit-scrollbar-thumb { border:2px solid #eef1f6; border-radius:999px; background:#aeb7c5; }
+  .dash-scroll-area::-webkit-scrollbar-thumb:hover { background:#8995a6; }
+  .dash-scroll-area::-webkit-scrollbar-button { display:none; width:0; height:0; }
   .dashboard-shell.manage-users-page .dash-scroll-area { overflow-y:scroll; }
   .topbar-spacer { flex:1; }
   .account-menu { position:relative; }

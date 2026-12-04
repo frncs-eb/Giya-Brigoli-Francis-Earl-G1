@@ -6,17 +6,17 @@
   <div>
     <span class="profile-eyebrow">Account</span>
     <h1>Profile settings</h1>
-    <p>Manage the personal details associated with your Giya account.</p>
+    <p>Keep the details connected to your Giya account up to date.</p>
   </div>
 {% endblock %}
 
 {% block account_form %}
   <section class="profile-form-card">
     <div class="profile-card-heading">
-      <span class="profile-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+      <span class="profile-card-avatar" aria-hidden="true">{% firstof user.first_name|first user.username|first %}</span>
       <div>
         <h2>Personal information</h2>
-        <p>Update your name and account details below.</p>
+        <p>Make sure your name and contact details are right.</p>
       </div>
     </div>
     <form method="post">

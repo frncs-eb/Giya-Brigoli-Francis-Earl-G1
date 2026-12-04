@@ -9,12 +9,13 @@
     <div class="notifications-toolbar">
       <form class="notification-filters" method="get" action="{% url 'notifications:list' %}">
         <div class="notification-category-filter">
-          <label for="notification-category">Category</label>
+          <label for="notification-category-trigger">Category</label>
           <select id="notification-category" name="category">
             <option value="">All categories</option>
             <option value="UNREAD"{% if unread and not category %} selected{% endif %}>Unread</option>
             {% for value,label in categories %}<option value="{{ value }}"{% if category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
           </select>
+          <button type="button" id="notification-category-trigger" class="notification-category-trigger" aria-haspopup="listbox" aria-expanded="false"><span></span><i aria-hidden="true"></i></button>
         </div>
         {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
         <button class="notifications-button primary" type="submit">Apply filters</button>
@@ -78,6 +79,69 @@
   </form>
 </dialog>
 <script>
+  (() => {
+    const select = document.getElementById('notification-category');
+    const trigger = document.getElementById('notification-category-trigger');
+    if (!select || !trigger) return;
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+    const menu = document.createElement('div');
+    menu.className = 'notification-category-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.setAttribute('aria-labelledby', trigger.id);
+    document.body.append(menu);
+    const update = () => {
+      trigger.querySelector('span').textContent = select.selectedOptions[0]?.textContent.trim() || 'All categories';
+      menu.querySelectorAll('[role="option"]').forEach((item) => item.setAttribute('aria-selected', String(item.dataset.value === select.value)));
+    };
+    const close = () => { menu.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); };
+    const position = () => {
+      const rect = trigger.getBoundingClientRect();
+      const width = Math.min(Math.max(rect.width, 220), innerWidth - 16);
+      const maxHeight = Math.min(280, innerHeight - 16);
+      const height = Math.min(maxHeight, menu.scrollHeight || maxHeight);
+      const below = innerHeight - rect.bottom >= height + 4;
+      menu.style.left = `${Math.min(Math.max(8, rect.left), innerWidth - width - 8)}px`;
+      menu.style.width = `${width}px`;
+      menu.style.maxHeight = `${maxHeight}px`;
+      menu.style.top = `${below ? rect.bottom + 4 : Math.max(8, rect.top - height - 4)}px`;
+    };
+    [...select.options].forEach((option) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'notification-category-option';
+      item.setAttribute('role', 'option');
+      item.dataset.value = option.value;
+      item.textContent = option.textContent.trim();
+      item.addEventListener('click', () => {
+        select.value = option.value;
+        update();
+        close();
+        trigger.focus();
+      });
+      menu.append(item);
+    });
+    update();
+    trigger.addEventListener('click', () => {
+      if (menu.classList.contains('is-open')) { close(); return; }
+      menu.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      position();
+      menu.querySelector('[aria-selected="true"]')?.focus();
+    });
+    menu.addEventListener('keydown', (event) => {
+      const items = [...menu.querySelectorAll('[role="option"]')];
+      const index = items.indexOf(document.activeElement);
+      if (event.key === 'Escape') { close(); trigger.focus(); }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[(index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus(); }
+      if (event.key === 'Home') { event.preventDefault(); items[0]?.focus(); }
+      if (event.key === 'End') { event.preventDefault(); items.at(-1)?.focus(); }
+    });
+    document.addEventListener('pointerdown', (event) => { if (!menu.contains(event.target) && !trigger.contains(event.target)) close(); });
+    window.addEventListener('resize', () => { if (menu.classList.contains('is-open')) position(); });
+    window.addEventListener('scroll', () => { if (menu.classList.contains('is-open')) position(); }, true);
+  })();
+
   (() => {
     const dialog = document.querySelector('.notification-delete-dialog');
     const form = document.getElementById('notification-delete-confirm-form');

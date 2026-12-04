@@ -12,14 +12,16 @@
   .task-delete-card button { background:#d94b55; }
   .task-delete-card button:hover { background:#bd3944; }
 </style>
-<div class="task-delete-page">
-  <section class="task-delete-card">
-    <h1>Delete task?</h1>
-    <p>Delete <strong>{{ task.title }}</strong> for {{ task.course }}?</p>
-    <form method="post" action="{% url 'tasks:delete' task.pk %}">
+<div class="task-delete-page confirmation-page">
+  <section class="task-delete-card confirmation-card">
+    <div class="confirmation-heading">
+      <span class="confirmation-icon" aria-hidden="true">!</span>
+      <div><h1>Delete task?</h1><p>Delete <strong>{{ task.title }}</strong> for {{ task.course }}?</p><p>This action cannot be undone.</p></div>
+    </div>
+    <form class="confirmation-actions" method="post" action="{% url 'tasks:delete' task.pk %}">
       {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
-      <button type="submit">Delete task</button>
       <a href="{% url 'tasks:home' %}">Cancel</a>
+      <button class="confirmation-confirm" type="submit">Delete task</button>
     </form>
   </section>
 </div>

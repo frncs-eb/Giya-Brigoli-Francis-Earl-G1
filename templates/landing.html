@@ -6,12 +6,16 @@
 <style>
   :root { color: #283448; background: #f7f9fd; font-family: "Segoe UI", Tahoma, sans-serif; }
   body:has(.landing-page) { display: flex; height: 100vh; height: 100dvh; min-height: 0; flex-direction: column; overflow: hidden; background: #f7f9fd; color: #283448; }
-  body:has(.landing-page) header { position: relative; z-index: 2; flex: 0 0 auto; padding: .8rem max(1.25rem, calc((100% - 1120px) / 2)); border-bottom-color: #e6ebf4; }
-  body:has(.landing-page) header nav { gap: .6rem; }
-  body:has(.landing-page) header nav a { padding: .65rem .95rem; border-radius: 9px; color: #4b566b; font-size: .9rem; font-weight: 650; text-decoration: none; }
-  body:has(.landing-page) header nav a:hover { background: #f2f5fb; color: #2864e8; }
-  body:has(.landing-page) header nav a:last-child { background: #2864e8; color: #fff; }
-  body:has(.landing-page) header nav a:last-child:hover { background: #1f55cb; }
+  body:has(.landing-page) header.landing-header { position:relative; z-index:2; display:grid; flex:0 0 auto; grid-template-columns:minmax(150px,1fr) auto minmax(190px,1fr); align-items:center; gap:1.25rem; min-height:72px; padding:.75rem max(1.5rem,calc((100% - 1240px)/2)); border-bottom:1px solid #f0f1f3; background:#fff; }
+  body:has(.landing-page) header.landing-header .giya-brand { justify-self:start; font-size:1.35rem; }
+  body:has(.landing-page) header.landing-header .landing-navigation { display:flex; min-width:330px; align-items:center; justify-content:space-around; gap:.35rem; padding:.3rem .45rem; border:1px solid #f0f1f2; border-radius:11px; background:#f8f8f8; }
+  body:has(.landing-page) header.landing-header .landing-navigation a { padding:.68rem 1.15rem; border-radius:8px; color:#343434; font-size:.82rem; font-weight:500; text-decoration:none; white-space:nowrap; transition:background-color .15s ease,color .15s ease; }
+  body:has(.landing-page) header.landing-header .landing-navigation a:hover { background:#ececec; color:#111; }
+  .landing-header-actions { display:flex; align-items:center; justify-self:end; gap:1.15rem; }
+  .landing-header-actions .landing-login { padding:.6rem .2rem; color:#333; font-size:.82rem; font-weight:500; text-decoration:none; }
+  .landing-header-actions .landing-login:hover { color:#000; }
+  .landing-header-actions .landing-trial { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:.6rem 1rem; border:1px solid #050505; border-radius:10px; background:#050505; color:#fff; font-size:.8rem; font-weight:550; text-decoration:none; white-space:nowrap; transition:background-color .15s ease,transform .15s ease; }
+  .landing-header-actions .landing-trial:hover { transform:translateY(-1px); background:#252525; color:#fff; }
   .landing-scroll { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
   body:has(.landing-page) main.landing-main { width: 100%; max-width: none; margin: 0 auto; }
   .landing-wrap { width: min(100% - 2.5rem, 1120px); margin: 0 auto; }
@@ -47,12 +51,12 @@
   .workspace-item-check { display: grid; width: 19px; height: 19px; flex: 0 0 19px; place-items: center; margin-left: auto; border: 1px solid #dce5f4; border-radius: 50%; color: #2864e8; font-size: .68rem; }
   .workspace-foot { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; padding: .85rem .9rem; border-radius: 10px; background: #f6f8fc; color: #6b768a; font-size: .75rem; line-height: 1.45; }
   .workspace-foot span { color: #2864e8; font-weight: 750; }
-  .landing-features { padding: 5rem 0 5.3rem; border-top: 1px solid #e9edf4; background: #fff; }
-  .section-heading { max-width: 660px; margin: 0 auto 2.5rem; text-align: center; }
+  .landing-features { padding: 1rem 0 3.5rem; border-top: 1px solid #e9edf4; background: #fff; }
+  .section-heading { max-width: 660px; margin: 0 auto 1.5rem; text-align: center; }
   .section-heading .landing-kicker { margin-bottom: .85rem; }
   .section-heading .landing-kicker::before { display: none; }
   .section-heading h2 { margin: 0; color: #263248; font-size: clamp(1.8rem, 3.2vw, 2.5rem); letter-spacing: -.04em; line-height: 1.2; }
-  .section-heading p { margin: .85rem 0 0; color: #6e798d; font-size: .98rem; line-height: 1.7; }
+  .section-heading p { margin: .6rem 0 0; color: #6e798d; font-size: .98rem; line-height: 1.6; }
   .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
   .feature-card { min-height: 190px; padding: 1.35rem; border: 1px solid #e7ebf2; border-radius: 13px; background: #fff; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
   .feature-card:hover { transform: translateY(-2px); border-color: #d2def6; box-shadow: 0 10px 24px #263e680b; }
@@ -61,9 +65,9 @@
   .feature-icon svg { width: 22px; height: 22px; fill: none; stroke: #2864e8; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
   .feature-card h3 { margin: 0; color: #303c50; font-size: 1rem; }
   .feature-card p { margin: .5rem 0 0; color: #748095; font-size: .86rem; line-height: 1.65; }
-  .landing-benefits { padding: 4.5rem 0; background: #f4f7fc; }
-  .benefit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2rem; }
-  .benefit { display: flex; align-items: flex-start; gap: .85rem; }
+  .landing-benefits { padding: 2rem 0 2.5rem; background: #f4f7fc; }
+  .benefit-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+  .benefit { display: flex; min-height:120px; align-items:flex-start; gap:.85rem; padding:1rem; border:1px solid #e3e9f3; border-radius:13px; background:#fff; box-shadow:0 4px 14px #263e6808; }
   .benefit-number { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 9px; background: #e5edff; color: #2864e8; font-size: .78rem; font-weight: 750; }
   .benefit h3 { margin: .1rem 0 .4rem; color: #344056; font-size: .94rem; }
   .benefit p { margin: 0; color: #748095; font-size: .84rem; line-height: 1.6; }
@@ -74,22 +78,26 @@
   .landing-cta .landing-button:hover { background: #f0f4ff; }
   .landing-footer { padding: 1.5rem 1rem; background: #fff; color: #7c8798; font-size: .78rem; text-align: center; }
   @media (max-width: 760px) {
-    body:has(.landing-page) header { padding: .75rem 1rem; }
+    body:has(.landing-page) header.landing-header { grid-template-columns:1fr auto; gap:.4rem .8rem; padding:.6rem 1rem; }
+    body:has(.landing-page) header.landing-header .landing-navigation { min-width:0; grid-column:1/-1; grid-row:2; justify-content:flex-start; overflow-x:auto; }
+    body:has(.landing-page) header.landing-header .landing-navigation a { padding:.55rem .75rem; }
     .landing-wrap { width: min(100% - 2rem, 560px); }
     .landing-hero { min-height: auto; grid-template-columns: 1fr; gap: 2.5rem; padding-top: 3.7rem; padding-bottom: 3.7rem; }
     .workspace-art { max-width: 500px; }
     .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .benefit-row { grid-template-columns: 1fr; gap: 1.5rem; }
+    .benefit-row { grid-template-columns: 1fr; gap: .75rem; }
   }
   @media (max-width: 480px) {
-    body:has(.landing-page) header { align-items: center; gap: .5rem; }
-    body:has(.landing-page) header .giya-brand { font-size: 1.25rem; }
-    body:has(.landing-page) header nav { gap: .15rem; }
-    body:has(.landing-page) header nav a { padding: .55rem .6rem; font-size: .78rem; }
+    body:has(.landing-page) header.landing-header { gap:.35rem .5rem; }
+    body:has(.landing-page) header.landing-header .giya-brand { font-size:1.2rem; }
+    .landing-header-actions { gap:.55rem; }
+    .landing-header-actions .landing-trial { min-height:36px; padding:.5rem .7rem; font-size:.72rem; }
+    .landing-header-actions .landing-login { font-size:.75rem; }
+    body:has(.landing-page) header.landing-header .landing-navigation a { padding:.5rem .65rem; font-size:.75rem; }
     .hero-copy h1 { font-size: 2.55rem; }
     .hero-copy > p { font-size: .98rem; }
     .feature-grid { grid-template-columns: 1fr; }
-    .landing-features { padding: 3.7rem 0; }
+    .landing-features { padding: 1rem 0 2.5rem; }
     .workspace-card { padding: 1.1rem; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -101,13 +109,13 @@
 <div class="landing-scroll">
 <div class="landing-page">
   <main class="landing-main">
-    <section class="landing-wrap landing-hero">
+    <section class="landing-wrap landing-hero" id="home">
       <div class="hero-copy">
         <span class="landing-kicker">Your student workspace</span>
         <h1>Keep your studies and clinical journey in sync.</h1>
         <p>Giya brings your class schedule, tasks, clinical training logs, and budget into one organized workspace, so it is easier to see what needs your attention.</p>
         <div class="hero-actions">
-          <a class="landing-button" href="{% url 'accounts:register' %}">Create your account</a>
+          <a class="landing-button" href="{% url 'accounts:register' %}">Create account</a>
           <a class="landing-button secondary" href="{% url 'accounts:login' %}">Log in</a>
         </div>
         <div class="hero-note">
@@ -137,7 +145,7 @@
             </div>
             <div class="workspace-item">
               <span class="workspace-item-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span>
-              <span class="workspace-item-copy"><strong>Clinical training log</strong><span>Keep entries organized</span></span>
+              <span class="workspace-item-copy"><strong>Clinical cases log</strong><span>Keep entries organized</span></span>
               <span class="workspace-item-check" aria-hidden="true">✓</span>
             </div>
           </div>
@@ -171,7 +179,7 @@
           </article>
           <article class="feature-card">
             <span class="feature-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span>
-            <h3>Clinical training log</h3>
+            <h3>Clinical cases log</h3>
             <p>Keep placement and procedure entries structured by duty, area, case, and role.</p>
           </article>
           <article class="feature-card">
@@ -190,24 +198,24 @@
       </div>
     </section>
 
-    <section class="landing-benefits">
+    <section class="landing-benefits" id="workflow">
       <div class="landing-wrap">
         <div class="section-heading">
-          <span class="landing-kicker">A steadier routine</span>
-          <h2>Less switching. More clarity.</h2>
+          <span class="landing-kicker">Your workflow</span>
+          <h2>From planning to progress, all in one place.</h2>
         </div>
         <div class="benefit-row">
           <article class="benefit">
             <span class="benefit-number">01</span>
-            <div><h3>See what is coming</h3><p>Keep your classes and deadlines in view so it is easier to plan ahead.</p></div>
+            <div><h3>Set up your schedule</h3><p>Add recurring classes and room details, then see the week ahead at a glance.</p></div>
           </article>
           <article class="benefit">
             <span class="benefit-number">02</span>
-            <div><h3>Keep useful records</h3><p>Store your coursework, clinical entries, and expense history in their own spaces.</p></div>
+            <div><h3>Capture the work</h3><p>Add coursework, deadlines, clinical entries, and expenses as they come up.</p></div>
           </article>
           <article class="benefit">
             <span class="benefit-number">03</span>
-            <div><h3>Find it when you need it</h3><p>Bring day-to-day planning together in a workspace built for student life.</p></div>
+            <div><h3>Review and adjust</h3><p>Check your dashboard for what is next, track your progress, and keep plans current.</p></div>
           </article>
         </div>
       </div>

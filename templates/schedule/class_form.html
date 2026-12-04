@@ -15,9 +15,12 @@
   .schedule-top-spacer{flex:1}.schedule-top-icon{display:grid;width:34px;height:34px;place-items:center;border:1px solid #e9edf4;border-radius:50%;background:#fff;color:#586171;text-decoration:none}
   .schedule-user{display:flex;align-items:center;gap:.55rem;color:#292e39;font-size:.78rem;font-weight:650}.schedule-avatar{display:grid;width:32px;height:32px;place-items:center;border-radius:50%;background:linear-gradient(135deg,#d6e4ff,#f7dce8);color:#3656a2;font-weight:750}
   .schedule-mobile-logout{display:none;padding:.45rem .62rem;background:#fff7f6;color:#c34747;font-size:.73rem}
-  .schedule-main{width:min(100% - 2.4rem,900px);margin:1.5rem auto 3rem}.schedule-form-card{padding:1.6rem;background:rgba(255,255,255,.95);border:1px solid #e9edf4;border-radius:14px;box-shadow:0 6px 22px #3442630c}
-  .schedule-form-card h1{margin-top:0;color:#292e39;font-size:1.6rem;letter-spacing:-.04em}.schedule-form-card label{display:block;margin:1rem 0 .4rem;color:#4d5665;font-size:.85rem;font-weight:650}
-  .schedule-form-card input,.schedule-form-card select{width:100%;padding:.72rem .8rem;border:1px solid #dce2ec;border-radius:8px;background:#fff;color:#303644;font:inherit}.schedule-form-card input:focus,.schedule-form-card select:focus{outline:2px solid #2864e833;border-color:#6a91e9}
+  .schedule-main{width:min(100% - 2.4rem,900px);margin:1.5rem auto 3rem}.schedule-form-card{padding:1.6rem;background:#fff;border:1px solid #e5eaf2;border-radius:14px;box-shadow:0 6px 22px #3442630c}
+  .schedule-form-card h1{margin-top:0;color:#303644;font-size:1.6rem;letter-spacing:-.04em}.schedule-form-card label{display:block;margin:1rem 0 .4rem;color:#505968;font-size:.85rem;font-weight:650}
+  .schedule-form-back { width:100%; margin:0 auto .9rem; }
+  .schedule-main .schedule-form-back a { display:inline-flex; align-items:center; gap:.45rem; color:#66748a; font-size:.84rem; font-weight:600; text-decoration:none; }
+  .schedule-main .schedule-form-back a:hover { color:#2864e8; }
+  .schedule-form-card input,.schedule-form-card select{width:100%;padding:.72rem .8rem;border:1px solid #dce3ef;border-radius:9px;background:#fff;color:#303644;font:inherit}.schedule-form-card input:focus,.schedule-form-card select:focus{outline:0;border-color:#7da2f4;box-shadow:0 0 0 3px #2864e81c}
   .schedule-form-card ul.errorlist{color:#bd414a;font-size:.8rem}.schedule-form-card .submit{width:auto;margin-top:1.2rem;padding:.7rem 1rem;border:1px solid #cfd6e0;border-radius:10px;background:#fff;color:#202b3d;box-shadow:0 2px 6px #25334a24;transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}.schedule-form-card .submit:hover{border-color:#c3cbd6;background:#e8ebf0;color:#303744;transform:translateY(-1px);box-shadow:0 3px 8px #25334a20}.schedule-form-card a{color:#315fbd;font-size:.84rem}
   .schedule-form-card .delete-class{margin-top:1rem;background:#c44750;color:#fff}
   @media(max-width:980px){.schedule-shell{grid-template-columns:180px minmax(0,1fr)}}
@@ -87,10 +90,11 @@
 <div class="schedule-shell">
   {% include "schedule/_navigation.html" %}
   <div class="schedule-scroll-area">
-<main class="schedule-main"><section class="schedule-form-card">
+<main class="schedule-main">
+      <p class="schedule-form-back"><a href="{% url 'schedule:calendar' %}?view={{ view }}&amp;date={{ current|date:'Y-m-d' }}"><span aria-hidden="true">←</span> Back to calendar</a></p>
+<section class="schedule-form-card">
       <h1>{% if is_edit %}Edit class{% else %}New class{% endif %}</h1>
       <form method="post">{% csrf_token %}<input type="hidden" name="fallback" value="1"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="date" value="{{ current|date:'Y-m-d' }}">{% for field in form %}{% if field.name == "start_time" %}{{ field }}{{ form.end_time }}<label>Class time</label><button type="button" class="schedule-time-trigger" data-schedule-time-trigger><span class="schedule-time-value"><small>Start time</small><strong data-schedule-start-label>Choose time</strong></span><span class="schedule-time-separator" aria-hidden="true">–</span><span class="schedule-time-value"><small>End time</small><strong data-schedule-end-label>Choose time</strong></span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>{{ form.start_time.errors }}{{ form.end_time.errors }}{% elif field.name != "end_time" %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}{% endif %}{% endfor %}<button class="submit" type="submit">Save class</button></form>
-      <p><a href="{% url 'schedule:calendar' %}?view={{ view }}&amp;date={{ current|date:'Y-m-d' }}">← Back to calendar</a></p>
       {% if is_edit %}<form method="post" id="delete-form" data-schedule-delete-form action="{% url 'schedule:class_delete' object.pk %}">{% csrf_token %}<input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="date" value="{{ current|date:'Y-m-d' }}"><button class="delete-class" type="submit">Drop Class</button></form>{% endif %}
     </section></main>
   </div>
@@ -128,6 +132,8 @@
 <style>
   .schedule-form-card input[data-schedule-time-input] { display:none; }
   .schedule-form-card .schedule-time-trigger { display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) 20px; align-items:center; gap:.85rem; width:100%; min-height:72px; margin:0 0 .35rem; padding:.75rem 1rem; border:1px solid #dce2ec; border-radius:12px; background:linear-gradient(135deg,#fff,#fbfcff); color:#303644; font:inherit; text-align:left; cursor:pointer; transition:border-color .15s ease,box-shadow .15s ease,background .15s ease; }
+  .schedule-form-card .schedule-custom-select-trigger { min-height:52px; box-sizing:border-box; }
+  .schedule-form-card .schedule-time-trigger { height:52px; min-height:52px; box-sizing:border-box; padding:.35rem .8rem; }
   .schedule-form-card .schedule-time-trigger:hover { border-color:#a9bfeb; background:#fff; box-shadow:0 3px 12px #3442630d; }
   .schedule-form-card .schedule-time-trigger:focus-visible { outline:0; border-color:#7da2f4; box-shadow:0 0 0 3px #2864e81c; }
   .schedule-form-card .schedule-time-trigger svg { width:19px; height:19px; justify-self:end; fill:none; stroke:#77869c; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -160,7 +166,7 @@
   .schedule-time-actions button:not(.apply):hover { border-color:#cbd3df; background:#f4f6f9; color:#465162; }
   .schedule-time-actions button.apply { border-color:#cfd6e0; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
   .schedule-time-actions button.apply:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; }
-  @media(max-width:420px) { .schedule-form-card .schedule-time-trigger { grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) 18px; gap:.55rem; padding:.65rem .7rem; } .schedule-form-card .schedule-time-value strong { font-size:.78rem; } .schedule-time-dialog { padding:1rem 1rem 0; } .schedule-time-row { align-items:flex-start; flex-direction:column; justify-content:center; gap:.35rem; padding:.55rem 0; } .schedule-time-selects { width:100%; } .schedule-time-picker { flex:1; min-width:0; } .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-minute"] .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-period"] .schedule-time-select { width:100%; min-width:0; } .schedule-time-options { min-width:64px; } .schedule-time-actions { margin:0 -1rem; padding:.7rem 1rem; } .schedule-time-actions > span { display:none; } }
+  @media(max-width:420px) { .schedule-form-card .schedule-time-trigger { grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr) 18px; gap:.55rem; padding:.35rem .7rem; } .schedule-form-card .schedule-time-value strong { font-size:.78rem; } .schedule-time-dialog { padding:1rem 1rem 0; } .schedule-time-row { align-items:flex-start; flex-direction:column; justify-content:center; gap:.35rem; padding:.55rem 0; } .schedule-time-selects { width:100%; } .schedule-time-picker { flex:1; min-width:0; } .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-minute"] .schedule-time-select,.schedule-time-picker[data-schedule-picker$="-period"] .schedule-time-select { width:100%; min-width:0; } .schedule-time-options { min-width:64px; } .schedule-time-actions { margin:0 -1rem; padding:.7rem 1rem; } .schedule-time-actions > span { display:none; } }
 </style>
 <script>
   (() => {

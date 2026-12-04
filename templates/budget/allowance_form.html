@@ -7,13 +7,20 @@
   <section class="card budget-form-card budget-allowance-form-card">
     <h1>{{ title }}</h1>
     <p class="budget-form-intro">{% if allowance %}Update the amount and period for this allowance.{% else %}Set the amount and date range you want to budget for.{% endif %}</p>
-    <form method="post" class="budget-form">
+    <form method="post" class="budget-form budget-allowance-form">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="budget-form-errors">{{ form.non_field_errors }}</div>{% endif %}
       {% for field in form %}
         {% if field.name == "start_date" or field.name == "end_date" %}
           {{ field }}
           {% if field.errors %}<div class="budget-form-errors">{{ field.errors }}</div>{% endif %}
+        {% elif field.name == "period_type" %}
+          <div class="budget-form-field budget-choice-field">
+            <label for="{{ field.id_for_label }}_trigger">{{ field.label }}</label>
+            {{ field }}
+            <button type="button" id="{{ field.id_for_label }}_trigger" class="budget-choice-trigger" aria-haspopup="listbox" aria-expanded="false"><span></span><i aria-hidden="true"></i></button>
+            {% if field.errors %}<div class="budget-form-errors">{{ field.errors }}</div>{% endif %}
+          </div>
         {% else %}
           <div class="budget-form-field">
             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
