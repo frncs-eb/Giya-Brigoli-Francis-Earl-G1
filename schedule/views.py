@@ -135,7 +135,18 @@ def class_delete(request, pk):
     obj = get_object_or_404(ClassSchedule, pk=pk, user=request.user)
     name = obj.subject_name
     obj.delete()
-    messages.success(request, f'{name} deleted from your schedule.')
+    messages.success(request, f'{name} dropped from your schedule.')
+    view = request.POST.get('view', 'week')
+    if view not in ('week', 'month'):
+        view = 'week'
+    return redirect(_calendar_url(view, _parse_date(request.POST.get('date'))))
+
+
+@login_required
+@require_POST
+def class_drop_all(request):
+    count, _ = ClassSchedule.objects.filter(user=request.user).delete()
+    messages.success(request, f'{count} class(es) dropped from your schedule.')
     view = request.POST.get('view', 'week')
     if view not in ('week', 'month'):
         view = 'week'
