@@ -36,6 +36,7 @@
     for (let hour = 1; hour <= 12; hour += 1) {
       endHourSelect.add(new Option(String(hour), String(hour)));
     }
+    window.initGiyaTimeControls(picker);
 
     const parseValue = (value) => {
       const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value || "");
@@ -97,19 +98,22 @@
       hourSelect.value = String(hour % 12 || 12);
       minuteSelect.value = String(draftDate.getMinutes()).padStart(2, "0");
       periodSelect.value = hour >= 12 ? "PM" : "AM";
+      [hourSelect, minuteSelect, periodSelect].forEach((select) => select.dispatchEvent(new Event("change", { bubbles: true })));
     };
     const syncEndTimeControls = () => {
       const match = /^(\d{2}):(\d{2})$/.exec(endTimeInput.value || "");
       if (!match) {
-        endHourSelect.value = "";
-        endMinuteSelect.value = "";
-        endPeriodSelect.value = "";
+        endHourSelect.value = "12";
+        endMinuteSelect.value = "00";
+        endPeriodSelect.value = "AM";
+        [endHourSelect, endMinuteSelect, endPeriodSelect].forEach((select) => select.dispatchEvent(new Event("change", { bubbles: true })));
         return;
       }
       const hour = Number(match[1]);
       endHourSelect.value = String(hour % 12 || 12);
       endMinuteSelect.value = match[2];
       endPeriodSelect.value = hour >= 12 ? "PM" : "AM";
+      [endHourSelect, endMinuteSelect, endPeriodSelect].forEach((select) => select.dispatchEvent(new Event("change", { bubbles: true })));
     };
     const updateDraftTime = () => {
       let hour = Number(hourSelect.value) % 12;
@@ -154,7 +158,7 @@
     const openPicker = () => {
       const value = currentValue();
       draftDate = parseValue(value) || getManilaDate();
-      if (!value) draftDate.setHours(23, 59, 0, 0);
+      if (!value) draftDate.setHours(0, 0, 0, 0);
       visibleMonth = new Date(draftDate.getFullYear(), draftDate.getMonth(), 1);
       syncTimeControls();
       syncEndTimeControls();
@@ -202,7 +206,7 @@
       const endTimeValue = timeFromControls(endHourSelect, endMinuteSelect, endPeriodSelect);
       if (endTimeInput.required && !endTimeValue) {
         error.hidden = false;
-        endHourSelect.focus();
+        endHourSelect.parentElement.querySelector(".task-time-control-trigger").focus();
         return;
       }
       const value = formatValue(draftDate);
@@ -236,8 +240,8 @@
         event.preventDefault();
         if (!panel.open) openPicker();
         error.hidden = false;
-        if (endTimeInput.required && !endTimeInput.value) endHourSelect.focus();
-        else hourSelect.focus();
+        if (endTimeInput.required && !endTimeInput.value) endHourSelect.parentElement.querySelector(".task-time-control-trigger").focus();
+        else hourSelect.parentElement.querySelector(".task-time-control-trigger").focus();
       }
     });
   })();

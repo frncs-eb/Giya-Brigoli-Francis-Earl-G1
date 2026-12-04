@@ -34,10 +34,25 @@
   .task-form-card textarea,.task-form-card input,.task-form-card select { width:100%; margin-top:.15rem; padding:.7rem .75rem; border:1px solid #e2e6ee; border-radius:8px; background:#fff; color:#343b49; font:inherit; font-size:.86rem; }
   .task-form-card textarea { min-height:108px; resize:vertical; }
   .task-form-card input:focus,.task-form-card select:focus,.task-form-card textarea:focus { outline:2px solid #2864e833; border-color:#8eacef; }
+  .task-form-card .task-status-control { position:relative; width:100%; min-width:0; }
+  .task-form-card .task-status-native { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+  .task-form-card .task-status-trigger { display:flex; width:100%; min-height:42px; align-items:center; justify-content:space-between; gap:.55rem; margin-top:.15rem; padding:.6rem .75rem; border:1px solid #d6dce5; border-radius:10px; background:#fff; color:#354052; font:inherit; font-size:.86rem; font-weight:550; text-align:left; cursor:pointer; }
+  .task-form-card .task-status-trigger:focus-visible,.task-form-card .task-status-control.is-open .task-status-trigger { border-color:#bfc7d2; outline:0; box-shadow:0 0 0 3px #34405418; }
+  .task-status-trigger::after { width:7px; height:7px; flex:0 0 7px; transform:translateY(-2px) rotate(45deg); border-right:1.6px solid #576373; border-bottom:1.6px solid #576373; content:""; }
+  .task-status-trigger.status-not-started { border-color:#d6dce5; background:#f1f3f6; color:#465162; }
+  .task-status-trigger.status-in-progress { border-color:#e7d7ad; background:#fbf5e7; color:#715a24; }
+  .task-status-trigger.status-done { border-color:#c5dfd0; background:#e8f3ec; color:#285b40; }
+  .task-status-menu { position:fixed; z-index:1000; display:none; width:max-content; min-width:180px; max-width:calc(100vw - 16px); padding:.25rem; border:1px solid #dce1e8; border-radius:10px; background:#fff; box-shadow:0 10px 24px #25334a20; }
+  .task-status-menu.is-open { display:grid; gap:2px; }
+  .task-status-option { width:100%; min-height:36px; padding:.5rem .65rem; border:0; border-radius:7px; background:transparent; color:#3e4756; font:inherit; font-size:.82rem; font-weight:500; text-align:left; cursor:pointer; }
+  .task-status-option:hover,.task-status-option:focus-visible { outline:0; background:#f1f3f6; color:#263244; }
+  .task-status-option[aria-selected="true"] { background:#e9edf2; color:#263244; font-weight:700; }
+  .task-status-option[data-status="IN_PROGRESS"][aria-selected="true"] { background:#fbf5e7; color:#715a24; }
+  .task-status-option[data-status="DONE"][aria-selected="true"] { background:#e8f3ec; color:#285b40; }
   .task-form-actions { display:flex; align-items:center; gap:.65rem; margin-top:1.35rem; padding-top:1rem; border-top:1px solid #edf0f5; }
   .task-form-actions button,.task-form-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:.55rem .9rem; border:1px solid transparent; border-radius:8px; font-size:.82rem; font-weight:650; text-decoration:none; }
-  .task-form-actions button { background:var(--blue); }
-  .task-form-actions button:hover { background:#1e54cb; }
+  .task-form-actions button { border-color:#cfd6e0; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .task-form-actions button:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
   .task-form-actions a { border-color:#e2e7ef; color:#5b6678; background:#fff; }
   .task-form-actions a:hover { background:#f6f8fc; }
   @media(max-width:980px) { .task-edit-shell { grid-template-columns:180px minmax(0,1fr); } }
@@ -57,7 +72,7 @@
           <div class="task-edit-fields">
             {% for field in form %}
               <div class="edit-field edit-field-{{ field.name }}">
-                <label for="{% if field.name == 'due_date' %}id_due_date_trigger{% else %}{{ field.id_for_label }}{% endif %}">{{ field.label }}</label>
+                <label for="{% if field.name == 'due_date' %}id_due_date_trigger{% elif field.name == 'status' %}id_status_trigger{% else %}{{ field.id_for_label }}{% endif %}">{{ field.label }}</label>
                 {% if field.name == "course" %}
                   {% include "tasks/_course_picker.html" with field=field %}
                 {% elif field.name == "due_date" %}
@@ -77,4 +92,89 @@
       </section>
     </div>
 </div>
+<script>
+  (() => {
+    const select = document.querySelector('.task-form-card select[name="status"]');
+    if (!select) return;
+    const classes = { NOT_STARTED: 'status-not-started', IN_PROGRESS: 'status-in-progress', DONE: 'status-done' };
+    const control = document.createElement('div');
+    control.className = 'task-status-control';
+    select.parentNode.insertBefore(control, select);
+    control.append(select);
+    select.classList.add('task-status-native');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.id = 'id_status_trigger';
+    trigger.className = 'task-status-trigger';
+    trigger.setAttribute('role', 'combobox');
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-label', 'Status');
+    const label = document.createElement('span');
+    trigger.append(label);
+    const menu = document.createElement('div');
+    menu.className = 'task-status-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.setAttribute('aria-label', 'Status');
+    const refresh = () => {
+      label.textContent = select.options[select.selectedIndex]?.textContent.trim() || 'Choose status';
+      trigger.classList.remove(...Object.values(classes));
+      if (classes[select.value]) trigger.classList.add(classes[select.value]);
+      menu.querySelectorAll('.task-status-option').forEach((option) => option.setAttribute('aria-selected', String(option.dataset.status === select.value)));
+    };
+    const positionMenu = () => {
+      const rect = trigger.getBoundingClientRect();
+      menu.style.width = `${Math.max(rect.width, 180)}px`;
+      const height = menu.offsetHeight;
+      menu.style.top = `${rect.bottom + height + 8 <= innerHeight ? rect.bottom + 5 : Math.max(8, rect.top - height - 5)}px`;
+      menu.style.left = `${Math.min(Math.max(8, rect.left), innerWidth - menu.offsetWidth - 8)}px`;
+    };
+    [...select.options].forEach((option) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'task-status-option';
+      item.setAttribute('role', 'option');
+      item.dataset.status = option.value;
+      item.textContent = option.textContent.trim();
+      item.addEventListener('click', () => {
+        select.value = option.value;
+        refresh();
+        control.classList.remove('is-open');
+        menu.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus();
+      });
+      menu.append(item);
+    });
+    control.append(trigger);
+    document.body.append(menu);
+    trigger.addEventListener('click', () => {
+      const open = !control.classList.contains('is-open');
+      control.classList.toggle('is-open', open);
+      menu.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) { positionMenu(); menu.querySelector('[aria-selected="true"]')?.focus(); }
+    });
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { control.classList.remove('is-open'); menu.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); }
+      if (event.key === 'ArrowDown' && !control.classList.contains('is-open')) { event.preventDefault(); trigger.click(); }
+    });
+    menu.addEventListener('keydown', (event) => {
+      const items = [...menu.querySelectorAll('.task-status-option')];
+      const index = items.indexOf(document.activeElement);
+      if (event.key === 'Escape') { control.classList.remove('is-open'); menu.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); trigger.focus(); }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[(index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus(); }
+      if (event.key === 'Home') { event.preventDefault(); items[0]?.focus(); }
+      if (event.key === 'End') { event.preventDefault(); items.at(-1)?.focus(); }
+    });
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.task-status-control,.task-status-menu')) { control.classList.remove('is-open'); menu.classList.remove('is-open'); trigger.setAttribute('aria-expanded', 'false'); }
+    });
+    window.addEventListener('resize', () => { if (control.classList.contains('is-open')) positionMenu(); });
+    window.addEventListener('scroll', () => { if (control.classList.contains('is-open')) positionMenu(); }, true);
+    refresh();
+  })();
+</script>
 {% endblock %}
