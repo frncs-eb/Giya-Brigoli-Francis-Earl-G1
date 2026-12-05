@@ -71,7 +71,7 @@
   .section-head p { margin:.25rem 0 0; color:var(--muted); font-size:.75rem; }
   .section-head > a { color:#647084; font-size:.73rem; text-decoration:none; }
   .section-head > a:hover { color:var(--blue); }
-  .metric-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+  .metric-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.75rem; }
   .metric-card { min-width:0; padding:.9rem 1rem; border:1px solid #edf0f5; border-radius:10px; background:linear-gradient(145deg,#fff,#fbfcff); }
   .metric-label { color:#89919f; font-size:.66rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
   .metric-number { display:block; margin:.32rem 0 .15rem; color:#303644; font-size:1.45rem; font-weight:750; letter-spacing:-.04em; }
@@ -81,6 +81,8 @@
   .dashboard-page th,.dashboard-page td { padding:.65rem .55rem; border-color:#edf0f5; }
   .dashboard-page th { color:#8b93a0; font-size:.65rem; letter-spacing:.06em; text-align:left; text-transform:uppercase; }
   .dashboard-page td { color:#505968; font-size:.73rem; }
+  .manage-users-page .dashboard-page th:nth-child(2),.manage-users-page .dashboard-page td:nth-child(2),
+  .manage-users-page .dashboard-page th:nth-child(3),.manage-users-page .dashboard-page td:nth-child(3) { width:16%; }
   .dashboard-page a { color:#386bd0; }
   .user-status { display:inline-flex; align-items:center; padding:.22rem .5rem; border-radius:999px; background:#edf8f3; color:#32845f; font-size:.68rem; font-weight:700; }
   .user-status.inactive { background:#fff1f0; color:#c44750; }
@@ -88,6 +90,19 @@
   .edit-user-link:hover { border-color:#c3d4f7; background:#dfe9ff; color:#244f9f !important; }
   .edit-user-link:focus-visible { outline:2px solid #2864e8; outline-offset:2px; }
   .edit-user-link svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .user-row-actions { display:flex; align-items:center; gap:.4rem; }
+  .user-row-actions form { margin:0; }
+  .user-row-actions > .edit-user-link,
+  .user-row-actions > .delete-user-button,
+  .user-row-actions > form { width:120px; height:36px; box-sizing:border-box; }
+  .user-row-actions > .edit-user-link,
+  .user-row-actions > .delete-user-button,
+  .user-row-actions > form > .delete-user-button { justify-content:center; }
+  .user-row-actions > form > .delete-user-button { width:100%; height:100%; }
+  .delete-user-button { display:inline-flex; align-items:center; padding:.42rem .65rem; border:1px solid #f0d4d7; border-radius:7px; background:#fff5f5; color:#b53d49; font:inherit; font-size:.72rem; font-weight:700; line-height:1; white-space:nowrap; cursor:pointer; }
+  .delete-user-button:hover { border-color:#e5b7bd; background:#ffe9eb; }
+  .delete-user-button:focus-visible { outline:2px solid #c44750; outline-offset:2px; }
+  .user-delete-confirm-form { margin:0; }
   .dash-empty { padding:.85rem .15rem; color:#858d9b; font-size:.76rem; }
   .account-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem 1rem; }
   .account-form-field { min-width:0; margin:0; }
@@ -97,17 +112,42 @@
   .account-form-check { display:flex; align-items:center; gap:.55rem; padding:.55rem 0; color:#414958; font-size:.82rem; }
   .account-form-errors { margin:.3rem 0 0; color:#c44750; font-size:.72rem; }
   .account-form-errors ul { margin:.2rem 0 0; padding-left:1rem; }
-  .account-form-actions { grid-column:1/-1; display:flex; align-items:center; gap:.7rem; margin-top:.4rem; }
+  .account-form-actions { grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:.7rem; margin-top:.4rem; }
   .account-form-actions button,.account-form-actions a { display:inline-flex; align-items:center; padding:.65rem .9rem; border:1px solid #e8ebf1; border-radius:8px; background:#fff; color:#465061; font:inherit; font-size:.82rem; font-weight:650; text-decoration:none; cursor:pointer; }
   .account-form-actions button { border-color:#cfd6e0; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
   .account-form-actions button:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
   .pagination { display:flex; align-items:center; justify-content:space-between; gap:.8rem; margin-top:1rem; color:#7b8392; font-size:.75rem; }
   .pagination a { padding:.4rem .65rem; border:1px solid #e8ebf1; border-radius:7px; color:#465061; text-decoration:none; }
   .pagination a:hover { background:#f6f8ff; }
-  @media(max-width:980px) { .dashboard-shell { grid-template-columns:220px minmax(0,1fr); } }
-  @media(max-width:720px) { body:has(.dashboard-shell) { overflow:auto; } .dashboard-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:64px minmax(0,1fr); grid-template-rows:1fr; align-items:start; } .dashboard-content { grid-column:2; height:auto; min-height:100vh; overflow:visible; } .dash-scroll-area { flex:initial; min-height:auto; overflow:visible; } .dash-sidebar { position:sticky; top:0; grid-column:1; grid-row:1; height:100vh; height:100dvh; align-items:center; gap:.65rem; padding:.7rem .25rem; border-right:1px solid #e9edf4; border-bottom:0; } .dash-brand { justify-content:center; width:100%; padding:.1rem 0; font-size:0; } .dash-brand .giya-brand-icon { width:48px; height:auto; max-width:100%; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; width:100%; } .dash-sidebar .side-nav-wrap.mobile-nav .side-group-title { display:none; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; flex-direction:column; gap:.15rem; width:100%; overflow:visible; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { display:flex; flex:0 0 auto; flex-direction:column; justify-content:center; gap:.2rem; width:100%; min-height:54px; padding:.4rem .1rem; border-radius:9px; font-size:.56rem; line-height:1.1; text-align:center; overflow-wrap:anywhere; } .dash-sidebar .side-icon { width:20px; min-height:20px; flex:0 0 20px; } .dash-topbar { position:static; } }
+  @media(max-width:980px) { .dashboard-shell { grid-template-columns:220px minmax(0,1fr); } .metric-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media(max-width:720px) { body:has(.dashboard-shell) { overflow:auto; } .dashboard-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:64px minmax(0,1fr); grid-template-rows:1fr; align-items:start; } .dashboard-content { grid-column:2; height:auto; min-height:100vh; overflow:visible; } .dash-scroll-area { flex:initial; min-height:auto; overflow:visible; } .dash-sidebar { position:sticky; top:0; grid-column:1; grid-row:1; height:100vh; height:100dvh; align-items:center; gap:.65rem; padding:.7rem .25rem; border-right:1px solid #e9edf4; border-bottom:0; } .dash-brand { justify-content:center; width:100%; padding:.1rem 0; font-size:0; } .dash-brand .giya-brand-icon { width:48px; height:auto; max-width:100%; } .dash-sidebar > .side-nav-wrap { display:none; } .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; width:100%; } .dash-sidebar .side-nav-wrap.mobile-nav .side-group-title { display:none; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; flex-direction:column; gap:.15rem; width:100%; overflow:visible; } .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { display:flex; flex:0 0 auto; flex-direction:column; justify-content:center; gap:.2rem; width:100%; min-height:54px; padding:.4rem .1rem; border-radius:9px; font-size:.56rem; line-height:1.1; text-align:center; overflow-wrap:anywhere; } .dash-sidebar .side-icon { width:20px; min-height:20px; flex:0 0 20px; } .dash-topbar { position:static; } .metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:520px) { .dash-topbar { flex-basis:58px; height:58px; min-height:58px; gap:.4rem; padding:.4rem .55rem; } .dash-search { flex:1 1 0; width:auto; min-width:0; max-width:none; gap:.3rem; padding:.45rem .55rem; } .dash-search input { width:100%; min-width:0; font-size:.68rem; } .topbar-spacer { flex:0 1 0; min-width:0; } .notification-menu { flex:0 0 auto; } .notification-toggle { width:32px; height:32px; } .account-menu { flex:0 0 auto; } .dash-user { gap:0; padding:.1rem; } .dash-user .account-chevron { display:none; } .avatar { width:30px; height:30px; } .account-name { display:none; } .dashboard-page { width:calc(100% - 1.2rem); margin-top:.8rem; } .welcome-banner { min-height:190px; padding:1.2rem; } .metric-grid { grid-template-columns:1fr; } .action-dock { width:calc(100% - 1rem); margin-top:-17px; justify-content:flex-start; } .action-dock .dock-label { width:100%; } .account-form { grid-template-columns:1fr; } }
   @media(max-width:720px) { .dash-brand-word { display:none !important; } .dash-brand .giya-brand-icon { width:40px; } }
+  @media(max-width:520px) {
+    .dashboard-page { width:calc(100% - .8rem); margin-top:.65rem; }
+    .welcome-banner { min-height:150px; padding:.85rem .65rem; }
+    .banner-copy h1 { font-size:clamp(1.05rem,6vw,1.4rem); line-height:1.12; }
+    .banner-copy p { font-size:.68rem; line-height:1.3; }
+    .banner-date { padding:.28rem .55rem; font-size:.58rem; }
+    .action-dock { gap:.4rem; margin-top:-13px; margin-bottom:1rem; padding:.6rem; }
+    .action-dock .dock-label { width:auto; margin:0 auto 0 .3rem; font-size:.66rem; }
+    .action-dock a { min-height:38px; box-sizing:border-box; justify-content:center; padding:.4rem .55rem; font-size:.68rem; }
+    .dash-section { margin:.75rem 0; padding:.8rem; }
+    .section-head { align-items:flex-start; gap:.35rem; margin-bottom:.6rem; }
+    .section-head h2 { font-size:.82rem; }
+    .section-head p { font-size:.62rem; line-height:1.3; }
+    .metric-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:.4rem; }
+    .metric-card:nth-child(-n+3) { grid-column:span 2; }
+    .metric-card:nth-child(n+4) { grid-column:span 3; }
+    .metric-card { padding:.55rem .45rem; }
+    .metric-label { font-size:.48rem; letter-spacing:.03em; }
+    .metric-number { margin:.18rem 0 .08rem; font-size:1rem; }
+    .metric-note { font-size:.52rem; line-height:1.2; }
+  }
+  @media(max-width:720px) {
+    .manage-users-page .dashboard-page th:nth-child(2),.manage-users-page .dashboard-page td:nth-child(2),
+    .manage-users-page .dashboard-page th:nth-child(3),.manage-users-page .dashboard-page td:nth-child(3) { width:9rem; min-width:9rem; }
+  }
 </style>
 
 <div class="dashboard-shell{% if manage_users %} manage-users-page{% endif %}">
@@ -132,12 +172,11 @@
   <div class="dashboard-content">
     <div class="dash-topbar">
       {% if manage_users %}
-        <form class="dash-search manage-users-search" action="{% url 'dashboard:manage_users' %}" method="get"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ search_query }}" placeholder="Search users..." aria-label="Search users"></form>
+        <form class="dash-search manage-users-search" action="{% url 'dashboard:manage_users' %}" method="get" data-admin-users-search><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ search_query }}" data-live-search="adminUsers" placeholder="Search users..." aria-label="Search users"></form>
       {% else %}
-        <label class="dash-search"><span aria-hidden="true">⌕</span><input type="search" id="admin-dashboard-search" placeholder="Search dashboard..." aria-label="Search dashboard"></label>
+        <form class="dash-search manage-users-search" action="{% url 'dashboard:home' %}" method="get" data-admin-users-search><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ search_query }}" data-live-search="adminUsers" placeholder="Search users..." aria-label="Search users"></form>
       {% endif %}
       <span class="topbar-spacer"></span>
-      {% include "notifications/_popover.html" %}
       <details class="account-menu">
         <summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
         <div class="account-dropdown">
@@ -197,7 +236,7 @@
                     {% if field.errors %}<div class="account-form-errors">{{ field.errors }}</div>{% endif %}
                   </div>
                 {% endfor %}
-                <div class="account-form-actions"><button type="submit">Save changes</button><a href="{% url 'dashboard:manage_users' %}">Cancel</a></div>
+                <div class="account-form-actions"><a href="{% url 'dashboard:manage_users' %}">Cancel</a><button type="submit">Save changes</button></div>
               </form>
             </section>
           {% else %}
@@ -205,24 +244,28 @@
               <div class="section-head"><div><h2>User accounts</h2><p>{{ page_obj.paginator.count }} account{{ page_obj.paginator.count|pluralize }}{% if search_query %} matching "{{ search_query }}"{% endif %}</p></div></div>
               <div class="dash-table-wrap">
                 <table>
-                  <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Date joined</th><th></th></tr></thead>
+                <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Date joined</th><th></th></tr></thead>
                   <tbody>
                     {% for account in managed_users %}
-                      <tr>
+                      <tr class="admin-user-row" data-search="{{ account.username }} {{ account.get_full_name }} {{ account.email }}">
                         <td>{{ account.username }}</td>
                         <td>{{ account.get_full_name|default:"—" }}</td>
                         <td>{{ account.email|default:"—" }}</td>
                         <td>{% if account.is_staff %}Admin{% else %}User{% endif %}</td>
                         <td><span class="user-status{% if not account.is_active %} inactive{% endif %}">{% if account.is_active %}Active{% else %}Inactive{% endif %}</span></td>
                         <td>{{ account.date_joined|date:"M j, Y" }}</td>
-                        <td><a class="edit-user-link" href="{% url 'dashboard:edit_user' account.pk %}" aria-label="Edit {{ account.username }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5"/><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg>Edit</a></td>
+                        <td><div class="user-row-actions">
+                          <a class="edit-user-link" href="{% url 'dashboard:edit_user' account.pk %}" aria-label="Edit {{ account.username }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5"/><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/></svg>Edit</a>
+                          {% if account.pk == request.user.pk %}<button class="delete-user-button" type="button" disabled aria-label="You cannot delete your own account">Current account</button>{% else %}<button class="delete-user-button" type="button" data-delete-user-trigger data-delete-url="{% url 'dashboard:delete_user' account.pk %}" data-username="{{ account.username }}">Delete</button>{% endif %}
+                        </div></td>
                       </tr>
                     {% empty %}
-                      <tr><td colspan="7" class="dash-empty">No user accounts found.</td></tr>
+                      <tr{% if search_query %} hidden{% endif %}><td colspan="7" class="dash-empty">No user accounts found.</td></tr>
                     {% endfor %}
                   </tbody>
                 </table>
               </div>
+              <p class="admin-live-no-results" hidden>No users match your search.</p>
               {% if page_obj.has_other_pages %}
                 <nav class="pagination" aria-label="User list pages">
                   <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
@@ -247,24 +290,25 @@
           </section>
 
           <section class="dash-section searchable-block">
-            <div class="section-head"><div><h2>Recent users</h2><p>The latest accounts to join Giya</p></div></div>
+              <div class="section-head"><div><h2>{% if search_query %}Matching users{% else %}Recent users{% endif %}</h2><p>{% if search_query %}Accounts matching "{{ search_query }}"{% else %}The latest accounts to join Giya{% endif %}</p></div></div>
             <div class="dash-table-wrap">
               <table>
                 <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Date joined</th></tr></thead>
                 <tbody>
                   {% for account in recent_users %}
-                    <tr>
+                    <tr class="admin-user-row" data-search="{{ account.username }} {{ account.get_full_name }} {{ account.email }}">
                       <td>{{ account.username }}</td>
                       <td>{% if account.is_staff %}Admin{% else %}User{% endif %}</td>
                       <td><span class="user-status{% if not account.is_active %} inactive{% endif %}">{% if account.is_active %}Active{% else %}Inactive{% endif %}</span></td>
                       <td>{{ account.date_joined|date:"M j, Y" }}</td>
                     </tr>
                   {% empty %}
-                    <tr><td colspan="4" class="dash-empty">No users yet.</td></tr>
+                    <tr{% if search_query %} hidden{% endif %}><td colspan="4" class="dash-empty">No users yet.</td></tr>
                   {% endfor %}
                 </tbody>
               </table>
             </div>
+            <p class="admin-live-no-results" hidden>No users match your search.</p>
           </section>
         {% endif %}
       </main>
@@ -272,14 +316,61 @@
   </div>
 </div>
 
+<dialog class="notification-delete-dialog" aria-labelledby="user-delete-title" aria-describedby="user-delete-description" data-user-delete-dialog>
+  <div class="notification-delete-heading">
+    <span class="notification-delete-icon" aria-hidden="true">!</span>
+    <div>
+      <h2 id="user-delete-title">Delete user?</h2>
+      <p id="user-delete-description">This permanently removes the account and its related tasks, schedule, clinical cases, budget, and notifications.</p>
+    </div>
+  </div>
+  <form class="user-delete-confirm-form" method="post" data-user-delete-form>
+    {% csrf_token %}
+    <div class="notification-delete-actions">
+      <button class="notification-delete-cancel" type="button" data-user-delete-cancel autofocus>Cancel</button>
+      <button class="notification-delete-confirm" type="submit">Delete user</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
   (() => {
-    const search = document.getElementById('admin-dashboard-search');
-    const blocks = document.querySelectorAll('.searchable-block');
-    if (!search) return;
-    search.addEventListener('input', () => {
-      const query = search.value.trim().toLowerCase();
-      blocks.forEach(block => { block.hidden = query && !block.textContent.toLowerCase().includes(query); });
+    const form = document.querySelector('[data-admin-users-search]');
+    const input = form?.querySelector('input[name="q"]');
+    if (!form || !input) return;
+
+    const focusKey = 'adminUsersSearchFocus';
+    if (sessionStorage.getItem(focusKey) === '1') {
+      sessionStorage.removeItem(focusKey);
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+
+    let timer;
+    form.addEventListener('submit', () => sessionStorage.setItem(focusKey, '1'));
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => form.requestSubmit(), 450);
+    });
+  })();
+
+  (() => {
+    const dialog = document.querySelector('[data-user-delete-dialog]');
+    const form = dialog?.querySelector('[data-user-delete-form]');
+    const title = dialog?.querySelector('#user-delete-title');
+    if (!dialog || !form || !title) return;
+
+    document.querySelectorAll('[data-delete-user-trigger]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        title.textContent = `Delete ${trigger.dataset.username}?`;
+        form.action = trigger.dataset.deleteUrl;
+        dialog.showModal();
+      });
+    });
+
+    dialog.querySelector('[data-user-delete-cancel]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
     });
   })();
 </script>

@@ -302,6 +302,7 @@
         clinical: { selector: '.clinical-log-row', empty: '.clinical-live-no-results', count: '.clinical-history-count', text: (item) => item.dataset.search || item.textContent },
         tasks: { selector: '.task-table tbody tr, .task-card', container: '.tasks-main', emptyText: 'No tasks match your search.', text: (item) => item.dataset.search || item.textContent },
         notifications: { selector: '.notification-list .notification-card', container: '.notification-list', emptyText: 'No notifications match your search.' },
+        adminUsers: { selector: '.admin-user-row', empty: '.admin-live-no-results', text: (item) => item.dataset.search || item.textContent },
       };
       const normalize = (value) => value.trim().toLocaleLowerCase();
       const ensureEmptyMessage = (container, text) => {

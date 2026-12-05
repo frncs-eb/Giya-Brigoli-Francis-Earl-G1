@@ -8,6 +8,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Q, Sum, Value
 from django.db.models.functions import Coalesce
+from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -56,13 +57,23 @@ def home(request):
     user = request.user
     if user.is_staff:
         users = get_user_model().objects.all()
+        search_query = request.GET.get('q', '').strip()
+        recent_users = users
+        if search_query:
+            recent_users = recent_users.filter(
+                Q(username__icontains=search_query)
+                | Q(first_name__icontains=search_query)
+                | Q(last_name__icontains=search_query)
+                | Q(email__icontains=search_query)
+            )
         context = {
             'total_users': users.count(),
             'active_users': users.filter(is_active=True).count(),
             'inactive_users': users.filter(is_active=False).count(),
             'admin_count': users.filter(is_staff=True).count(),
             'user_count': users.filter(is_staff=False).count(),
-            'recent_users': users.order_by('-date_joined')[:5],
+            'recent_users': recent_users.order_by('-date_joined')[:5],
+            'search_query': search_query,
         }
         return render(request, 'dashboard/admin.html', context)
 
@@ -178,7 +189,7 @@ def manage_users(request):
             | Q(last_name__icontains=search_query)
             | Q(email__icontains=search_query)
         )
-    page_obj = Paginator(users.order_by('username', 'pk'), 25).get_page(
+    page_obj = Paginator(users.order_by('-is_staff', 'username', 'pk'), 25).get_page(
         request.GET.get('page'),
     )
     return render(request, 'dashboard/admin.html', {
@@ -208,3 +219,21 @@ def edit_user(request, user_id):
         'editing_account': account,
         'account_form': form,
     })
+
+
+@login_required
+@require_POST
+def delete_user(request, user_id):
+    require_staff(request)
+    account = get_object_or_404(managed_users_for(request.user), pk=user_id)
+    if account.pk == request.user.pk:
+        messages.error(request, 'You cannot delete your own account.')
+        return redirect('dashboard:manage_users')
+
+    username = account.get_username()
+    account.delete()
+    messages.success(
+        request,
+        f'{username} and their associated tasks, schedule, clinical, budget, and notification data were deleted.',
+    )
+    return redirect('dashboard:manage_users')
