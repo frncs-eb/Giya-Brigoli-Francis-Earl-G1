@@ -71,6 +71,7 @@
   .notification-card.unread { border-color:#d9e4ff; background:#f8faff; }
   .notification-card.warning { border-left:4px solid #e0aa3e; }
   .notification-card.danger { border-left:4px solid #d95a65; }
+  .notification-card,.notification-card.unread,.notification-card.warning,.notification-card.danger { border:1px solid #e9edf4; background:#fff; }
   .notification-card-main { display:flex; align-items:flex-start; gap:.75rem; min-width:0; }
   .notification-card-dot { flex:0 0 9px; width:9px; height:9px; margin-top:.37rem; border-radius:50%; background:transparent; }
   .notification-card.unread .notification-card-dot { background:#3b82f6; }
@@ -109,6 +110,42 @@
   @media(max-width:980px) { .notifications-shell { grid-template-columns:220px minmax(0,1fr); } }
   @media(max-width:720px) { .notifications-shell { grid-template-columns:1fr; } .dash-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; } .dash-brand { padding:.1rem .3rem; } .dash-sidebar>.side-nav-wrap { display:none; } .dash-sidebar>.side-nav-wrap.mobile-nav { display:block; grid-column:1/-1; overflow-x:auto; } .mobile-nav .side-nav { display:flex; width:max-content; gap:.4rem; } .mobile-nav .side-nav a { flex:0 0 auto; white-space:nowrap; } .dash-topbar { position:static; } .notifications-page { width:calc(100% - 1.2rem); margin-top:.9rem; } }
   @media(max-width:560px) { .account-name { display:none; } .notifications-search { width:min(230px,48vw); } .notifications-panel { padding:.8rem; } .notification-card { grid-template-columns:1fr; gap:.75rem; } .notification-card-actions { justify-content:flex-start; padding:.25rem; } .notifications-toolbar { align-items:stretch; } .notification-filters { align-items:flex-end; width:100%; } .notification-category-filter { flex:1; } .notification-category-trigger { min-width:0; width:100%; } .notification-toolbar-actions { justify-content:flex-end; } }
+  @media(max-width:720px) { body:has(.notifications-shell) { overflow:auto; } body:has(.notifications-shell) .notifications-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:64px minmax(0,1fr); grid-template-rows:1fr; align-items:start; } body:has(.notifications-shell) .dash-sidebar { position:sticky; top:0; display:flex; grid-column:1; grid-row:1; width:64px; height:100vh; height:100dvh; box-sizing:border-box; flex-direction:column; align-items:center; gap:.65rem; padding:.7rem .25rem; overflow-x:hidden; border-right:1px solid #e9edf4; border-bottom:0; } body:has(.notifications-shell) .dash-brand { justify-content:center; width:100%; height:32px; min-height:32px; box-sizing:border-box; gap:0; padding:.1rem 0; font-size:0; line-height:0; } body:has(.notifications-shell) .dash-brand .giya-brand-icon { width:32px; height:auto; max-width:100%; } body:has(.notifications-shell) .dash-sidebar > .side-nav-wrap:not(.mobile-nav) { display:none; } body:has(.notifications-shell) .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; width:100%; } body:has(.notifications-shell) .side-group-title { display:none; } body:has(.notifications-shell) .side-nav { display:flex; width:100%; min-width:0; flex-direction:column; gap:.15rem; } body:has(.notifications-shell) .side-nav a { display:flex; width:100%; min-width:0; min-height:54px; box-sizing:border-box; flex:0 0 auto; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; padding:.4rem .1rem; border-radius:9px; font-size:.56rem; line-height:1.1; text-align:center; white-space:normal; overflow-wrap:anywhere; } body:has(.notifications-shell) .side-icon { display:flex; width:20px; min-height:20px; flex:0 0 20px; align-items:center; justify-content:center; margin:0; } body:has(.notifications-shell) .side-icon img,body:has(.notifications-shell) .side-icon svg { width:19px; height:19px; object-fit:contain; } body:has(.notifications-shell) .notifications-content { grid-column:2; grid-row:1; min-width:0; min-height:100vh; } body:has(.notifications-shell) .dash-topbar { position:static; display:flex; flex:0 0 58px; height:58px; min-height:58px; box-sizing:border-box; align-items:center; gap:.4rem; padding:.4rem .55rem; } body:has(.notifications-shell) .notifications-search { flex:1 1 0; width:auto; min-width:0; max-width:none; margin:0; gap:.3rem; padding:.45rem .55rem; } body:has(.notifications-shell) .notifications-search input { min-width:0; font-size:.68rem; } body:has(.notifications-shell) .topbar-spacer { flex:0 1 0; min-width:0; } body:has(.notifications-shell) .notification-menu,body:has(.notifications-shell) .account-menu { flex:0 0 auto; } body:has(.notifications-shell) .notification-toggle { width:32px; height:32px; } body:has(.notifications-shell) .account-name,body:has(.notifications-shell) .account-chevron { display:none; } body:has(.notifications-shell) .dash-user { gap:0; padding:.1rem; } body:has(.notifications-shell) .avatar { width:30px; height:30px; } body:has(.notifications-shell) .notifications-page { width:calc(100% - .8rem); margin:.65rem auto 1.5rem; } body:has(.notifications-shell) .notification-dropdown { right:-2.25rem; width:min(320px,calc(100vw - 5rem)); max-height:min(64dvh,460px); box-sizing:border-box; overflow:auto; border-radius:14px; } body:has(.notifications-shell) .account-dropdown { right:0; width:min(320px,calc(100vw - 5rem)); max-height:min(64dvh,460px); box-sizing:border-box; overflow:auto; border-radius:14px; } }
+  @media(max-width:560px) {
+    body:has(.notifications-shell) .dash-sidebar { width:64px; padding:.7rem .25rem; }
+    body:has(.notifications-shell) .dash-brand .giya-brand-icon { width:32px; }
+    body:has(.notifications-shell) .side-nav a { min-height:54px; padding:.4rem .1rem; font-size:.56rem; line-height:1.1; }
+    body:has(.notifications-shell) .side-icon { width:20px; min-height:20px; flex-basis:20px; }
+    body:has(.notifications-shell) .side-icon img,body:has(.notifications-shell) .side-icon svg { width:19px; height:19px; }
+    body:has(.notifications-shell) .notifications-page { width:calc(100% - 1rem); margin:.55rem auto 1rem; }
+    body:has(.notifications-shell) .notifications-heading { gap:.55rem; margin-bottom:.7rem; }
+    body:has(.notifications-shell) .notifications-heading h1 { font-size:1.05rem; line-height:1.2; }
+    body:has(.notifications-shell) .notifications-heading p { margin-top:.2rem; font-size:.62rem; line-height:1.3; }
+    body:has(.notifications-shell) .notifications-panel { padding:.65rem; border-radius:12px; }
+    body:has(.notifications-shell) .notifications-toolbar { align-items:flex-end; justify-content:flex-start; flex-wrap:nowrap; gap:.4rem; margin-bottom:.65rem; }
+    body:has(.notifications-shell) .notification-filters { flex:1 1 auto; width:auto; min-width:0; align-items:flex-end; gap:0; }
+    body:has(.notifications-shell) .notification-category-filter { flex:1 1 auto; min-width:0; gap:.25rem; }
+    body:has(.notifications-shell) .notification-category-filter label { font-size:.66rem; }
+    body:has(.notifications-shell) .notification-category-trigger { width:100%; min-width:0; height:34px; padding:.4rem .45rem; font-size:.66rem; }
+    body:has(.notifications-shell) .notifications-button { min-height:36px; padding:.45rem .6rem; font-size:.68rem; }
+    body:has(.notifications-shell) .notification-filters > .notifications-button { display:none; }
+    body:has(.notifications-shell) .notification-toolbar-actions { flex:0 0 auto; gap:.25rem; }
+    body:has(.notifications-shell) .notification-toolbar-actions form { flex:0 0 auto; margin:0; }
+    body:has(.notifications-shell) .notification-toolbar-actions .notifications-button { min-height:34px; padding:.4rem .42rem; font-size:.61rem; white-space:nowrap; }
+    body:has(.notifications-shell) .notification-list { gap:.5rem; }
+    body:has(.notifications-shell) .notification-card { gap:.55rem; padding:.7rem; border-radius:10px; }
+    body:has(.notifications-shell) .notification-card,body:has(.notifications-shell) .notification-card.unread,body:has(.notifications-shell) .notification-card.warning,body:has(.notifications-shell) .notification-card.danger { border:1px solid #e9edf4; background:#fff; }
+    body:has(.notifications-shell) .notification-card-main { gap:.5rem; }
+    body:has(.notifications-shell) .notification-card-title { gap:.3rem; }
+    body:has(.notifications-shell) .notification-card-title strong { font-size:.76rem; line-height:1.3; }
+    body:has(.notifications-shell) .notification-card-title span { font-size:.63rem; }
+    body:has(.notifications-shell) .notification-card-copy p { margin-top:.25rem; font-size:.7rem; line-height:1.4; }
+    body:has(.notifications-shell) .notification-card-actions { justify-content:center; margin-inline:auto; gap:.05rem; padding:.18rem; border-radius:9px; }
+    body:has(.notifications-shell) .notification-card-actions .notifications-button { min-height:31px; padding:.35rem .5rem; font-size:.64rem; }
+    body:has(.notifications-shell) .notification-card-actions .notification-read-toggle { width:78px; }
+    body:has(.notifications-shell) .notifications-empty { padding:1.5rem .75rem; font-size:.72rem; }
+    body:has(.notifications-shell) .notifications-pagination { gap:.55rem; margin-top:.7rem; font-size:.7rem; }
+  }
 </style>
 <div class="notifications-shell">
   <aside class="dash-sidebar" aria-label="Dashboard navigation">
@@ -120,7 +157,13 @@
       <a href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
       <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
     </nav></div>
-    <div class="side-nav-wrap mobile-nav"><p class="side-group-title">Workspace</p><nav class="side-nav" aria-label="Mobile workspace"><a href="{% url 'dashboard:home' %}">Overview</a><a href="{% url 'schedule:calendar' %}">Schedule</a><a href="{% url 'clinical:home' %}">Clinical Cases</a><a href="{% url 'tasks:home' %}">Tasks</a><a href="{% url 'budget:home' %}">Budget</a></nav></div>
+    <div class="side-nav-wrap mobile-nav"><p class="side-group-title">Workspace</p><nav class="side-nav" aria-label="Mobile workspace">
+      <a href="{% url 'dashboard:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-dashboard-icon.png" %}</span> Overview</a>
+      <a href="{% url 'schedule:calendar' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-schedule-icon.png" %}</span> Schedule</a>
+      <a href="{% url 'clinical:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-clinical-icon.png" %}</span> Clinical Cases</a>
+      <a href="{% url 'tasks:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-tasks-icon.png" %}</span> Tasks</a>
+      <a href="{% url 'budget:home' %}"><span class="side-icon">{% include "components/_sidebar_nav_icon.html" with icon_asset="assets/giya-budget-icon.png" %}</span> Budget</a>
+    </nav></div>
   </aside>
   <div class="notifications-content">
     <div class="dash-topbar">
