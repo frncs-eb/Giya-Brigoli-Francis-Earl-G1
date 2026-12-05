@@ -1,105 +1,100 @@
 # Giya
 
-Giya (Integrated Management for Academic and Clinical Excellence) is a Django web application for allied health students. It brings account management, class schedules, tasks, clinical logs, budgeting, and notifications into one workspace.
+Giya (Integrated Management for Academic and Clinical Excellence) is a responsive Django web application for allied health students. It brings class schedules, academic tasks, clinical case records, personal budgets, and in-app reminders into one workspace. Staff accounts also have an administrative dashboard for user account management.
 
-## Project goals
+## Live deployment
 
-The planned application brings together:
+[Open Giya](https://giya-6zos.onrender.com)
 
-- Account registration and secure sign-in
-- Class schedule and calendar management
-- Task planning and reminders
-- Clinical duty hours, case, and rotation logging
-- Personal expense tracking and budget summaries
-- A central dashboard
+## Features
 
-The application includes account registration and sign-in, a protected dashboard, class calendar, task management, clinical logs, budget and expense tracking, and in-app notifications. It does not provide advanced financial services, clinical verification, or collaboration workflows.
+- Email-based registration and sign-in, profile editing, password changes, and logout.
+- Student dashboard with upcoming classes, task deadlines, clinical records, budget summaries, and notification counts.
+- Weekly class schedule management with week and month calendar views.
+- Course-based tasks with due dates, priority, and Not started, In progress, and Done statuses.
+- Clinical case logging with area-specific case details.
+- Daily, weekly, and monthly allowances, categorized expenses, and spending summaries.
+- In-app reminders for upcoming classes, task deadlines, and budget or clinical events.
+- Staff dashboard with user search, account editing, and user deletion confirmation.
+- Responsive layouts and custom 403, 404, and 500 error pages.
+
+The application does not include Google Calendar synchronization, external school or hospital data feeds, supervisor verification, bank integration, collaboration, or email/SMS/push notification delivery.
+
+## Demo accounts
+
+Use these accounts to explore the deployed application:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `francisearl.brigoli@cit.edu` | `francisearl_081105` |
+| User | `francisearlbrigoli17@gmail.com` | `francisearl_081105` |
 
 ## Technology
 
 - Python 3.10 or later
 - Django 5.1 or later, but earlier than 6.0
-- Supabase PostgreSQL for the shared application database
-- SQLite fallback for local checks and automated tests when `DATABASE_URL` is unset
-- Django templates for the web pages
+- PostgreSQL for the hosted deployment; SQLite can be used for a fresh local setup when `DATABASE_URL` is unset
+- Django templates for server-rendered pages
+- WhiteNoise for production static files
+- Gunicorn as the production web server
 
 ## Project structure
 
 ```text
-Giya/                 Django project configuration and root URL routes
-accounts/             Account registration, authentication, profile editing, and tests
-dashboard/            Protected dashboard and tests
-templates/
-  landing.html         Public landing page
-  accounts/           Login, registration, and profile pages
-  dashboard/          Dashboard page
-  base.html            Shared page layout and navigation
-.env.example          Template for local environment configuration
+Giya/                 Django project settings, WSGI, and root routes
+accounts/             Registration, email login, profiles, and password management
+dashboard/            Student dashboard and staff user management
+schedule/             Class calendar and schedule management
+clinical/             Clinical case logging
+tasks/                Course tasks and status management
+budget/               Allowances, expenses, and spending summaries
+notifications/        In-app notifications, preferences, and reminder generation
+templates/            Shared pages, feature pages, and custom error pages
+static/               CSS, JavaScript, and image assets
+DEPLOYMENT.md         Production deployment configuration and checklist
 manage.py             Django command-line utility
 requirements.txt      Python dependencies
 ```
 
-## Run the project on Windows
+## Run locally on Windows
 
-Run these commands in **PowerShell** from the project directory—the folder that contains `manage.py`.
-
-1. **Install Python.** Install Python 3.10 or later and make sure the Python launcher is available. Verify it in PowerShell:
-
-   ```powershell
-   py --version
-   ```
-
-2. **Create a Supabase project.** In the Supabase dashboard, create a project and set its database password. Open **Connect** and copy the PostgreSQL connection URI for your project. Keep the password private; do not paste it into source files or commit it to Git.
-
-3. **Open the project directory.** In VS Code, open the `Giya-Brigoli-Francis-Earl-G1` folder, then select **Terminal > New Terminal**. Confirm that the terminal is in the folder containing `manage.py`:
-
-   ```powershell
-   Get-ChildItem manage.py
-   ```
-
-4. **Create a virtual environment** to keep the project dependencies separate:
+Run these commands in PowerShell from the project directory containing `manage.py`:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+Copy-Item .env.example .env
 python manage.py migrate
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/>.
-
-If PowerShell blocks virtual-environment activation:
+Open <http://127.0.0.1:8000/>. If PowerShell blocks virtual environment activation, run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-You can also run the environment's Python directly:
+You can use the virtual environment’s Python directly if activation is unavailable:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
+`.env.example` contains local development values. The local `.env` file is ignored by Git. Set `DJANGO_DEBUG=True` for the normal detailed development error pages, or `DJANGO_DEBUG=False` to preview the custom error pages. `DJANGO_PRODUCTION` should remain `False` locally.
+
 ## Database configuration
 
-The project uses SQLite by default when `DATABASE_URL` is unset.
-
-To use Supabase PostgreSQL, create a `.env` file in the project root:
+When `DATABASE_URL` is unset, the project uses SQLite locally. To use a PostgreSQL database, set `DATABASE_URL` in `.env`:
 
 ```dotenv
-DJANGO_SECRET_KEY=replace-with-a-generated-secret
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/postgres
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
 ```
 
-URL-encode special characters in the database password. `.env` is ignored by Git and must not contain production credentials or be committed.
-
-After changing database settings, run:
+URL-encode special characters in the database password. Keep database credentials and `DJANGO_SECRET_KEY` out of source control. Apply migrations after changing the database:
 
 ```powershell
 python manage.py migrate
@@ -107,7 +102,7 @@ python manage.py migrate
 
 ## Main pages
 
-| Page | URL |
+| Page | Local URL |
 |---|---|
 | Landing page | <http://127.0.0.1:8000/> |
 | Register | <http://127.0.0.1:8000/register/> |
@@ -115,36 +110,38 @@ python manage.py migrate
 | Dashboard | <http://127.0.0.1:8000/dashboard/> |
 | Schedule | <http://127.0.0.1:8000/schedule/> |
 | Tasks | <http://127.0.0.1:8000/tasks/> |
-| Clinical log | <http://127.0.0.1:8000/clinical/> |
+| Clinical cases | <http://127.0.0.1:8000/clinical/> |
 | Budget | <http://127.0.0.1:8000/budget/> |
-| Profile | <http://127.0.0.1:8000/profile/> |
 | Notifications | <http://127.0.0.1:8000/notifications/> |
-| Admin | <http://127.0.0.1:8000/admin/> |
+| Profile | <http://127.0.0.1:8000/profile/> |
+| Staff user management | <http://127.0.0.1:8000/manage-users/> |
+| Django admin | <http://127.0.0.1:8000/admin/> |
 
-## Create an admin account
+## Create an administrator
+
+Create a Django staff/superuser account for a local environment with:
 
 ```powershell
 python manage.py createsuperuser
-python manage.py runserver
 ```
+
+## Production deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for required environment variables, static file collection, migrations, and the Gunicorn start command. The deployed site must use `DJANGO_PRODUCTION=True` and `DJANGO_DEBUG=False`, with a production secret key, database URL, allowed hosts, and trusted CSRF origins configured on the hosting platform.
+
+### Deployment steps followed
+
+1. Prepare a hosted PostgreSQL database and copy its connection URL for the application service.
+2. Connect the GitHub repository to Render and configure the web service using the included `render.yaml`.
+3. Set the Render environment variables: `DJANGO_SECRET_KEY`, `DJANGO_PRODUCTION=True`, `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, and `DATABASE_URL`.
+4. Build the service. The configured build command installs `requirements.txt`, collects static files with `collectstatic`, and applies database migrations.
+5. Start the web service with Gunicorn: `gunicorn Giya.wsgi:application --bind 0.0.0.0:$PORT`.
+6. Open [the deployed Giya site](https://giya-6zos.onrender.com) and confirm the site loads over HTTPS with its static assets.
+
+The included Render configuration runs `collectstatic` and migrations during build. Do not run Django’s development server in production.
 
 ## Run tests
 
 ```powershell
 python manage.py test
-```
-
-## Project structure
-
-```text
-Giya/           Django project settings and root routes
-accounts/       Registration, login, profile, and password management
-dashboard/      Main dashboard and staff user management
-schedule/       Class calendar and schedule management
-tasks/          Task creation and status management
-clinical/       Clinical duty and procedure logging
-budget/         Allowances, expenses, and budget summaries
-notifications/  In-app notification delivery and preferences
-templates/      Shared and app-specific HTML templates
-docs/           Project documentation
 ```
