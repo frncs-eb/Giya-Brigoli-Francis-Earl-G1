@@ -7,13 +7,13 @@
 <main>
   <p class="budget-back"><a href="{% url 'budget:home' %}"><span aria-hidden="true">←</span> All allowances</a></p>
   <section class="panel">
-    <div class="budget-head">
+    <div class="budget-head budget-detail-heading">
       <div>
         <h1>{{ allowance.get_period_type_display }} allowance</h1>
         <p class="budget-detail-dates">{{ allowance.start_date|date:"M j, Y" }} – {{ allowance.end_date|date:"M j, Y" }}</p>
       </div>
       <div class="budget-detail-actions">
-        <a class="budget-action-edit" href="{% url 'budget:allowance_edit' allowance.pk %}">Edit allowance</a>
+        <a class="budget-action-edit" href="{% url 'budget:allowance_edit' allowance.pk %}"><span class="budget-action-full">Edit allowance</span><span class="budget-action-compact">Edit</span></a>
         <a class="budget-action-delete" href="{% url 'budget:allowance_delete' allowance.pk %}" data-budget-delete-trigger data-confirm-title="Delete allowance?" data-confirm-message="This will permanently delete the {{ allowance.get_period_type_display|lower }} allowance and its expenses." data-confirm-action="Delete allowance">Delete</a>
       </div>
     </div>

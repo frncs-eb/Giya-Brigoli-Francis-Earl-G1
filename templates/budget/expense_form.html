@@ -37,9 +37,11 @@
           </div>
         {% endif %}
       {% endfor %}
-      <button class="submit" type="submit">Save expense</button>
+      <div class="budget-form-actions">
+        <a class="budget-form-cancel" href="{% if expense %}{% url 'budget:allowance_detail' expense.allowance_id %}{% elif return_allowance %}{% url 'budget:allowance_detail' return_allowance %}{% else %}{% url 'budget:home' %}{% endif %}">Cancel</a>
+        <button class="submit" type="submit">Save expense</button>
+      </div>
     </form>
-    <p class="budget-form-cancel"><a href="{% if expense %}{% url 'budget:allowance_detail' expense.allowance_id %}{% elif return_allowance %}{% url 'budget:allowance_detail' return_allowance %}{% else %}{% url 'budget:home' %}{% endif %}">Cancel</a></p>
   </section>
 </main>
 
