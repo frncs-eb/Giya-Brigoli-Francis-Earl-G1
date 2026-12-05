@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+
+{% block title %}Server error | Giya{% endblock %}
+
+{% block content %}
+{% include "errors/dashboard_error.html" with page_label="Server error" error_code="ERROR 500" error_heading="Something went wrong" error_message="We couldn't complete your request. Please try again in a moment." secondary_url="dashboard:home" secondary_label="Back to dashboard" %}
+{% endblock %}

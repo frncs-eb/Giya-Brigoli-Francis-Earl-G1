@@ -1,7 +1,7 @@
 <style>
   body:has(.dashboard-error-shell) { overflow:hidden; background:#f4f6fb; color:#292e39; }
   body:has(.dashboard-error-shell) > header { display:none; }
-  .dashboard-error-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:260px minmax(0,1fr); background:#f4f6fb; }
+  .dashboard-error-shell { --ink:#292e39; --muted:#7b8392; --line:#e9edf4; --blue:#2864e8; min-height:100vh; display:grid; grid-template-columns:280px minmax(0,1fr); background:#f4f6fb; }
   .error-sidebar { display:flex; flex-direction:column; gap:1.75rem; padding:1.5rem 1.2rem 1rem; background:rgba(255,255,255,.94); border-right:1px solid var(--line); }
   .error-brand { display:flex; align-items:center; gap:.75rem; padding:.15rem .55rem; color:var(--ink); font-size:1.2rem; font-weight:750; letter-spacing:-.03em; text-decoration:none; }
   .error-nav-title { margin:0 0 .55rem .8rem; color:#9aa1ad; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
@@ -15,27 +15,72 @@
   .error-topbar-spacer { flex:1; }
   .error-topbar a { padding:.62rem .9rem; border:1px solid #dce5f8; border-radius:8px; background:#f6f8ff; color:var(--blue); font-size:.8rem; font-weight:700; text-decoration:none; }
   .error-main { flex:1; display:grid; place-items:center; padding:clamp(1.25rem,4vw,3rem); }
-  .error-card { width:min(100%,650px); padding:clamp(1.5rem,4vw,2.75rem); border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.96); text-align:center; box-shadow:0 10px 32px #3442630d; }
+  .error-card { width:min(100%,680px); padding:clamp(1.5rem,4vw,2.5rem); border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.96); text-align:center; box-shadow:0 14px 38px #34426312; }
   .error-icon { display:grid; width:58px; height:58px; place-items:center; margin:0 auto 1.1rem; border-radius:17px; background:#eaf1ff; color:var(--blue); }
   .error-icon svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .error-code { display:inline-flex; margin:0 0 .7rem; padding:.35rem .65rem; border-radius:999px; background:#eef3ff; color:var(--blue); font-size:.7rem; font-weight:750; letter-spacing:.09em; }
-  .error-card h1 { margin:.2rem 0 .65rem; color:#292e39; font-size:clamp(1.65rem,4vw,2.2rem); letter-spacing:-.04em; }
+  .error-card h1 { margin:.2rem 0 .65rem; color:#292e39; font-size:clamp(1.55rem,3vw,2rem); letter-spacing:-.04em; }
   .error-card p:not(.error-code) { max-width:32rem; margin:0 auto 1.5rem; color:var(--muted); font-size:.9rem; line-height:1.6; }
   .error-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:.65rem; }
   .error-actions a { display:inline-block; padding:.72rem .95rem; border:1px solid #e1e6ef; border-radius:8px; background:#fff; color:#596579; font-size:.8rem; font-weight:700; text-decoration:none; }
   .error-actions a:first-child { border-color:var(--blue); background:var(--blue); color:#fff; }
   .error-actions a:focus-visible,.error-topbar a:focus-visible,.error-nav a:focus-visible { outline:3px solid #2864e833; outline-offset:2px; }
+  .error-search { flex:0 1 330px; }
+  .error-topbar .topbar-spacer { flex:1; }
+  .error-topbar .notification-menu,.error-topbar .account-menu { flex:0 0 auto; }
+  .error-topbar .notification-toggle { width:38px; height:38px; }
+  .error-topbar .account-menu { position:relative; }
+  .error-topbar .dash-user { display:flex; align-items:center; gap:.55rem; padding:.35rem .5rem; border:1px solid transparent; border-radius:12px; color:var(--ink); font-size:.82rem; font-weight:650; cursor:pointer; list-style:none; }
+  .error-topbar .dash-user::-webkit-details-marker { display:none; }
+  .error-topbar .account-menu[open] .dash-user { border-color:#d9ddff; box-shadow:0 0 0 3px #6155ee22; }
+  .error-topbar .avatar { display:grid; width:32px; height:32px; place-items:center; border-radius:50%; background:#2864e8; color:#fff; font-weight:750; }
+  .error-topbar .account-name { white-space:nowrap; }
+  .error-topbar .account-chevron { width:16px; height:16px; color:#8291a8; transition:transform .15s ease; }
+  .error-topbar .account-menu[open] .account-chevron { transform:rotate(180deg); }
+  .error-topbar .account-dropdown { position:absolute; top:calc(100% + .7rem); right:0; z-index:40; width:min(340px,calc(100vw - 1.5rem)); padding:.8rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 18px 42px #21304a20; }
+  .error-topbar .account-details { padding:.7rem .8rem .9rem; border-bottom:1px solid #edf0f5; }
+  .error-topbar .account-details strong,.error-topbar .account-details span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .error-topbar .account-details strong { color:#283448; font-size:.95rem; }
+  .error-topbar .account-details span { margin-top:.2rem; color:#71809a; font-size:.85rem; }
+  .error-topbar .account-links { display:grid; gap:.15rem; padding:.55rem 0; border-bottom:1px solid #edf0f5; }
+  .error-topbar .account-dropdown a,.error-topbar .account-dropdown button { display:flex; align-items:center; gap:.8rem; width:100%; padding:.68rem .75rem; border:0; border-radius:8px; background:transparent; color:#3f4b60; font:inherit; font-size:.88rem; text-align:left; text-decoration:none; cursor:pointer; }
+  .error-topbar .account-dropdown a:hover,.error-topbar .account-dropdown button:hover { background:#f5f7fb; }
+  .error-topbar .account-dropdown svg { width:19px; height:19px; color:#8b9cb5; }
+  .error-topbar .account-logout,.error-topbar .account-logout svg { color:#e4415e; }
+  @media(max-width:980px) { .dashboard-error-shell { grid-template-columns:220px minmax(0,1fr); } }
   @media(max-width:720px) {
     body:has(.dashboard-error-shell) { overflow:auto; }
-    .dashboard-error-shell { grid-template-columns:1fr; }
-    .error-sidebar { gap:.7rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid var(--line); }
-    .error-brand { padding:.1rem .3rem; }
-    .error-nav { display:flex; overflow-x:auto; }
+    .dashboard-error-shell { height:100vh; height:100dvh; min-height:100vh; min-height:100dvh; grid-template-columns:64px minmax(0,1fr); align-items:start; }
+    .error-sidebar { position:sticky; top:0; width:64px; height:100vh; height:100dvh; align-items:center; gap:.65rem; padding:.7rem .25rem; border-right:1px solid var(--line); border-bottom:0; }
+    body a.error-brand { justify-content:center; width:100%; height:46px; min-height:46px; gap:0; padding:.1rem 0; font-size:0 !important; line-height:0; }
+    .error-brand .giya-brand-icon { width:32px; height:auto; max-width:100%; }
+    .error-sidebar > div { width:100%; }
+    .error-nav { display:flex; flex-direction:column; gap:.15rem; width:100%; overflow:visible; }
     .error-nav-title { display:none; }
-    .error-nav a { flex:0 0 auto; padding:.65rem .7rem; }
-    .error-content { min-height:calc(100vh - 100px); }
-    .error-topbar { position:static; flex-basis:65px; min-height:65px; }
-    .error-main { min-height:60vh; }
+    .error-nav a { display:flex; width:100%; min-width:0; min-height:52px; box-sizing:border-box; flex:0 0 auto; flex-direction:column; align-items:center; justify-content:center; gap:.18rem; padding:.3rem .1rem; border-radius:9px; font-size:.53rem; line-height:1.05; text-align:center; overflow-wrap:anywhere; }
+    .error-nav img,.error-nav svg { width:18px; height:18px; }
+    .error-content { grid-column:2; min-width:0; height:100vh; height:100dvh; min-height:0; }
+    .error-topbar { position:static; display:flex; flex:0 0 58px; height:58px; min-height:58px; align-items:center; gap:.4rem; padding:.4rem .55rem; }
+    .error-search { flex:1 1 0; width:auto; min-width:0; max-width:none; gap:.3rem; padding:.45rem .55rem; }
+    .error-search input { min-width:0; font-size:.68rem; }
+    .error-topbar .topbar-spacer { flex:0 1 0; min-width:0; }
+    .error-topbar .notification-toggle { width:32px; height:32px; }
+    .error-topbar .account-menu { flex:0 0 auto; }
+    .error-topbar .dash-user { gap:0; padding:.1rem; }
+    .error-topbar .account-name,.error-topbar .account-chevron { display:none; }
+    .error-topbar .avatar { width:30px; height:30px; }
+    .error-topbar .account-dropdown { width:min(320px,calc(100vw - 5rem)); max-height:min(64dvh,460px); box-sizing:border-box; overflow:auto; border-radius:14px; }
+    .error-main { min-height:0; padding:.8rem; }
+    .error-card { padding:1.25rem 1rem; border-radius:16px; }
+    .error-icon { width:48px; height:48px; margin-bottom:.8rem; border-radius:14px; }
+    .error-code { margin-bottom:.55rem; font-size:.62rem; }
+    .error-card h1 { font-size:clamp(1.2rem,6vw,1.55rem); line-height:1.15; }
+    .error-card p:not(.error-code) { margin-bottom:1rem; font-size:.76rem; line-height:1.45; }
+    .error-actions { gap:.45rem; }
+    .error-actions a { padding:.6rem .7rem; font-size:.7rem; }
+  }
+  @media(max-width:480px) {
+    .error-topbar { align-items:center; gap:.4rem; }
   }
 </style>
 
@@ -66,9 +111,22 @@
 
   <div class="error-content">
     <header class="error-topbar">
-      <span class="error-topbar-label">{{ page_label }}</span>
-      <span class="error-topbar-spacer"></span>
-      <a href="{% url 'dashboard:home' %}">Back to dashboard</a>
+      <label class="dash-search error-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search your dashboard..." aria-label="Search dashboard"></label>
+      <span class="topbar-spacer"></span>
+      {% if user.is_authenticated and not user.is_staff %}{% include "notifications/_popover.html" %}{% endif %}
+      {% if user.is_authenticated %}
+      <details class="account-menu">
+        <summary class="dash-user"><span class="avatar">{% firstof user.first_name|first user.username|first %}</span><span class="account-name">{% firstof user.get_full_name user.username %}</span><svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
+        <div class="account-dropdown">
+          <div class="account-details"><strong>{% firstof user.get_full_name user.username %}</strong><span>{{ user.email }}</span></div>
+          <div class="account-links">
+            <a href="{% url 'accounts:profile' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>My Profile</a>
+            <a href="{% url 'accounts:password_change' %}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>Change Password</a>
+          </div>
+          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="account-logout" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Log out</button></form>
+        </div>
+      </details>
+      {% else %}<a href="{% url 'accounts:login' %}">Log in</a>{% endif %}
     </header>
     <main class="error-main">
       <section class="error-card" aria-labelledby="dashboard-error-heading">
