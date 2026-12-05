@@ -95,33 +95,66 @@
   @media(max-width:980px) { .dashboard-shell { grid-template-columns:220px minmax(0,1fr); } }
   @media(max-width:720px) {
     body:has(.dashboard-shell) { overflow:auto; }
-    .dashboard-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:1fr; grid-template-rows:auto; }
-    .dashboard-content { height:auto; min-height:0; overflow:visible; }
+    .dashboard-shell { height:auto; min-height:100vh; overflow:visible; grid-template-columns:64px minmax(0,1fr); grid-template-rows:1fr; align-items:start; }
+    .dashboard-content { grid-column:2; height:auto; min-height:100vh; overflow:visible; }
     .dash-scroll-area { flex:initial; min-height:auto; overflow:visible; }
-    .dash-sidebar { position:static; height:auto; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; }
-    .dash-brand { padding:.1rem .3rem; }
+    .dash-sidebar { position:sticky; top:0; grid-column:1; grid-row:1; height:100vh; height:100dvh; align-items:center; gap:.65rem; padding:.7rem .25rem; border-right:1px solid #e9edf4; border-bottom:0; }
+    .dash-brand { justify-content:center; width:100%; padding:.1rem 0; font-size:0; }
+    .dash-brand .giya-brand-icon { width:48px; height:auto; max-width:100%; }
     .dash-sidebar > .side-nav-wrap { display:none; }
     .dash-sidebar > .side-nav-wrap.mobile-nav { display:block; }
-    .dash-sidebar { display:grid; grid-template-columns:1fr auto; gap:.5rem; }
-    .dash-sidebar .side-nav-wrap.mobile-nav { grid-column:1/-1; }
-    .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; overflow-x:auto; }
-    .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { flex:0 0 auto; }
+    .dash-sidebar .side-nav-wrap.mobile-nav { width:100%; }
+    .dash-sidebar .side-nav-wrap.mobile-nav .side-group-title { display:none; }
+    .dash-sidebar .side-nav-wrap.mobile-nav .side-nav { display:flex; flex-direction:column; gap:.15rem; width:100%; overflow:visible; }
+    .dash-sidebar .side-nav-wrap.mobile-nav .side-nav a { display:flex; flex:0 0 auto; flex-direction:column; justify-content:center; gap:.2rem; width:100%; min-height:54px; padding:.4rem .1rem; border-radius:9px; font-size:.56rem; line-height:1.1; text-align:center; overflow-wrap:anywhere; }
+    .dash-sidebar .side-icon { width:20px; min-height:20px; flex:0 0 20px; }
     .dash-topbar { position:static; }
   }
   @media(max-width:520px) {
+    .dash-topbar { flex-basis:58px; height:58px; min-height:58px; gap:.4rem; padding:.4rem .55rem; }
+    .dash-search { flex:1 1 0; width:auto; min-width:0; max-width:none; gap:.3rem; padding:.45rem .55rem; }
+    .dash-search input { width:100%; min-width:0; font-size:.68rem; }
+    .topbar-spacer { flex:0 1 0; min-width:0; }
+    .notification-menu { flex:0 0 auto; }
+    .notification-toggle { width:32px; height:32px; }
+    .account-menu { flex:0 0 auto; }
+    .dash-user { gap:0; padding:.1rem; }
+    .dash-user .account-chevron { display:none; }
+    .avatar { width:30px; height:30px; }
     .account-name { display:none; }
     .profile-page { width:calc(100% - 1.2rem); margin-top:.8rem; }
     .dash-search { width:min(230px,55vw); }
     .profile-fields { grid-template-columns:1fr; }
-    .profile-form-card { padding:1.1rem; }
+    .profile-heading { margin-bottom:.8rem; }
+    .profile-eyebrow { font-size:.62rem; }
+    .profile-heading h1 { font-size:1.35rem; }
+    .profile-heading p { font-size:.72rem; line-height:1.35; }
+    .profile-form-card { padding:.9rem; }
+    .profile-card-heading { gap:.55rem; margin-bottom:.85rem; }
+    .profile-card-avatar { width:36px; height:36px; flex-basis:36px; font-size:.86rem; }
+    .profile-card-heading h2 { font-size:.88rem; }
+    .profile-card-heading p { font-size:.66rem; line-height:1.3; }
+    .profile-fields { gap:.7rem; }
+    .profile-fields label { margin-bottom:.3rem; font-size:.68rem; }
+    .profile-fields input { min-height:39px; padding:.52rem .65rem; font-size:.76rem; }
+    .password-form-card .profile-card-heading { margin-bottom:.85rem; }
+    .password-form-card .profile-fields { gap:.7rem; }
+    .password-form-card .profile-fields .helptext.password-guidance { margin:.45rem 0 0; padding:.55rem .65rem; font-size:.66rem; line-height:1.35; }
+    .password-form-card .password-guidance > strong { margin-bottom:.2rem; font-size:.68rem; }
+    .password-form-card .password-guidance ul { gap:.12rem; margin:.2rem 0 0; }
+    .password-form-card .password-guidance li { line-height:1.3; }
+    .password-form-card .profile-form-actions { margin-top:.9rem; }
     .profile-form-actions { align-items:stretch; flex-direction:column-reverse; }
-    .profile-form-actions button { width:100%; }
+    .profile-form-actions { gap:.55rem; margin-top:.95rem; padding-top:.75rem; }
+    .profile-form-actions button { width:100%; min-height:38px; padding:.5rem .75rem; font-size:.74rem; }
+    .profile-form-actions .back-to-dashboard { min-height:38px; padding:.5rem .75rem; font-size:.72rem; }
   }
+  @media(max-width:720px) { .dash-brand-word { display:none !important; } .dash-brand .giya-brand-icon { width:40px; } }
 </style>
 
 <div class="dashboard-shell">
   <aside class="dash-sidebar" aria-label="Dashboard navigation">
-    <a class="dash-brand giya-brand" href="{% url 'dashboard:home' %}">{% include "components/_giya_brand_icon.html" %}Giya</a>
+    <a class="dash-brand giya-brand" href="{% url 'dashboard:home' %}">{% include "components/_giya_brand_icon.html" %}<span class="dash-brand-word">Giya</span></a>
     {% if user.is_staff %}
       <div class="side-nav-wrap">
         <p class="side-group-title">Admin</p>

@@ -18,7 +18,6 @@
           <button type="button" id="notification-category-trigger" class="notification-category-trigger" aria-haspopup="listbox" aria-expanded="false"><span></span><i aria-hidden="true"></i></button>
         </div>
         {% if search %}<input type="hidden" name="q" value="{{ search }}">{% endif %}
-        <button class="notifications-button primary" type="submit">Apply filters</button>
       </form>
       <div class="notification-toolbar-actions">
         <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="notifications-button" type="submit"{% if not unread_total %} disabled{% endif %}>Mark all read</button></form>
@@ -83,6 +82,7 @@
     const select = document.getElementById('notification-category');
     const trigger = document.getElementById('notification-category-trigger');
     if (!select || !trigger) return;
+    const form = select.closest('form');
     select.tabIndex = -1;
     select.setAttribute('aria-hidden', 'true');
     const menu = document.createElement('div');
@@ -117,11 +117,12 @@
         select.value = option.value;
         update();
         close();
-        trigger.focus();
+        form.requestSubmit();
       });
       menu.append(item);
     });
     update();
+    select.addEventListener('change', () => form.requestSubmit());
     trigger.addEventListener('click', () => {
       if (menu.classList.contains('is-open')) { close(); return; }
       menu.classList.add('is-open');
