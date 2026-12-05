@@ -7,11 +7,11 @@
  .sched-head,.toolbar,.toolbar-actions,.week-head,.day-head,.modal-actions {display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
  .sched-head h1 {margin:0}.toolbar {margin:1.25rem 0;padding:1rem;background:#fff;border:1px solid #dfe9e2;border-radius:12px}
  .toolbar-actions {justify-content:flex-start}.toggle {display:flex;border:1px solid #dfe9e2;border-radius:7px;overflow:hidden}.toggle a {padding:.6rem .85rem;text-decoration:none}.toggle .selected {background:#176b4a;color:white}
- .calendar-shell {background:#fff;border:1px solid #dfe9e2;border-radius:12px;overflow:hidden}.week-scroll {overflow-x:auto}.week {min-width:900px}.week-head {display:grid;grid-template-columns:64px repeat(7,minmax(115px,1fr));border-bottom:1px solid #dfe9e2}
- .week-head>div {padding:.75rem .4rem;text-align:center;border-left:1px solid #eef2ef}.week-head .today {background:#edf7f0;color:#145638;font-weight:700}.day-name {display:block;font-size:.78rem;color:#5e7065}.day-number {font-size:1.05rem}
- .week-body {display:grid;grid-template-columns:64px repeat(7,minmax(115px,1fr));height:1024px;position:relative}.time-labels {position:relative}.time-label {height:64px;position:relative;text-align:right;padding-right:.5rem;color:#718077;font-size:.75rem;transform:translateY(-.5em)}
+ .calendar-shell {background:#fff;border:1px solid #dfe9e2;border-radius:12px;overflow:hidden}.week-scroll,.month-scroll {overflow-x:auto}.week {min-width:900px}.week-head {display:grid;grid-template-columns:64px repeat(7,minmax(115px,1fr));gap:0;border-bottom:1px solid #dfe9e2}
+ .week-head>div {padding:.75rem .4rem;text-align:center;border-left:1px solid #eef2ef}.week-head>div:first-child {position:sticky;left:0;z-index:4;background:#fbfcfe}.week-head .today {background:#edf7f0;color:#145638;font-weight:700}.day-name {display:block;font-size:.78rem;color:#5e7065}.day-number {font-size:1.05rem}
+ .week-body {display:grid;grid-template-columns:64px repeat(7,minmax(115px,1fr));height:1024px;position:relative}.time-labels {position:sticky;left:0;z-index:3;background:#fff}.time-label {height:64px;position:relative;text-align:right;padding-right:.5rem;color:#718077;font-size:.75rem;transform:translateY(-.5em)}
  .day-column {position:relative;border-left:1px solid #e8eee9;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 63px,#e8eee9 63px,#e8eee9 64px)}.day-column.today {background-color:#f7fbf8}
- .empty-slot {position:absolute;left:0;right:0;height:64px;border:0;border-radius:0;background:transparent;padding:0;z-index:1}.empty-slot:hover {background:#176b4a12}.class-block {position:absolute;left:3px;right:3px;z-index:2;overflow:hidden;border:1px solid #ffffffb8;border-radius:7px;padding:.35rem .45rem;text-align:left;text-decoration:none;color:#18332b;font-size:.78rem;box-shadow:0 1px 3px #18332b18}.class-block strong,.class-block span {display:block}.class-block span {font-size:.7rem;margin-top:.15rem}
+ .empty-slot {position:absolute;left:0;right:0;height:64px;box-sizing:border-box;border:0;border-bottom:1px solid #edf0f5;border-radius:0;background:transparent;padding:0;z-index:1}.empty-slot:hover {background:#176b4a12}.class-block {position:absolute;left:3px;right:3px;z-index:2;overflow:hidden;border:1px solid #ffffffb8;border-radius:7px;padding:.35rem .45rem;text-align:left;text-decoration:none;color:#18332b;font-size:.78rem;box-shadow:0 1px 3px #18332b18}.class-block strong,.class-block span {display:block}.class-block span {font-size:.7rem;margin-top:.15rem}
  .month {display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.month-label {padding:.75rem;text-align:center;font-weight:700;background:#f7faf7;border-bottom:1px solid #dfe9e2}.month-cell {min-height:120px;padding:.45rem;border-right:1px solid #e8eee9;border-bottom:1px solid #e8eee9}.month-cell.outside {background:#f8faf8;color:#a1aea6}.date-num {font-weight:700;margin-bottom:.35rem}.date-num.today {color:#176b4a}.chip {display:block;margin:.2rem 0;padding:.18rem .35rem;border-radius:4px;color:#18332b;text-decoration:none;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.more {font-size:.7rem;color:#5e7065}
  .empty {padding:3rem 1rem;text-align:center}.empty p {color:#5e7065}.modal-backdrop {position:fixed;inset:0;background:#18332b66;display:none;align-items:center;justify-content:center;padding:1rem;z-index:10}.modal-backdrop.open {display:flex}.modal {width:min(100%,520px);max-height:90vh;overflow:auto;background:#fff;border-radius:12px;padding:1.5rem;box-shadow:0 16px 50px #0003}.modal h2 {margin-top:0}.modal-close {background:#eaf2ec;color:#18332b}.modal-actions {margin-top:1rem}.modal-actions .submit {width:auto;margin:0}.danger {background:#a32626}.modal form label {margin:.8rem 0 .35rem}.modal input,.modal select {width:100%;padding:.7rem;border:1px solid #b9c9bf;border-radius:6px;font:inherit}.field-errors {color:#a32626}.modal-delete {margin-left:auto}
  @media(max-width:650px){.month-cell{min-height:95px;padding:.3rem}.chip{font-size:.65rem}.month-label{padding:.5rem .15rem;font-size:.75rem}.month-cell{font-size:.78rem}}
@@ -36,7 +36,7 @@
  .schedule-main .toolbar {padding:.8rem 1rem;background:rgba(255,255,255,.94)}.schedule-main .toggle {border-color:#e9edf4;border-radius:8px}.schedule-main .toggle a {color:#586171}.schedule-main .toggle .selected {background:#2864e8;color:#fff}
  .schedule-main .button-link {border-radius:7px;background:#eef3ff;color:#315fbd}.schedule-main .button-link:hover {background:#dfe9ff}
  .schedule-main .week-head {border-color:#e9edf4}.schedule-main .week-head>div {border-color:#edf0f5}.schedule-main .week-head .today {background:#eef4ff;color:#2864e8}
- .schedule-main .day-name,.schedule-main .time-label {color:#87909e}.schedule-main .day-column {border-color:#edf0f5;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 63px,#edf0f5 63px,#edf0f5 64px)}.schedule-main .day-column.today {background-color:#f7f9ff}
+ .schedule-main .day-name,.schedule-main .time-label {color:#87909e}.schedule-main .day-column {border-color:#edf0f5;background-image:none}.schedule-main .day-column.today {background-color:#f7f9ff}
  .schedule-main .empty-slot:hover {background:#2864e812}.schedule-main .class-block {border-radius:8px;box-shadow:0 2px 6px #34426312}
  .schedule-main .month-label {background:#f8faff;border-color:#e9edf4;color:#697282}.schedule-main .month-cell {border-color:#edf0f5}.schedule-main .month-cell.outside {background:#fafbfc}.schedule-main .date-num.today {color:#2864e8}.schedule-main .more {color:#737c8a}
  .schedule-main .empty p {color:#7b8392}.schedule-main .modal {border:1px solid #e9edf4;border-radius:14px;color:#303644}.schedule-main .modal-close {background:#eef3ff;color:#315fbd}.schedule-main .modal input,.schedule-main .modal select {border-color:#dce2ec;border-radius:8px;background:#fff;color:#303644}
@@ -101,6 +101,27 @@
   .schedule-mobile-logout,.schedule-side-bottom { display:none !important; }
   @media(max-width:980px) { .schedule-shell { grid-template-columns:220px minmax(0,1fr); } }
   @media(max-width:720px) {
+    body:has(.schedule-shell) .schedule-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin:.7rem 0 .9rem; }
+    body:has(.schedule-shell) .schedule-summary article { min-height:82px; gap:.15rem; padding:.6rem .65rem; border:1px solid #e3e9f2; border-radius:11px; background:#fff; box-shadow:0 4px 14px #34426308; }
+    body:has(.schedule-shell) .schedule-summary-label { font-size:.55rem; line-height:1.2; }
+    body:has(.schedule-shell) .schedule-summary article > strong { font-size:.84rem; line-height:1.2; }
+    body:has(.schedule-shell) .schedule-summary article > span:not(.schedule-summary-label), body:has(.schedule-shell) .schedule-summary article > small { font-size:.6rem; line-height:1.25; }
+    body:has(.schedule-shell) .schedule-summary-next { border-color:#e3e9f2 !important; background:#fff !important; }
+    body:has(.schedule-shell) .schedule-summary-next::before { display:none; }
+    body:has(.schedule-shell) .schedule-main .toolbar { display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; min-height:0; padding:.55rem; }
+    body:has(.schedule-shell) .schedule-main .toolbar > strong { grid-row:1; width:auto; order:0; margin:0; font-size:.78rem; text-align:left !important; }
+    body:has(.schedule-shell) .schedule-main .toolbar .toolbar-actions { display:grid; grid-template-columns:minmax(70px,1.5fr) 24px minmax(38px,.8fr) 24px; width:100%; gap:.25rem; }
+    body:has(.schedule-shell) .schedule-main .toolbar .toggle { width:auto; min-width:0; height:36px; }
+    body:has(.schedule-shell) .schedule-main .toolbar .toggle a { height:30px; padding:.25rem .15rem; font-size:.58rem; }
+    body:has(.schedule-shell) .schedule-main .toolbar .button-link, body:has(.schedule-shell) .schedule-main .toolbar .button-link[href*="date="]:not([aria-label]) { width:100%; min-width:0; height:36px; min-height:36px; padding:.25rem .15rem; font-size:.62rem; }
+  }
+  @media(max-width:360px) {
+    body:has(.schedule-shell) .schedule-main .toolbar { padding:.4rem; }
+    body:has(.schedule-shell) .schedule-main .toolbar .toolbar-actions { grid-template-columns:minmax(60px,1.5fr) 22px minmax(34px,.8fr) 22px; gap:.15rem; }
+    body:has(.schedule-shell) .schedule-main .toolbar .toggle a { font-size:.54rem; }
+    body:has(.schedule-shell) .schedule-main .toolbar .button-link, body:has(.schedule-shell) .schedule-main .toolbar .button-link[href*="date="]:not([aria-label]) { font-size:.56rem; }
+  }
+  @media(max-width:720px) {
     .schedule-shell { grid-template-columns:1fr; }
     .schedule-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid #e9edf4; }
     .schedule-brand { padding:.1rem .3rem; }
@@ -123,17 +144,16 @@
     .schedule-content { height:auto; min-height:0; overflow:visible; }
     .schedule-scroll-area { flex:initial; min-height:auto; overflow:visible; }
   }
-  .schedule-summary { display:grid; grid-template-columns:1.35fr repeat(3,minmax(0,.7fr)); gap:.75rem; margin:1rem 0; }
+  .schedule-summary { display:grid; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; margin:1rem 0; }
   .schedule-summary article { display:flex; min-width:0; flex-direction:column; justify-content:center; gap:.25rem; padding:.85rem 1rem; border:1px solid #e7ecf4; border-radius:12px; background:rgba(255,255,255,.96); box-shadow:0 4px 14px #34426308; }
   .schedule-summary-label { color:#7b8392; font-size:.7rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
   .schedule-summary article > strong { overflow:hidden; color:#303644; font-size:1.05rem; text-overflow:ellipsis; white-space:nowrap; }
   .schedule-summary article > span:not(.schedule-summary-label),.schedule-summary article > small { color:#7b8392; font-size:.75rem; }
-  .schedule-summary-next { border-color:#d7e2fb !important; background:linear-gradient(120deg,#fff,#f7f9ff) !important; }
   @media(max-width:980px) { .schedule-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:520px) { .schedule-summary { grid-template-columns:1fr; } .schedule-summary article { padding:.8rem .9rem; } }
-  .schedule-main .sched-head { gap:1rem; margin-bottom:1rem; }
-  .schedule-main .sched-head .toolbar-actions { flex-wrap:nowrap; justify-content:flex-end; gap:.1rem; padding:.25rem; border:1px solid #d6dbe3; border-radius:12px; background:#e8ebf0; }
-  .schedule-main .sched-head .toolbar-actions > button { display:inline-flex; width:220px; min-height:50px; align-items:center; justify-content:center; padding:.65rem 1rem; border:1px solid transparent; border-radius:9px; color:#465162; font-size:.9rem; font-weight:700; line-height:1.2; white-space:nowrap; box-shadow:none; transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease; }
+  .schedule-main .sched-head { flex-direction:row; flex-wrap:nowrap; gap:1rem; margin-bottom:1rem; }
+  .schedule-main .sched-head .toolbar-actions { width:min(440px,calc(100% - 130px)); min-width:0; flex:0 1 440px; box-sizing:border-box; flex-wrap:nowrap; justify-content:flex-end; gap:.1rem; padding:.25rem; border:1px solid #d6dbe3; border-radius:12px; background:#e8ebf0; }
+  .schedule-main .sched-head .toolbar-actions > button { display:inline-flex; width:auto; min-width:0; min-height:50px; flex:1 1 0; align-items:center; justify-content:center; padding:.65rem .55rem; border:1px solid transparent; border-radius:9px; color:#465162; font-size:.9rem; font-weight:700; line-height:1.2; white-space:nowrap; box-shadow:none; transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease; }
   .schedule-main .sched-head .toolbar-actions > .new-class { border-color:#d5dbe4; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
   .schedule-main .sched-head .toolbar-actions > .new-class:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; }
   .schedule-main .sched-head .toolbar-actions > .danger { background:transparent; color:#465162; }
@@ -147,8 +167,6 @@
   .schedule-summary { gap:.85rem; margin:1.1rem 0 1.25rem; }
   .schedule-summary article { min-height:104px; padding:1rem 1.1rem; border-color:#e3e9f2; border-radius:14px; box-shadow:0 5px 18px #2838540a; transition:transform .16s ease,box-shadow .16s ease; }
   .schedule-summary article:hover { transform:translateY(-2px); box-shadow:0 9px 24px #28385412; }
-  .schedule-summary-next { position:relative; overflow:hidden; }
-  .schedule-summary-next::before { position:absolute; top:0; bottom:0; left:0; width:4px; background:#2864e8; content:""; }
   .schedule-summary-label { letter-spacing:.075em; }
   .schedule-summary article > strong { font-size:1.12rem; }
   .schedule-main .toolbar { min-height:68px; gap:1rem; margin:0 0 1rem; padding:.75rem 1rem; border:1px solid #e5eaf2; border-radius:12px; background:#fff; box-shadow:0 4px 14px #34426308; }
@@ -172,7 +190,7 @@
   .schedule-main .week-head .today .day-number { background:#2864e8; color:#fff; box-shadow:0 3px 8px #2864e833; }
   .schedule-main .week-body { height:1036px; }
   .schedule-main .time-label { padding-right:.7rem; color:#929aa7; font-size:.68rem; font-weight:550; }
-  .schedule-main .time-label-end { position:absolute; top:1024px; right:0; left:0; bottom:auto; width:auto; height:auto; box-sizing:border-box; text-align:right; transform:translateY(-.5em); }
+  .schedule-main .time-label-end { position:absolute; top:1012px; right:0; left:0; bottom:auto; width:auto; height:auto; box-sizing:border-box; text-align:right; transform:translateY(-.5em); }
   .schedule-main .day-column { border-left-color:#edf0f5; }
   .schedule-main .day-column.today { background-color:#f8faff; }
   .schedule-main .empty-slot { transition:background-color .12s ease; }
@@ -194,13 +212,27 @@
   .schedule-main .empty { min-height:300px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px dashed #d7dfeb; background:linear-gradient(145deg,#fff,#fafbfe); }
   .schedule-main .empty h2 { margin:0; color:#303644; font-size:1.2rem; }
   .schedule-main .empty p { max-width:340px; margin:.45rem 0 1rem; color:#7b8392; line-height:1.5; }
-  @media(max-width:720px) { .schedule-main .week { min-width:900px; } .schedule-main .month-cell { min-height:112px; } }
+  @media(max-width:720px) { .schedule-main .week { min-width:900px; } .schedule-main .month { min-width:900px; grid-template-columns:repeat(7,minmax(115px,1fr)); } .schedule-main .month-label { min-height:42px; box-sizing:border-box; } .schedule-main .month-cell { min-height:112px; } .schedule-main .chip { min-height:22px; box-sizing:border-box; padding:.28rem .42rem; border:1px solid #ffffffa8; border-radius:6px; font-size:.68rem; line-height:1.25; } }
   @media(max-width:520px) { .schedule-summary { gap:.55rem; } .schedule-main .toolbar { align-items:stretch; } .schedule-main .toolbar > strong { order:-1; text-align:left !important; } .schedule-main .toolbar .toolbar-actions { width:100%; flex-wrap:wrap; } .schedule-main .toolbar .toggle { flex:1 1 auto; } .schedule-main .toolbar .toggle a { flex:1 1 0; } .schedule-main .toolbar .button-link { flex:1 1 0; } .schedule-main .month-cell { min-height:92px; padding:.3rem; } .schedule-main .chip { padding:.2rem .28rem; font-size:.62rem; } }
+  @media(max-width:720px) {
+    body:has(.schedule-shell) .schedule-main .sched-head { flex-direction:row !important; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:.45rem; margin-bottom:.75rem; }
+    body:has(.schedule-shell) .schedule-main .sched-heading-copy { min-width:0; flex:0 0 auto; }
+    body:has(.schedule-shell) .schedule-main .sched-head h1 { margin:0; font-size:clamp(1rem,3.6vw,1.65rem); white-space:nowrap; }
+    body:has(.schedule-shell) .schedule-main .sched-head .toolbar-actions { width:clamp(142px,45vw,180px); height:44px; min-width:0; flex:0 0 auto; justify-content:space-between; gap:.1rem; padding:.25rem; border-color:#e2e6ed; border-radius:12px; background:#f2f4f7; }
+    body:has(.schedule-shell) .schedule-main .sched-head .toolbar-actions > button { width:auto; min-width:0; min-height:36px; flex:1 1 0; padding:.3rem .2rem; border-radius:9px; font-size:clamp(.58rem,2.2vw,.76rem); }
+    body:has(.schedule-shell) .schedule-action-compact { display:inline; }
+    body:has(.schedule-shell) .schedule-action-full { display:none; }
+    body:has(.schedule-shell) .schedule-main .sched-head .toolbar-actions > .new-class { border-color:#e5e8ee; background:#fff; color:#25334b; box-shadow:0 2px 5px #27354a1c; }
+    body:has(.schedule-shell) .schedule-main .sched-head .toolbar-actions > .danger { background:transparent; color:#465162; }
+  }
+  @media(max-width:360px) { body:has(.schedule-shell) .schedule-main .sched-head { gap:.25rem; } body:has(.schedule-shell) .schedule-main .sched-head h1 { font-size:.84rem; } body:has(.schedule-shell) .schedule-main .sched-head .toolbar-actions { width:132px; } body:has(.schedule-shell) .schedule-main .sched-head .toolbar-actions > button { font-size:.56rem; } }
+  @media(min-width:721px) { .schedule-action-compact { display:none; } }
+  @media(max-width:720px) { .schedule-shell { grid-template-columns:64px minmax(0,1fr); grid-template-rows:1fr; } .schedule-sidebar { position:sticky; top:0; display:flex; flex-direction:column; grid-column:1; grid-row:1; height:100vh; height:100dvh; align-items:center; gap:.55rem; padding:.55rem .22rem; border-right:1px solid #e9edf4; border-bottom:0; } .schedule-brand { justify-content:center; width:100%; padding:.1rem 0; font-size:0; } .schedule-brand .giya-brand-icon { width:32px; height:auto; max-width:100%; } .schedule-sidebar > .schedule-nav-wrap { display:block; width:100%; } .schedule-sidebar > .schedule-mobile-nav { display:none; } .schedule-sidebar > .schedule-nav-wrap .schedule-group-title { display:none; } .schedule-sidebar > .schedule-nav-wrap .schedule-nav { gap:.12rem; width:100%; } .schedule-sidebar > .schedule-nav-wrap .schedule-nav a { display:flex; min-height:52px; flex-direction:column; justify-content:center; gap:.18rem; padding:.3rem .1rem; font-size:.53rem; line-height:1.05; text-align:center; overflow-wrap:anywhere; } .schedule-nav-icon { width:18px; min-height:18px; flex:0 0 18px; } .schedule-nav-icon img,.schedule-nav-icon svg { width:17px; height:17px; object-fit:contain; } .schedule-content { grid-column:2; grid-row:1; min-width:0; } }
 </style>
 <div class="schedule-shell">
 {% include "schedule/_navigation.html" %}
 <main class="schedule-main">
-  <div class="sched-head"><div class="sched-heading-copy"><h1>Schedule</h1><p>Plan your classes and keep track of the week ahead.</p></div><div class="toolbar-actions"><button type="button" class="new-class" data-day="{{ current.isoweekday }}">+ New class</button>{% if class_count %}<button type="submit" class="danger" form="drop-all-form">Drop All Classes</button>{% endif %}</div></div>
+  <div class="sched-head"><div class="sched-heading-copy"><h1>Schedule</h1></div><div class="toolbar-actions"><button type="button" class="new-class" data-day="{{ current.isoweekday }}"><span class="schedule-action-full">+ New class</span><span class="schedule-action-compact">New class</span></button>{% if class_count %}<button type="submit" class="danger" form="drop-all-form"><span class="schedule-action-full">Drop All Classes</span><span class="schedule-action-compact">Drop all</span></button>{% endif %}</div></div>
   {% if class_count %}<form method="post" id="drop-all-form" data-schedule-delete-form data-drop-all action="{% url 'schedule:class_drop_all' %}">{% csrf_token %}<input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="date" value="{{ current|date:'Y-m-d' }}"></form>{% endif %}
   <section class="schedule-summary" aria-label="Schedule overview">
     <article class="schedule-summary-next">
@@ -215,8 +247,6 @@
       {% endif %}
     </article>
     <article><span class="schedule-summary-label">Classes each week</span><strong>{{ class_count }}</strong><small>Recurring classes</small></article>
-    <article><span class="schedule-summary-label">Study days</span><strong>{{ study_day_count }}</strong><small>Days with classes</small></article>
-    <article><span class="schedule-summary-label">Class time</span><strong>{{ weekly_hours|floatformat:1 }} hrs</strong><small>Scheduled each week</small></article>
   </section>
   <div class="toolbar">
     <div class="toolbar-actions"><div class="toggle"><a class="{% if view == 'week' %}selected{% endif %}" href="?view=week&amp;date={{ current|date:'Y-m-d' }}">Week</a><a class="{% if view == 'month' %}selected{% endif %}" href="?view=month&amp;date={{ current|date:'Y-m-d' }}">Month</a></div><a class="button-link" href="{{ previous_url }}" aria-label="Previous">‹</a><a class="button-link" href="{{ today_url }}">Today</a><a class="button-link" href="{{ next_url }}" aria-label="Next">›</a></div><strong>{{ title }}</strong>
@@ -232,7 +262,7 @@
       </div>{% endfor %}
     </div>
   </div></section>
-  {% else %}<section class="calendar-shell"><div class="month">{% for name in day_names %}<div class="month-label">{{ name|slice:':3' }}</div>{% endfor %}{% for cell in month_days %}<div class="month-cell {% if not cell.in_month %}outside{% endif %}"><div class="date-num {% if cell.date == today %}today{% endif %}">{{ cell.date|date:'j' }}</div>{% for item in cell.classes|slice:':3' %}<a class="chip" data-edit-url="{% url 'schedule:class_edit' item.pk %}" data-delete-url="{% url 'schedule:class_delete' item.pk %}" data-subject="{{ item.subject_name }}" data-day="{{ item.day_of_week }}" data-start="{{ item.start_time|time:'H:i' }}" data-end="{{ item.end_time|time:'H:i' }}" data-room="{{ item.room|default:'' }}" style="background:{{ item.color }}" href="{% url 'schedule:class_edit' item.pk %}?view={{ view }}&amp;date={{ current|date:'Y-m-d' }}">{{ item.start_time|time:'g:i A' }} {{ item.subject_name }}</a>{% endfor %}{% if cell.classes|length > 3 %}<span class="more">+{{ cell.classes|length|add:'-3' }} more</span>{% endif %}</div>{% endfor %}</div></section>{% endif %}
+  {% else %}<section class="calendar-shell month-scroll"><div class="month">{% for name in day_names %}<div class="month-label">{{ name|slice:':3' }}</div>{% endfor %}{% for cell in month_days %}<div class="month-cell {% if not cell.in_month %}outside{% endif %}"><div class="date-num {% if cell.date == today %}today{% endif %}">{{ cell.date|date:'j' }}</div>{% for item in cell.classes|slice:':3' %}<a class="chip" data-edit-url="{% url 'schedule:class_edit' item.pk %}" data-delete-url="{% url 'schedule:class_delete' item.pk %}" data-subject="{{ item.subject_name }}" data-day="{{ item.day_of_week }}" data-start="{{ item.start_time|time:'H:i' }}" data-end="{{ item.end_time|time:'H:i' }}" data-room="{{ item.room|default:'' }}" style="background:{{ item.color }}" href="{% url 'schedule:class_edit' item.pk %}?view={{ view }}&amp;date={{ current|date:'Y-m-d' }}">{{ item.start_time|time:'g:i A' }} {{ item.subject_name }}</a>{% endfor %}{% if cell.classes|length > 3 %}<span class="more">+{{ cell.classes|length|add:'-3' }} more</span>{% endif %}</div>{% endfor %}</div></section>{% endif %}
 </main>
 </div>
 <div class="modal-backdrop {% if modal_open %}open{% endif %}" id="class-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description"><div class="modal"><div class="modal-actions"><h2 id="modal-title">{% if editing %}Edit class{% else %}New class{% endif %}</h2><button class="modal-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Close</span></button></div>

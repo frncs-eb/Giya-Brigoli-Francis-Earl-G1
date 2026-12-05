@@ -3,7 +3,7 @@
 {% block clinical_content %}
 {% if show_form %}
 <div class="clinical-form-page">
-  <p class="clinical-back"><a href="{% url 'clinical:home' %}"><span aria-hidden="true">←</span> Back to clinical log</a></p>
+  <p class="clinical-back"><a href="{% url 'clinical:home' %}"><span aria-hidden="true">←</span> Back to clinical cases</a></p>
   <section class="clinical-panel clinical-form-page-card">
     <h1>{% if is_edit %}Edit clinical case{% else %}Add clinical case{% endif %}</h1>
     <p class="clinical-form-intro">{% if is_edit %}Update the hospital, duty, and case details for this entry.{% else %}Record the hospital, duty, and case details for your clinical log.{% endif %}</p>
@@ -46,7 +46,7 @@
       {% endfor %}
     </form>
     <div class="clinical-form-actions{% if is_edit %} has-delete{% endif %}">
-      <button class="clinical-save" type="submit" form="clinical-save-form">{% if is_edit %}Save changes{% else %}Save clinical log{% endif %}</button>
+      <button class="clinical-save" type="submit" form="clinical-save-form">{% if is_edit %}Save changes{% else %}Save Case{% endif %}</button>
     {% if is_edit %}
       <form method="post" class="clinical-delete-form">
         {% csrf_token %}
@@ -265,13 +265,12 @@
   })();
 </script>
 {% else %}
-<div class="clinical-page-heading">
-  <div><h1>Your clinical logs</h1><p>Keep your hospital duties and case experience organized.</p></div>
-  <a class="clinical-primary-link" href="{% url 'clinical:home' %}?add=1">Add clinical case</a>
+<div class="clinical-page-heading clinical-log-heading">
+  <div><h1>Your clinical cases</h1></div>
+  <a class="clinical-primary-link" href="{% url 'clinical:home' %}?add=1">Add Case</a>
 </div>
 
 <section class="clinical-history-section" aria-label="Logged clinical cases">
-  <span class="clinical-case-count clinical-history-count">{{ logs|length }} case{{ logs|length|pluralize }}</span>
   <div class="clinical-case-list">
     {% for log in logs %}
       <a class="clinical-case-link clinical-log-row" data-search="{{ log.hospital }} {{ log.hospital_number|default:'' }}" href="{% url 'clinical:edit' log.pk %}" aria-label="Edit clinical case at {{ log.hospital }}">
