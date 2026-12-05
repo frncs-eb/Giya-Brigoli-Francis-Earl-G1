@@ -8,13 +8,14 @@ Set these on the hosting platform:
 
 ```text
 DJANGO_SECRET_KEY=<long-random-secret>
+DJANGO_PRODUCTION=True
 DJANGO_DEBUG=False
 DJANGO_ALLOWED_HOSTS=your-domain.example.com,www.your-domain.example.com
 DJANGO_CSRF_TRUSTED_ORIGINS=https://your-domain.example.com,https://www.your-domain.example.com
 DATABASE_URL=<provider-postgresql-connection-url>
 ```
 
-`DJANGO_ALLOWED_HOSTS` contains hostnames only. `DJANGO_CSRF_TRUSTED_ORIGINS` contains full origins including `https://`. The project requires production hosts and CSRF origins when debug is disabled. HTTPS redirect, secure session/CSRF cookies, and HSTS are enabled by the production defaults; set `DJANGO_SECURE_SSL_REDIRECT=False` only if the hosting platform handles HTTPS in a way that makes redirects loop.
+`DJANGO_PRODUCTION=True` enables deployment-only checks and secure defaults. `DJANGO_DEBUG` must be `False` in production. `DJANGO_ALLOWED_HOSTS` contains hostnames only. `DJANGO_CSRF_TRUSTED_ORIGINS` contains full origins including `https://`. HTTPS redirect, secure session/CSRF cookies, and HSTS are enabled by the production defaults; set `DJANGO_SECURE_SSL_REDIRECT=False` only if the hosting platform handles HTTPS in a way that makes redirects loop. Locally, `DJANGO_DEBUG=False` is allowed for checking custom error pages without production host settings.
 
 Only enable `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=True` and `DJANGO_SECURE_HSTS_PRELOAD=True` after confirming every subdomain uses HTTPS. HSTS preload is a browser-level opt-in and does not happen just by setting the variable.
 

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,14 +27,18 @@ environ.Env.read_env(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# Production defaults are safe; local development values are documented in .env.example.
-DEBUG = env.bool("DJANGO_DEBUG", default=False)
+# Keep production-only validation separate from DEBUG so local error pages can
+# be checked with DEBUG=False without requiring a public deployment domain.
+IS_PRODUCTION = env.bool("DJANGO_PRODUCTION", default=False)
+DEBUG = env.bool("DJANGO_DEBUG", default=not IS_PRODUCTION)
+if IS_PRODUCTION and DEBUG:
+    raise ImproperlyConfigured("DJANGO_DEBUG must be False in production.")
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="")
 if not SECRET_KEY:
-    if DEBUG or "test" in sys.argv:
-        SECRET_KEY = "local-only-insecure-key-do-not-deploy"
+    if not IS_PRODUCTION or "test" in sys.argv:
+        SECRET_KEY = get_random_secret_key()
     else:
-        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DEBUG is False.")
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set in production.")
 
 ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS",
@@ -44,19 +49,19 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
     if origin
 ]
-if not DEBUG and "test" not in sys.argv:
+if IS_PRODUCTION and "test" not in sys.argv:
     if not ALLOWED_HOSTS or all(host in {"localhost", "127.0.0.1"} for host in ALLOWED_HOSTS):
         raise ImproperlyConfigured("Set DJANGO_ALLOWED_HOSTS to the deployed domain.")
     if not CSRF_TRUSTED_ORIGINS:
         raise ImproperlyConfigured("Set DJANGO_CSRF_TRUSTED_ORIGINS to the deployed HTTPS origin(s).")
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=not DEBUG)
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=IS_PRODUCTION)
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+CSRF_COOKIE_SECURE = IS_PRODUCTION
 SECURE_HSTS_SECONDS = env.int(
     "DJANGO_SECURE_HSTS_SECONDS",
-    default=31_536_000 if not DEBUG else 0,
+    default=31_536_000 if IS_PRODUCTION else 0,
 )
 SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool(
     "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS",
@@ -132,8 +137,15 @@ elif DEBUG or "test" in sys.argv:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+elif IS_PRODUCTION:
+    raise ImproperlyConfigured("DATABASE_URL must be set in production.")
 else:
-    raise ImproperlyConfigured("DATABASE_URL must be set when DEBUG is False.")
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -180,7 +192,7 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": (
             "whitenoise.storage.CompressedManifestStaticFilesStorage"
-            if not DEBUG
+            if IS_PRODUCTION
             else "django.contrib.staticfiles.storage.StaticFilesStorage"
         ),
     },
