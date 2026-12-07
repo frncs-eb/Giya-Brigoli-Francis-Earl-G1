@@ -15,6 +15,7 @@
         <div class="budget-head">
           <h2>{{ summary.allowance.get_period_type_display }} allowance</h2>
           {% if summary.active %}<strong>Active today</strong>{% endif %}
+          {% if summary.allowance.end_date < today %}<strong class="expired">Expired</strong>{% endif %}
         </div>
         <div class="budget-stats">
           <p>Allowance<strong>{{ summary.allowance.amount|money }}</strong></p>
