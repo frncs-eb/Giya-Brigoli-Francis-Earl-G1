@@ -279,13 +279,13 @@
           <div><span class="clinical-detail-label">Hospital</span><h3>{{ log.hospital }}</h3><p class="clinical-hospital-number">Hospital no. {{ log.hospital_number|default:"Not provided" }}</p></div>
           <span class="clinical-area">{{ log.get_area_display }}{% if log.area == 'OTHER' and log.area_details %}: {{ log.area_details }}{% endif %}</span>
         </div>
-        <div class="clinical-case-details">
+        <div class="clinical-case-details{% if log.area == 'DR' %} clinical-case-details-dr{% elif log.area == 'OR' %} clinical-case-details-or{% endif %}">
           <div><span class="clinical-detail-label">Patient initials</span><strong>{{ log.patient_initials|default:"Not provided" }}</strong></div>
           {% if log.area == 'DR' %}
-          <div><span class="clinical-detail-label">GTPALM</span><strong>G{{ log.gravida|default_if_none:"—" }} · T{{ log.term_count|default_if_none:"—" }} · P{{ log.preterm_count|default_if_none:"—" }} · A{{ log.abortion_count|default_if_none:"—" }} · L{{ log.living_count|default_if_none:"—" }} · M{{ log.multiple_count|default_if_none:"—" }}</strong></div>
           <div><span class="clinical-detail-label">Procedure performed</span><strong>{% if log.case_type == 'Other' and log.procedure_details %}{{ log.procedure_details }}{% else %}{{ log.case_type }}{% endif %}</strong></div>
           <div><span class="clinical-detail-label">Date of delivery</span><strong>{{ log.duty_date|date:"M j, Y" }}</strong></div>
           <div><span class="clinical-detail-label">Time of delivery</span><strong>{{ log.duty_time|time:"g:i A" }}</strong></div>
+          <div><span class="clinical-detail-label">GTPALM</span><strong>G-{{ log.gravida|default_if_none:"—" }} T-{{ log.term_count|default_if_none:"—" }} P-{{ log.preterm_count|default_if_none:"—" }} A-{{ log.abortion_count|default_if_none:"—" }} L-{{ log.living_count|default_if_none:"—" }} M-{{ log.multiple_count|default_if_none:"—" }}</strong></div>
           {% elif log.area == 'OR' %}
           <div><span class="clinical-detail-label">Procedure performed</span><strong>{% if log.case_type == 'Other' and log.procedure_details %}{{ log.procedure_details }}{% else %}{{ log.case_type }}{% endif %}</strong></div>
           <div><span class="clinical-detail-label">Operation type</span><strong>{% if log.operation_type == 'OTHER' and log.operation_type_details %}{{ log.operation_type_details }}{% else %}{{ log.get_operation_type_display|default:"Not provided" }}{% endif %}</strong></div>

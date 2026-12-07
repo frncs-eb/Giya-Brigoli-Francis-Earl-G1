@@ -492,7 +492,7 @@
     }
     @media (max-width:720px) {
       .notification-dropdown { right:-2.25rem; width:min(340px,calc(100vw - 1rem)); max-height:min(64dvh,460px); border-radius:14px; }
-      body:has(.dashboard-shell) .notification-dropdown, body:has(.schedule-shell) .notification-dropdown, body:has(.clinical-shell) .notification-dropdown, body:has(.tasks-shell) .notification-dropdown, body:has(.budget-shell) .notification-dropdown { width:min(320px,calc(100vw - 5rem)); }
+      body:has(.dashboard-shell) .notification-dropdown, body:has(.schedule-shell) .notification-dropdown, body:has(.clinical-shell) .notification-dropdown, body:has(.tasks-shell) .notification-dropdown, body:has(.budget-shell) .notification-dropdown { right:0; width:min(320px,calc(100vw - 5rem)); }
       body:has(.dashboard-shell) .account-dropdown, body:has(.tasks-shell) .account-dropdown, body:has(.schedule-shell) .schedule-account-menu, body:has(.clinical-shell) .clinical-account-menu, body:has(.budget-shell) .budget-account-menu { width:min(320px,calc(100vw - 5rem)); max-height:min(64dvh,460px); box-sizing:border-box; overflow:auto; border-radius:14px; }
       .app-notification-heading { gap:.45rem; padding:.7rem .8rem .45rem; }
       .app-notification-heading h2 { font-size:.92rem; }
@@ -585,6 +585,14 @@
       body:has(.tasks-shell) .task-table tbody td:nth-child(3)::before { content:none; }
       body:has(.tasks-shell) .task-table tbody td:nth-child(4)::before { display:inline; margin-right:.25rem; color:#818a98; content:"Due"; font-size:.58rem; font-weight:700; }
       body:has(.tasks-shell) .task-table tbody select.status-select { width:auto; min-width:72px; max-width:88px; min-height:28px; padding:.25rem 1.25rem .25rem .4rem; border-radius:8px; font-size:.6rem; }
+    }
+    @media (max-width:720px) {
+      body:has(.auth-main) input:not([type="hidden"]),
+      body:has(.dashboard-shell) input:not([type="hidden"]), body:has(.dashboard-shell) select, body:has(.dashboard-shell) textarea,
+      body:has(.schedule-shell) input:not([type="hidden"]), body:has(.schedule-shell) select, body:has(.schedule-shell) textarea,
+      body:has(.clinical-shell) input:not([type="hidden"]), body:has(.clinical-shell) select, body:has(.clinical-shell) textarea,
+      body:has(.tasks-shell) input:not([type="hidden"]), body:has(.tasks-shell) select, body:has(.tasks-shell) textarea,
+      body:has(.budget-shell) input:not([type="hidden"]), body:has(.budget-shell) select, body:has(.budget-shell) textarea { font-size:16px !important; }
     }
   </style>
 </body>
