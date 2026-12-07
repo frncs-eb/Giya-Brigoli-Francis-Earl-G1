@@ -2,11 +2,46 @@
 {% block title %}{% if is_edit %}Edit clinical case{% elif show_form %}Add clinical case{% else %}Clinical Log{% endif %} | Giya{% endblock %}
 {% block clinical_content %}
 {% if show_form %}
+<style>
+  body:has(.clinical-form-page-card)::before { position:fixed; inset:0; z-index:49; background:#202a3a66; backdrop-filter:blur(3px); content:""; }
+  body:has(.clinical-form-page-card) .clinical-page { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; width:auto; box-sizing:border-box; padding:1rem; overflow:hidden; background:transparent; }
+  .clinical-form-page { display:flex; width:min(100%,560px); max-height:100%; min-height:0; }
+  .clinical-form-page-card { display:flex; width:100%; min-height:0; max-height:100%; box-sizing:border-box; flex-direction:column; overflow-y:auto; overflow-x:hidden; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 22px 60px #1c2b4526; }
+  .clinical-form-page-card .clinical-form { display:grid; min-height:0; flex:1 1 auto; grid-template-columns:minmax(0,1fr); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:#c3cbd6 transparent; }
+  .clinical-form-page-card .clinical-form-actions { position:sticky; bottom:0; z-index:2; display:flex; width:auto; box-sizing:border-box; flex:0 0 auto; justify-content:flex-end; margin:0; padding:.7rem 0 0; border-top:1px solid #edf0f5; background:#fff; }
+  .clinical-form-page-card .clinical-field { width:100%; min-width:0; }
+  .clinical-form-page-card .clinical-gtpalm-scroll { width:100%; min-width:0; overflow:visible; }
+  .clinical-form-page-card .clinical-gtpalm-row { width:100%; min-width:0; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.4rem; }
+  .clinical-form-page-card .clinical-gtpalm-item { min-width:0; }
+  .clinical-form-page-card .clinical-gtpalm-item input:not([type="hidden"]) { width:100%; min-width:0; box-sizing:border-box; padding:.55rem .15rem; }
+  .clinical-form-page-card h1 { font-size:1.15rem; }
+  .clinical-modal-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.45rem; }
+  .clinical-modal-heading h1 { margin:0; }
+  .clinical-modal-close { display:inline-flex; min-height:34px; align-items:center; gap:.35rem; padding:.35rem .65rem; border:1px solid #e3e8f0; border-radius:8px; background:#f7f9fc; color:#536176; font:inherit; font-size:.78rem; text-decoration:none; white-space:nowrap; }
+  .clinical-form-page-card .clinical-form-actions { display:flex; justify-content:flex-end; gap:.55rem; margin-top:.85rem; padding-top:.7rem; border-top:1px solid #edf0f5; }
+  .clinical-form-page-card .clinical-form-actions.has-delete { padding:.7rem 0 0; border:0; border-top:1px solid #edf0f5; border-radius:0; background:transparent; }
+  .clinical-form-page-card .clinical-form-actions .clinical-save { width:auto; min-width:100px; min-height:40px; padding:.55rem .85rem; border:1px solid #dce3eb; border-radius:9px; background:#fff; color:#202b3d; font-size:.78rem; font-weight:700; box-shadow:0 2px 6px #25334a24; }
+  .clinical-form-page-card .clinical-form-actions .clinical-delete { width:auto; min-width:94px; min-height:40px; padding:.55rem .75rem; border:1px solid #f0d5d7; border-radius:9px; background:#fff; color:#a43b45; font-size:.76rem; }
+  .clinical-form-page-card .clinical-form-actions .clinical-delete:hover { border-color:#e7bdc1; background:#fff5f5; color:#96323c; }
+  @media(max-width:520px) {
+    .clinical-form-page-card { padding:1rem; }
+    .clinical-form-page-card h1 { font-size:1rem; }
+    .clinical-form-page-card .clinical-modal-close { min-height:32px; padding:.3rem .55rem; font-size:.7rem; }
+    .clinical-form-page-card .clinical-form-intro { font-size:.72rem; }
+    .clinical-form-page-card .clinical-form { gap:.72rem; }
+    .clinical-form-page-card .clinical-field label { margin-bottom:.3rem; font-size:.7rem; }
+    .clinical-form-page-card .clinical-field input:not([type="hidden"]),.clinical-form-page-card .clinical-field select,.clinical-form-page-card .clinical-select-trigger,.clinical-form-page-card .clinical-datetime-picker .task-datetime-trigger { min-height:40px; font-size:.82rem; }
+    .clinical-form-page-card input[name="patient_initials"],.clinical-form-page-card input[name="hospital_number"],.clinical-form-page-card input[name="hospital"] { font-size:.75rem!important; }
+    .clinical-form-page-card .clinical-field-hint { font-size:.66rem; }
+    .clinical-form-page-card .clinical-form-actions,.clinical-form-page-card .clinical-form-actions.has-delete { align-items:center; justify-content:flex-end; gap:.55rem; margin:0; padding:.7rem 0 0; border:0; border-top:1px solid #edf0f5; border-radius:0; background:#fff; }
+    .clinical-form-page-card .clinical-form-actions .clinical-save,.clinical-form-page-card .clinical-form-actions.has-delete .clinical-save { width:auto; min-width:108px; min-height:40px; padding:.55rem .85rem; font-size:.76rem; }
+    .clinical-form-page-card .clinical-form-actions .clinical-delete-form { flex:0 0 auto; }
+    .clinical-form-page-card .clinical-form-actions .clinical-delete:hover { border-color:#e7bdc1; background:#fff5f5; color:#96323c; }
+  }
+</style>
 <div class="clinical-form-page">
-  <p class="clinical-back"><a href="{% url 'clinical:home' %}"><span aria-hidden="true">←</span> Back to clinical cases</a></p>
   <section class="clinical-panel clinical-form-page-card">
-    <h1>{% if is_edit %}Edit clinical case{% else %}Add clinical case{% endif %}</h1>
-    <p class="clinical-form-intro">{% if is_edit %}Update the hospital, duty, and case details for this entry.{% else %}Record the hospital, duty, and case details for your clinical log.{% endif %}</p>
+    <div class="clinical-modal-heading"><h1>{% if is_edit %}Edit clinical case{% else %}Add clinical case{% endif %}</h1><a class="clinical-modal-close" href="{% url 'clinical:home' %}"><span aria-hidden="true">×</span> Close</a></div>
     <form method="post" class="clinical-form" id="clinical-save-form">
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="clinical-form-errors">{{ form.non_field_errors }}</div>{% endif %}

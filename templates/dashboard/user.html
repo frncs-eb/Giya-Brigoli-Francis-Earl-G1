@@ -168,9 +168,9 @@
 
       <nav class="action-dock" aria-label="Quick actions">
         <span class="dock-label">What would you like to do?</span>
-        <a href="{% url 'schedule:class_create' %}">Add class</a>
+        <a href="{% url 'schedule:calendar' %}?modal=1">Add class</a>
         <a href="{% url 'clinical:home' %}?add=1">Clinical entry</a>
-        <a href="{% url 'tasks:home' %}">New task</a>
+        <a href="{% url 'tasks:home' %}?add=1">New task</a>
         <a href="{% url 'budget:expense_create' %}">Record expense</a>
       </nav>
 
@@ -178,7 +178,7 @@
         <section class="dash-section searchable-block">
           <div class="section-head"><div><h2>Upcoming classes</h2><p>Your next scheduled sessions</p></div><a href="{% url 'schedule:calendar' %}">See schedule →</a></div>
           <div class="dash-list">
-            {% for entry in upcoming_classes %}<div class="dash-list-row"><strong>{{ entry.class_item.subject_name }}{% if entry.class_item.room %} <span>· {{ entry.class_item.room }}</span>{% endif %}</strong><time>{{ entry.date|date:"D, M j" }} · {{ entry.class_item.start_time|time:"g:i A" }}</time></div>{% empty %}<div class="dash-empty">No classes scheduled yet. <a href="{% url 'schedule:class_create' %}">Add a class</a>.</div>{% endfor %}
+            {% for entry in upcoming_classes %}<div class="dash-list-row"><strong>{{ entry.class_item.subject_name }}{% if entry.class_item.room %} <span>· {{ entry.class_item.room }}</span>{% endif %}</strong><time>{{ entry.date|date:"D, M j" }} · {{ entry.class_item.start_time|time:"g:i A" }}</time></div>{% empty %}<div class="dash-empty">No classes scheduled yet. <a href="{% url 'schedule:calendar' %}?modal=1">Add a class</a>.</div>{% endfor %}
           </div>
         </section>
         <section class="dash-section searchable-block">

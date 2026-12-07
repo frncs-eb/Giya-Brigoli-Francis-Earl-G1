@@ -3,9 +3,27 @@
 {% block title %}{{ title }} | Giya{% endblock %}
 
 {% block budget_content %}
+<style>
+  body:has(.budget-expense-form-card)::before { position:fixed; inset:0; z-index:49; background:#202a3a66; backdrop-filter:blur(3px); content:""; }
+  body:has(.budget-expense-form-card) .budget-page { position:fixed; inset:0; z-index:50; display:grid; place-items:center; width:auto; box-sizing:border-box; padding:1rem; overflow:auto; background:transparent; }
+  .budget-expense-form-card { width:min(100%,500px); max-height:calc(100dvh - 2rem); box-sizing:border-box; overflow:auto; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 22px 60px #1c2b4526; }
+  .budget-expense-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.45rem; }
+  .budget-expense-heading h1 { margin:0; font-size:1.15rem; }
+  .budget-expense-close { display:inline-flex; min-height:34px; align-items:center; gap:.35rem; padding:.35rem .65rem; border:1px solid #e3e8f0; border-radius:8px; background:#f7f9fc; color:#536176; font:inherit; font-size:.78rem; text-decoration:none; white-space:nowrap; }
+  .budget-expense-form-card .budget-form-intro { margin:.45rem 0 1.25rem; font-size:.88rem; }
+  .budget-expense-form-card .budget-form-actions { display:flex; align-items:center; justify-content:flex-end; gap:.55rem; width:100%; margin-top:.85rem; padding:.7rem 0 0; border:0; border-top:1px solid #edf0f5; border-radius:0; background:transparent; }
+  .budget-expense-form-card .budget-form-actions .budget-form-cancel,.budget-expense-form-card .budget-form-actions button.submit { display:inline-flex; width:auto; min-width:86px; min-height:40px; align-items:center; justify-content:center; padding:.55rem .85rem; border:1px solid #dce3eb; border-radius:9px; font-size:.78rem; font-weight:700; text-decoration:none; }
+  .budget-expense-form-card .budget-form-actions .budget-form-cancel { border-color:#f0d5d7; background:#fff; color:#a43b45; box-shadow:none; }
+  .budget-expense-form-card .budget-form-actions .budget-form-cancel:hover { border-color:#e7bdc1; background:#fff5f5; color:#96323c; }
+  .budget-expense-form-card .budget-form-actions button.submit { border-color:#dce3eb; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
+  .budget-expense-form-card .budget-form-actions button.submit:hover { border-color:#c3cbd6; background:#f4f6f9; color:#202b3d; }
+  .budget-expense-form-card .budget-form-actions .budget-expense-delete { display:inline-flex; min-width:86px; min-height:40px; align-items:center; justify-content:center; padding:.55rem .85rem; border:1px solid #f0d5d7; border-radius:9px; background:#fff; color:#a43b45; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
+  .budget-expense-form-card .budget-form-actions .budget-expense-delete:hover { border-color:#e7bdc1; background:#fff5f5; color:#96323c; }
+  @media(max-width:560px) { .budget-expense-form-card { padding:1.1rem; } }
+</style>
 <main>
-  <section class="card budget-form-card">
-    <h1>{{ title }}</h1>
+  <section class="card budget-form-card budget-expense-form-card">
+    <div class="budget-expense-heading"><h1>{{ title }}</h1><a class="budget-expense-close" href="{% if expense %}{% url 'budget:allowance_detail' expense.allowance_id %}{% elif return_allowance %}{% url 'budget:allowance_detail' return_allowance %}{% else %}{% url 'budget:home' %}{% endif %}"><span aria-hidden="true">×</span> Close</a></div>
     <p class="budget-form-intro">{% if expense %}Update the details for this expense.{% else %}Add a purchase to keep your allowance up to date.{% endif %}</p>
     <form method="post" class="budget-form budget-expense-form">
       {% csrf_token %}
@@ -38,12 +56,40 @@
         {% endif %}
       {% endfor %}
       <div class="budget-form-actions">
-        <a class="budget-form-cancel" href="{% if expense %}{% url 'budget:allowance_detail' expense.allowance_id %}{% elif return_allowance %}{% url 'budget:allowance_detail' return_allowance %}{% else %}{% url 'budget:home' %}{% endif %}">Cancel</a>
-        <button class="submit" type="submit">Save expense</button>
+        {% if expense %}
+          <button class="submit" type="submit">Save expense</button>
+          <button class="budget-expense-delete" type="button" data-expense-delete-open>Delete expense</button>
+        {% else %}
+          <a class="budget-form-cancel" href="{% if return_allowance %}{% url 'budget:allowance_detail' return_allowance %}{% else %}{% url 'budget:home' %}{% endif %}">Cancel</a>
+          <button class="submit" type="submit">Save expense</button>
+        {% endif %}
       </div>
     </form>
   </section>
 </main>
+
+{% if expense %}
+<dialog class="budget-delete-dialog" aria-labelledby="expense-delete-title" aria-describedby="expense-delete-description">
+  <div class="budget-delete-heading">
+    <span class="budget-delete-icon" aria-hidden="true">!</span>
+    <div><h2 id="expense-delete-title">Delete this expense?</h2><p id="expense-delete-description">This will permanently delete {{ expense.item_name }} ({{ expense.amount|floatformat:2 }}).</p></div>
+  </div>
+  <form method="post" action="{% url 'budget:expense_delete' expense.pk %}">
+    {% csrf_token %}
+    <div class="budget-delete-actions"><button class="budget-delete-cancel" type="button" data-expense-delete-cancel autofocus>Cancel</button><button class="budget-delete-confirm" type="submit">Delete expense</button></div>
+  </form>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.querySelector('.budget-delete-dialog');
+    document.querySelector('[data-expense-delete-open]')?.addEventListener('click', () => dialog.showModal());
+    document.querySelector('[data-expense-delete-cancel]')?.addEventListener('click', () => dialog.close());
+    dialog?.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
+{% endif %}
 
 <dialog class="budget-date-dialog" aria-labelledby="budget-date-dialog-title">
   <div class="budget-date-calendar">
@@ -276,14 +322,31 @@
       render();
     });
 
-    dialog.querySelector('[data-budget-date-prev]').addEventListener('click', () => {
-      displayMonth = new Date(displayMonth.getFullYear(), displayMonth.getMonth() - 1, 1);
+    const shiftMonth = (amount) => {
+      displayMonth = new Date(displayMonth.getFullYear(), displayMonth.getMonth() + amount, 1);
       render();
-    });
-    dialog.querySelector('[data-budget-date-next]').addEventListener('click', () => {
-      displayMonth = new Date(displayMonth.getFullYear(), displayMonth.getMonth() + 1, 1);
-      render();
-    });
+    };
+    dialog.querySelector('[data-budget-date-prev]').addEventListener('click', () => shiftMonth(-1));
+    dialog.querySelector('[data-budget-date-next]').addEventListener('click', () => shiftMonth(1));
+    let calendarTouchStart = null;
+    grid.addEventListener('wheel', (event) => {
+      if (Math.abs(event.deltaY) < 18) return;
+      event.preventDefault();
+      shiftMonth(event.deltaY > 0 ? 1 : -1);
+    }, { passive: false });
+    grid.addEventListener('touchstart', (event) => {
+      const touch = event.changedTouches[0];
+      calendarTouchStart = { x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+    grid.addEventListener('touchend', (event) => {
+      if (!calendarTouchStart) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - calendarTouchStart.x;
+      const dy = touch.clientY - calendarTouchStart.y;
+      calendarTouchStart = null;
+      const distance = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (Math.abs(distance) >= 42) shiftMonth(distance < 0 ? 1 : -1);
+    }, { passive: true });
     dialog.querySelector('[data-budget-date-clear]').addEventListener('click', () => {
       draftDate = '';
       if (dateInput) dateInput.value = '';
