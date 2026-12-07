@@ -9,10 +9,7 @@ class ClinicalLogForm(forms.ModelForm):
         label='Patient full name',
         required=False,
         max_length=150,
-        widget=forms.TextInput(attrs={
-            'placeholder': 'Enter patient full name',
-            'autocomplete': 'off',
-        }),
+        widget=forms.TextInput(attrs={'autocomplete': 'off'}),
     )
     procedure_details = forms.CharField(label='Specify the procedure', required=False, max_length=100)
     role_details = forms.CharField(label='Specify the role', required=False, max_length=80)

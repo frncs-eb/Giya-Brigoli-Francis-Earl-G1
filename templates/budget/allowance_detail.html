@@ -4,7 +4,25 @@
 {% block title %}Allowance details | Giya{% endblock %}
 
 {% block budget_content %}
-<main>
+<style>
+  .budget-page:has(.allowance-detail-page) { width:min(calc(100% - 3rem),1480px); }
+  .allowance-detail-page > .panel { padding:1.75rem; }
+  .allowance-detail-page .budget-back a { min-height:40px; gap:.5rem; padding:.45rem .8rem; border:1px solid #cbd7e8; border-radius:9px; background:#fff; color:#315b9d; font-size:.84rem; font-weight:700; box-shadow:0 2px 6px #25334a18; transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .allowance-detail-page .budget-back a:hover { border-color:#9cb7df; background:#eaf1ff; color:#214d91; box-shadow:0 3px 8px #25334a20; }
+  .allowance-detail-page .budget-back a:focus-visible { outline:3px solid #73809655; outline-offset:3px; }
+  .allowance-detail-page .budget-stats { gap:1rem; }
+  .allowance-detail-page .budget-stats > p { min-height:74px; padding:1rem; font-size:.85rem; }
+  .allowance-detail-page .budget-stats strong { margin-top:.45rem; font-size:1.3rem; }
+  .allowance-detail-page .budget-expenses-panel > .budget-head h2 { font-size:1.65rem; }
+  @media(max-width:720px) {
+    .budget-page:has(.allowance-detail-page) { width:calc(100% - 1.5rem); }
+    .allowance-detail-page > .panel { padding:1rem; }
+    .allowance-detail-page .budget-stats { gap:.55rem; }
+    .allowance-detail-page .budget-stats > p { min-height:0; padding:.6rem; }
+    .allowance-detail-page .budget-stats strong { font-size:clamp(.72rem,3vw,1rem); }
+  }
+</style>
+<main class="allowance-detail-page">
   <p class="budget-back"><a href="{% url 'budget:home' %}"><span aria-hidden="true">←</span> All allowances</a></p>
   <section class="panel">
     <div class="budget-head budget-detail-heading">
@@ -14,7 +32,6 @@
       </div>
       <div class="budget-detail-actions">
         <a class="budget-action-edit" href="{% url 'budget:allowance_edit' allowance.pk %}"><span class="budget-action-full">Edit allowance</span><span class="budget-action-compact">Edit</span></a>
-        <a class="budget-action-delete" href="{% url 'budget:allowance_delete' allowance.pk %}" data-budget-delete-trigger data-confirm-title="Delete allowance?" data-confirm-message="This will permanently delete the {{ allowance.get_period_type_display|lower }} allowance and its expenses." data-confirm-action="Delete allowance">Delete</a>
       </div>
     </div>
     <div class="budget-stats">
@@ -46,7 +63,7 @@
               <td>{{ expense.category.name }}</td>
               <td>{{ expense.amount|money }}</td>
               <td>
-                <span class="budget-expense-actions"><a class="budget-action-edit" href="{% url 'budget:expense_edit' expense.pk %}">Edit</a><a class="budget-action-delete" href="{% url 'budget:expense_delete' expense.pk %}" data-budget-delete-trigger data-confirm-title="Delete expense?" data-confirm-message="Delete {{ expense.item_name }} ({{ expense.amount|money }})?" data-confirm-action="Delete expense">Delete</a></span>
+                <span class="budget-expense-actions"><a class="budget-action-edit" href="{% url 'budget:expense_edit' expense.pk %}">Edit</a></span>
               </td>
             </tr>
           {% empty %}
@@ -57,47 +74,5 @@
     </div>
   </section>
 
-  <dialog class="budget-delete-dialog" aria-labelledby="budget-delete-title" aria-describedby="budget-delete-description">
-    <div class="budget-delete-heading">
-      <span class="budget-delete-icon" aria-hidden="true">!</span>
-      <div>
-        <h2 id="budget-delete-title">Delete this item?</h2>
-        <p id="budget-delete-description">This action cannot be undone.</p>
-      </div>
-    </div>
-    <form method="post" id="budget-delete-form">
-      {% csrf_token %}
-      <div class="budget-delete-actions">
-        <button class="budget-delete-cancel" type="button" data-budget-delete-cancel autofocus>Cancel</button>
-        <button class="budget-delete-confirm" type="submit" data-budget-delete-confirm>Delete</button>
-      </div>
-    </form>
-  </dialog>
 </main>
-<script>
-  (() => {
-    const dialog = document.querySelector('.budget-delete-dialog');
-    const form = document.getElementById('budget-delete-form');
-    if (!dialog || !form) return;
-
-    const title = document.getElementById('budget-delete-title');
-    const description = document.getElementById('budget-delete-description');
-    const confirmButton = dialog.querySelector('[data-budget-delete-confirm]');
-    document.querySelectorAll('[data-budget-delete-trigger]').forEach((trigger) => {
-      trigger.addEventListener('click', (event) => {
-        event.preventDefault();
-        title.textContent = trigger.dataset.confirmTitle;
-        description.textContent = trigger.dataset.confirmMessage;
-        confirmButton.textContent = trigger.dataset.confirmAction;
-        form.action = trigger.href;
-        dialog.showModal();
-      });
-    });
-
-    dialog.querySelector('[data-budget-delete-cancel]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-  })();
-</script>
 {% endblock %}

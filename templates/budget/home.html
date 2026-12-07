@@ -4,10 +4,27 @@
 {% block title %}Budget | Giya{% endblock %}
 
 {% block budget_content %}
-<main>
+<style>
+  .budget-page:has(.budget-home-page) { width:min(calc(100% - 3rem),1480px); }
+  .budget-home-page .budget-list { gap:1.25rem; }
+  .budget-home-page .budget-item { padding:1.8rem; }
+  .budget-home-page .budget-item h2 { font-size:1.4rem; }
+  .budget-home-page .budget-stats { grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
+  .budget-home-page .budget-stats > p { min-height:74px; padding:1rem; font-size:.85rem; }
+  .budget-home-page .budget-stats strong { margin-top:.45rem; font-size:1.3rem; }
+  .budget-home-page .allowance-activity { margin-top:1.5rem; padding-top:1.2rem; }
+  @media(max-width:720px) {
+    .budget-page:has(.budget-home-page) { width:calc(100% - 1.5rem); }
+    .budget-home-page .budget-item { padding:1rem; }
+    .budget-home-page .budget-stats { gap:.55rem; }
+    .budget-home-page .budget-stats > p { min-height:0; padding:.6rem; }
+    .budget-home-page .budget-stats strong { font-size:clamp(.72rem,3vw,1rem); }
+  }
+</style>
+<main class="budget-home-page">
   <div class="budget-head budget-allowances-heading">
     <div class="budget-heading-copy"><h1>Your budget allowances</h1></div>
-    <a class="button-link" href="{% url 'budget:allowance_create' %}">Add allowance</a>
+    <a class="button-link" href="{% url 'budget:allowance_create' %}">Add budget</a>
   </div>
   <section class="budget-list">
     {% for summary in allowance_summaries %}
