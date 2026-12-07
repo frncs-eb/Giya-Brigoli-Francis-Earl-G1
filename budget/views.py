@@ -47,7 +47,7 @@ def home(request):
                 'category',
             ).order_by('-expense_date', '-created_at'),
         })
-    return render(request, 'budget/home.html', {'allowance_summaries': summaries})
+    return render(request, 'budget/home.html', {'allowance_summaries': summaries, 'today': today})
 
 
 @login_required
