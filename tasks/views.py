@@ -142,6 +142,7 @@ def home_context(request, quick_form=None):
     if view not in {"table", "board"}:
         view = "table"
     params = request.GET.copy()
+    params.pop("add", None)
     params["view"] = "table"
     table_url = f"{reverse('tasks:home')}?{params.urlencode()}"
     params["view"] = "board"

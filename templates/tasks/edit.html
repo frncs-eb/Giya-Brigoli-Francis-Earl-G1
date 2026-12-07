@@ -19,24 +19,31 @@
   .tasks-sidebar-bottom { margin-top:auto; }
   .tasks-sidebar-bottom button { width:100%; padding:.65rem .7rem; background:#fff7f6; color:#c34747; font-size:.85rem; text-align:left; }
   .task-edit-content { min-width:0; }
+  body:has(.task-form-card)::before { position:fixed; inset:0; z-index:49; background:#27324570; backdrop-filter:blur(4px); content:""; }
+  .task-edit-content { position:fixed; inset:0; z-index:50; display:grid; place-items:center; box-sizing:border-box; padding:1rem; overflow:hidden; }
   .tasks-topbar { position:sticky; top:0; z-index:10; display:flex; align-items:center; min-height:62px; padding:.65rem clamp(1rem,3vw,2.2rem); background:rgba(255,255,255,.9); border-bottom:1px solid var(--line); backdrop-filter:blur(14px); }
   .tasks-topbar-spacer { flex:1; }
   .tasks-user { color:#292e39; font-size:.78rem; font-weight:650; }
   .tasks-avatar { display:inline-grid; width:32px; height:32px; margin-right:.5rem; place-items:center; vertical-align:middle; border-radius:50%; background:linear-gradient(135deg,#d6e4ff,#f7dce8); color:#3656a2; font-weight:750; }
-  .task-form-page { width:min(100% - 2.4rem,900px); margin:2rem auto 4rem; }
-  .task-form-card { padding:clamp(1.25rem,3vw,2rem); border:1px solid #edf0f5; border-radius:14px; background:#fff; box-shadow:0 8px 25px #34426310; }
-  .task-form-eyebrow { margin:0 0 .45rem; color:#7c8798; font-size:.68rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
-  .task-form-card h1 { margin:0; color:#303644; font-size:1.55rem; letter-spacing:-.035em; }
-  .task-form-intro { margin:.35rem 0 1.3rem; color:#858d9b; font-size:.83rem; }
-  .task-edit-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem 1rem; }
+  .task-form-page { width:min(100%,500px); max-height:100%; min-height:0; margin:0; }
+  .task-form-card { max-height:100%; box-sizing:border-box; overflow-y:auto; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; box-shadow:0 22px 60px #1c2b4526; }
+  .task-edit-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .task-edit-heading h1 { margin:0; color:#303644; font-size:1.08rem; letter-spacing:-.02em; }
+  .task-edit-close { display:inline-flex; min-height:36px; align-items:center; gap:.35rem; padding:.35rem .65rem; border:1px solid #e3e8f0; border-radius:9px; background:#f7f9fc; color:#536176; font-size:.78rem; font-weight:600; text-decoration:none; white-space:nowrap; }
+  .task-edit-close:hover { border-color:#d3dae5; background:#eef1f5; }
+  .task-form-eyebrow { display:none; }
+  .task-form-card h1 { margin:0; color:#303644; font-size:1.08rem; letter-spacing:-.02em; }
+  .task-form-intro { margin:.45rem 0 1.25rem; color:#7b8392; font-size:.88rem; line-height:1.5; }
+  .task-edit-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:.8rem; }
   .edit-field { min-width:0; }
   .task-form-card label { display:block; margin: .85rem 0 .35rem; color:#505968; font-size:.78rem; font-weight:650; }
-  .task-form-card textarea,.task-form-card input,.task-form-card select { width:100%; margin-top:.15rem; padding:.7rem .75rem; border:1px solid #e2e6ee; border-radius:8px; background:#fff; color:#343b49; font:inherit; font-size:.86rem; }
+  .task-form-card textarea,.task-form-card input,.task-form-card select { width:100%; margin-top:.15rem; padding:.7rem .75rem; border:1px solid #e2e6ee; border-radius:8px; background:#fff; color:#343b49; font:inherit; font-size:.76rem; }
   .task-form-card textarea { min-height:108px; resize:vertical; }
   .task-form-card input:focus,.task-form-card select:focus,.task-form-card textarea:focus { outline:2px solid #2864e833; border-color:#8eacef; }
   .task-form-card .task-status-control { position:relative; width:100%; min-width:0; }
   .task-form-card .task-status-native { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
-  .task-form-card .task-status-trigger { display:flex; width:100%; min-height:42px; align-items:center; justify-content:space-between; gap:.55rem; margin-top:.15rem; padding:.6rem .75rem; border:1px solid #d6dce5; border-radius:10px; background:#fff; color:#354052; font:inherit; font-size:.86rem; font-weight:550; text-align:left; cursor:pointer; }
+  .task-form-card .task-status-trigger { display:flex; width:100%; min-height:42px; align-items:center; justify-content:space-between; gap:.55rem; margin-top:.15rem; padding:.6rem .75rem; border:1px solid #d6dce5; border-radius:10px; background:#fff; color:#354052; font:inherit; font-size:.76rem; font-weight:550; text-align:left; cursor:pointer; }
+  .task-form-card .task-datetime-trigger { font-size:.76rem; }
   .task-form-card .task-status-trigger:focus-visible,.task-form-card .task-status-control.is-open .task-status-trigger { border-color:#bfc7d2; outline:0; box-shadow:0 0 0 3px #34405418; }
   .task-status-trigger::after { width:7px; height:7px; flex:0 0 7px; transform:translateY(-2px) rotate(45deg); border-right:1.6px solid #576373; border-bottom:1.6px solid #576373; content:""; }
   .task-status-trigger.status-not-started { border-color:#d6dce5; background:#f1f3f6; color:#465162; }
@@ -49,23 +56,38 @@
   .task-status-option[aria-selected="true"] { background:#e9edf2; color:#263244; font-weight:700; }
   .task-status-option[data-status="IN_PROGRESS"][aria-selected="true"] { background:#fbf5e7; color:#715a24; }
   .task-status-option[data-status="DONE"][aria-selected="true"] { background:#e8f3ec; color:#285b40; }
-  .task-form-actions { display:grid; width:min(100%,260px); grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:.1rem; box-sizing:border-box; margin:1.35rem auto 0; padding:.25rem; border:1px solid #d6dbe3; border-radius:12px; background:#e8ebf0; }
-  .task-form-actions button,.task-form-actions a { display:inline-flex; width:100%; min-width:0; min-height:40px; box-sizing:border-box; align-items:center; justify-content:center; padding:.35rem .45rem; border:1px solid transparent; border-radius:9px; font-size:.78rem; font-weight:700; text-decoration:none; white-space:nowrap; }
+  .task-form-actions { position:sticky; bottom:0; display:flex; width:100%; align-items:center; justify-content:flex-end; gap:.55rem; box-sizing:border-box; margin:.35rem 0 0; padding:.7rem 0 0; border:0; border-top:1px solid #edf0f5; border-radius:0; background:#fff; }
+  .task-form-actions button,.task-form-actions a { display:inline-flex; width:auto; min-width:100px; min-height:40px; box-sizing:border-box; align-items:center; justify-content:center; padding:.55rem .85rem; border:1px solid #dce3eb; border-radius:9px; font-size:.78rem; font-weight:700; text-decoration:none; white-space:nowrap; }
   .task-form-actions button { background:transparent; color:#465162; box-shadow:none; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
   .task-form-actions button:hover { background:#dce1e8; color:#303744; }
+  .task-form-card .task-form-actions button { min-width:100px; border:1px solid #d5dbe4; border-radius:9px; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; cursor:pointer; }
+  .task-form-card .task-form-actions button { min-height:40px; padding:.55rem .85rem; border-color:#dce3eb; font-size:.78rem; font-weight:700; }
+  .task-form-card .task-form-actions button:hover { border-color:#c3cbd6; background:#f4f6f9; color:#202b3d; box-shadow:0 3px 8px #25334a20; }
+  .task-form-card .task-form-actions .task-delete-trigger { border-color:#f0d5d7; background:#fff; color:#a43b45; box-shadow:none; }
+  .task-form-card .task-form-actions .task-delete-trigger:hover { border-color:#e7bdc1; background:#fff5f5; color:#96323c; }
+  .task-edit-delete-dialog { width:min(440px,calc(100vw - 2rem)); box-sizing:border-box; padding:1.25rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 22px 60px #1c2b4526; }
+  .task-edit-delete-dialog::backdrop { background:#27324570; backdrop-filter:blur(4px); }
+  .task-edit-delete-dialog h2 { margin:0 0 .4rem; font-size:1rem; }
+  .task-edit-delete-dialog p { margin:0; color:#7b8392; font-size:.82rem; line-height:1.45; }
+  .task-edit-delete-actions { display:flex; justify-content:flex-end; gap:.5rem; margin-top:1.2rem; }
+  .task-edit-delete-actions button { min-height:40px; padding:.55rem .85rem; border:1px solid #dce3eb; border-radius:9px; background:#fff; color:#465162; font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
+  .task-edit-delete-actions .task-edit-delete-confirm { border-color:#f0d5d7; color:#a43b45; }
   .task-form-actions a { border-color:#d5dbe4; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; }
   .task-form-actions a:hover { border-color:#c3cbd6; background:#fff; color:#303744; box-shadow:0 3px 8px #25334a20; }
   @media(max-width:980px) { .task-edit-shell { grid-template-columns:180px minmax(0,1fr); } }
   @media(max-width:720px) { .task-edit-shell { grid-template-columns:1fr; } .tasks-sidebar { position:static; height:auto; display:grid; grid-template-columns:1fr; gap:.5rem; padding:.7rem .8rem; border-right:0; border-bottom:1px solid var(--line); } .tasks-sidebar > .tasks-nav-wrap { display:none; } .tasks-sidebar .tasks-nav-wrap.mobile { display:block; } .tasks-sidebar .tasks-nav-wrap.mobile .tasks-nav { display:flex; overflow-x:auto; } .tasks-sidebar .tasks-nav-wrap.mobile .tasks-nav a { flex:0 0 auto; } .tasks-sidebar-bottom { display:none; } .tasks-topbar { position:static; } }
-  @media(max-width:560px) { .task-form-page { width:calc(100% - 1.2rem); margin:1rem auto 2rem; } .task-edit-fields { grid-template-columns:1fr; } .task-form-intro { max-width:100%; overflow:hidden; font-size:.56rem; line-height:1.2; text-overflow:ellipsis; white-space:nowrap; } }
+  @media(max-width:560px) { .task-form-card { padding:1.2rem; } .task-edit-fields { grid-template-columns:1fr; } }
+  @media(max-width:720px) {
+    body:has(.task-edit-content) .task-form-card input:not([type="hidden"]),body:has(.task-edit-content) .task-form-card textarea,body:has(.task-edit-content) .task-form-card select { font-size:.75rem!important; }
+    body:has(.task-edit-content) .task-form-card .task-course-input-wrap input,body:has(.task-edit-content) .task-form-card .task-status-trigger,body:has(.task-edit-content) .task-form-card .task-datetime-trigger { font-size:.75rem!important; }
+  }
 </style>
 
 <div class="task-edit-content">
     <div class="task-form-page">
       <section class="task-form-card">
-        <p class="task-form-eyebrow">Task details</p>
-        <h1>Edit task</h1>
-        <p class="task-form-intro">Update the activity information and save your changes.</p>
+        <div class="task-edit-heading"><h1>Edit task</h1><a class="task-edit-close" href="{% url 'tasks:home' %}"><span aria-hidden="true">×</span> Close</a></div>
+        <p class="task-form-intro">Update the course, activity, deadline, and status for this task.</p>
         <form method="post" novalidate data-task-validation>
           {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
           {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
@@ -87,11 +109,28 @@
               </div>
             {% endfor %}
           </div>
-          <div class="task-form-actions"><a href="{% url 'tasks:home' %}">Cancel</a><button type="submit">Save changes</button></div>
+          <div class="task-form-actions"><button type="submit">Save task</button><button class="task-delete-trigger" type="button" data-task-edit-delete-open>Delete task</button></div>
         </form>
       </section>
     </div>
 </div>
+<dialog class="task-edit-delete-dialog" aria-labelledby="task-edit-delete-title" aria-describedby="task-edit-delete-description">
+  <h2 id="task-edit-delete-title">Delete this task?</h2>
+  <p id="task-edit-delete-description">This action cannot be undone.</p>
+  <form method="post" action="{% url 'tasks:delete' task.pk %}" class="task-edit-delete-actions">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    <button type="button" data-task-edit-delete-cancel>Cancel</button><button class="task-edit-delete-confirm" type="submit">Delete task</button>
+  </form>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.querySelector('.task-edit-delete-dialog');
+    if (!dialog) return;
+    document.querySelector('[data-task-edit-delete-open]')?.addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('[data-task-edit-delete-cancel]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  })();
+</script>
 <script>
   (() => {
     const select = document.querySelector('.task-form-card select[name="status"]');

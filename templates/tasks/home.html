@@ -22,7 +22,7 @@
   .tasks-topbar-spacer { flex:1; }
   .tasks-user { color:var(--ink); font-size:.78rem; font-weight:650; }
   .tasks-avatar { display:inline-grid; width:32px; height:32px; margin-right:.5rem; place-items:center; vertical-align:middle; border-radius:50%; background:linear-gradient(135deg,#d6e4ff,#f7dce8); color:#3656a2; font-weight:750; }
-  .tasks-page { width:min(100% - 2.4rem,1230px); margin:1.35rem auto 3rem; }
+  .tasks-page { width:calc(100% - 2rem); max-width:none; margin:1.35rem auto 3rem; }
   .tasks-page h1,.tasks-page h2 { color:#303644; letter-spacing:-.025em; }
   .tasks-page h1 { margin:.1rem 0 .35rem; font-size:1.65rem; }
   .tasks-page p.muted,.tasks-page .muted { color:#858d9b; }
@@ -33,8 +33,8 @@
   .view-switch { width:clamp(112px,35vw,180px); height:44px; flex:0 1 auto; }
   .view-switch a { height:36px; padding:.3rem .45rem; font-size:clamp(.64rem,2vw,.82rem); }
   .tasks-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; margin:1rem 0; }
-  .tasks-summary article { padding:.9rem 1rem; border:1px solid #edf0f5; border-radius:10px; background:linear-gradient(145deg,#fff,#fbfcff); color:#89919f; font-size:.72rem; font-weight:650; }
-  .tasks-summary strong { display:block; margin-top:.25rem; color:#303644; font-size:1.5rem; }
+  .tasks-summary article { min-height:88px; box-sizing:border-box; padding:1.1rem 1.25rem; border:1px solid #edf0f5; border-radius:10px; background:linear-gradient(145deg,#fff,#fbfcff); color:#89919f; font-size:.78rem; font-weight:650; }
+  .tasks-summary strong { display:block; margin-top:.3rem; color:#303644; font-size:1.7rem; }
   .tasks-toolbar, .quick-add, .task-group { padding:1rem; border:1px solid #edf0f5; border-radius:13px; background:rgba(255,255,255,.96); box-shadow:0 4px 16px #34426308; }
   .tasks-toolbar { justify-content: flex-start; margin-bottom: .75rem; }
   .tasks-toolbar form { display: flex; align-items: end; gap: .65rem; flex-wrap: wrap; width: 100%; }
@@ -56,6 +56,33 @@
   .group-toggle { display: flex; align-items: center; gap: .45rem; padding: .55rem 0; }
   .group-toggle input { width: auto; min-width: 0; }
   .quick-add { margin-bottom:1rem; }
+  .tasks-heading-actions { display:flex; flex:0 0 auto; align-items:center; gap:.55rem; }
+  .tasks-add-trigger { display:inline-flex; min-width:100px; height:42px; align-items:center; justify-content:center; margin:0; padding:.4rem .9rem; border:1px solid #e5e8ee; border-radius:9px; background:#fff; color:#25334b; font:inherit; font-size:.82rem; font-weight:650; box-shadow:0 2px 5px #27354a1c; cursor:pointer; transition:background-color .15s,border-color .15s,box-shadow .15s; }
+  .tasks-add-trigger:hover { border-color:#d5dbe4; background:#f8f9fb; box-shadow:0 3px 7px #27354a20; }
+  .tasks-add-trigger:focus-visible { outline:3px solid #2864e855; outline-offset:2px; }
+  .task-create-dialog { width:min(500px,calc(100vw - 2rem)); max-height:calc(100dvh - 2rem); overflow:auto; box-sizing:border-box; padding:1.35rem; border:1px solid #e2e8f1; border-radius:18px; background:#fff; color:#303644; box-shadow:0 22px 60px #1c2b4526; }
+  .task-create-dialog::backdrop { background:#27324570; backdrop-filter:blur(4px); }
+  .task-create-dialog .quick-add { margin:0; padding:0; border:0; box-shadow:none; }
+  .task-create-dialog .quick-add-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .task-create-dialog .quick-add-heading h2 { margin:0; color:#303644; font-size:1.08rem; letter-spacing:-.02em; }
+  .task-create-dialog .quick-add-close { display:inline-flex; min-height:36px; align-items:center; gap:.35rem; padding:.35rem .65rem; border:1px solid #e3e8f0; border-radius:9px; background:#f7f9fc; color:#536176; font:inherit; font-size:.78rem; font-weight:600; cursor:pointer; transition:background-color .15s,border-color .15s; }
+  .task-create-dialog .quick-add-close:hover { border-color:#d3dae5; background:#eef1f5; }
+  .task-create-dialog .quick-add-intro { margin:.45rem 0 1.25rem; color:#7b8392; font-size:.88rem; line-height:1.5; }
+  .task-create-dialog .quick-add form { padding:0; }
+  .task-create-dialog .quick-add-fields { grid-template-columns:minmax(0,1fr); gap:.8rem; padding-top:0; }
+  .task-create-dialog .quick-add-fields > div { width:100%; }
+  .task-create-dialog .quick-add-fields > div > .form-errors,.task-create-dialog .quick-add-fields > div > .task-client-error { position:static; display:block; width:auto; min-height:1em; margin:.25rem 0 0; font-size:.7rem; line-height:1.25; }
+  .task-create-dialog .quick-add-fields > div > .task-client-error[hidden] { display:block!important; min-height:1em; visibility:hidden; }
+  .task-create-dialog .quick-add-fields > div > .task-client-error:not([hidden]) { visibility:visible; }
+  .task-create-dialog .quick-add-fields label { margin-bottom:.4rem; color:#414958; font-size:.82rem; font-weight:650; }
+  .task-create-dialog .quick-add-fields input:not(.task-deadline-value),.task-create-dialog .quick-add-fields .task-course-input-wrap input { height:46px; box-sizing:border-box; border-color:#dce3ef; border-radius:9px; }
+  .task-create-dialog .quick-add-fields input:focus,.task-create-dialog .quick-add-fields textarea:focus { outline:0; border-color:#8eacef; box-shadow:0 0 0 3px #2864e81c; }
+  .task-create-dialog .quick-add-fields .task-datetime-trigger { min-height:46px; border-radius:9px; }
+  .task-create-dialog .quick-add-actions { display:flex; grid-column:1/-1; justify-content:flex-end; margin-top:.35rem; padding-top:.7rem; border-top:1px solid #edf0f5; }
+  .task-create-dialog .quick-add-actions button { min-width:100px; min-height:40px; padding:.55rem 1rem; border:1px solid #d5dbe4; border-radius:9px; background:#fff; color:#202b3d; font-weight:700; box-shadow:0 2px 6px #25334a24; cursor:pointer; }
+  .task-create-dialog .quick-add-actions button:hover { border-color:#c3cbd6; background:#f4f6f9; }
+  .task-create-dialog .quick-add-fields > button:hover { border-color:#c3cbd6; background:#f4f6f9; }
+  .task-create-dialog :focus-visible { outline-color:#7487a3; outline-offset:2px; }
   .quick-add h2 { margin:0 0 .8rem; font-size:.95rem; }
   .quick-add-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) 100px; align-items: end; gap: .75rem; }
   .quick-add-fields > div { position:relative; min-width:0; }
@@ -74,8 +101,8 @@
   .task-table-wrap { overflow-x:auto; border:1px solid #edf0f5; border-radius:12px; background:#fff; }
   .task-table { width:100%; min-width:0; table-layout:fixed; }
   .task-table th { background:#f8f9fc; color:#8b93a0; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; }
-  .task-table th,.task-table td { padding:.68rem .65rem; border-color:#edf0f5; }
-  .task-table td { color:#505968; font-size:.78rem; }
+  .task-table th,.task-table td { padding:.9rem .85rem; border-color:#edf0f5; }
+  .task-table td { color:#505968; font-size:.84rem; }
   .task-table td { vertical-align: middle; }
   .task-table .activity-done { text-decoration: line-through; color: #718078; }
   .task-course { display: inline-block; padding: .3rem .6rem; border-radius: 999px; background: hsl(var(--course-hue) 60% 90%); color: hsl(var(--course-hue) 35% 28%); font-size: .85rem; font-weight: 700; }
@@ -155,6 +182,10 @@
   .board-column.drag-over { outline:2px dashed #2864e8; outline-offset:-4px; }
   .tasks-shell button,.tasks-shell .button-link { border-radius:8px; background:#2864e8; }
   .tasks-shell button:hover,.tasks-shell .button-link:hover { background:#1e54cb; }
+  body:has(.tasks-shell) .tasks-page .tasks-heading-actions .tasks-add-trigger { min-height:42px; height:42px; border:1px solid #e5e8ee; border-radius:9px; background:#fff; color:#25334b; font-size:.82rem; font-weight:650; box-shadow:0 2px 5px #27354a1c; }
+  body:has(.tasks-shell) .tasks-page .tasks-heading-actions .tasks-add-trigger:hover { border-color:#d5dbe4; background:#f8f9fb; color:#25334b; box-shadow:0 3px 7px #27354a20; }
+  body:has(.tasks-shell) .task-create-dialog .quick-add-actions button { min-width:100px; min-height:40px; padding:.55rem .85rem; border:1px solid #dce3eb; border-radius:9px; background:#fff; color:#202b3d; font-size:.78rem; font-weight:700; box-shadow:0 2px 6px #25334a24; }
+  body:has(.tasks-shell) .task-create-dialog .quick-add-actions button:hover { border-color:#c3cbd6; background:#f4f6f9; color:#202b3d; }
   .tasks-shell .task-status-trigger { border:1px solid #d6dce5; border-radius:10px; background:#fff; color:#354052; box-shadow:none; }
   .tasks-shell .task-status-trigger:hover,.tasks-shell .task-status-control.is-open .task-status-trigger { border-color:#bfc7d2; background:#fafbfc; color:#354052; }
   .tasks-shell .task-status-trigger.status-not-started { border-color:#d6dce5; background:#f1f3f6; color:#465162; }
@@ -182,6 +213,9 @@
   .tasks-shell .app-notification-heading button,.tasks-shell .app-notification-tabs button { width:auto; min-width:0; padding:.42rem .75rem; border:0; border-radius:999px; background:transparent; color:#647084; font-size:.78rem; }
   .tasks-shell .app-notification-heading button { padding:.35rem .5rem; color:#2864e8; }
   .tasks-shell .app-notification-heading button:hover,.tasks-shell .app-notification-tabs button:hover { background:#eef3ff; }
+  body:has(.tasks-shell) .tasks-page .task-row-actions { gap:0; padding:0; border:0; border-radius:0; background:transparent; }
+  body:has(.tasks-shell) .tasks-page .task-row-actions .task-action-link { width:142px; min-width:142px; min-height:42px; box-sizing:border-box; justify-content:center; padding:.5rem .9rem; border:1px solid #cfd6e0; border-radius:9px; background:#fff; color:#202b3d; font-size:.82rem; font-weight:700; box-shadow:0 2px 6px #25334a24; }
+  body:has(.tasks-shell) .tasks-page .task-row-actions .task-action-link:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; box-shadow:0 3px 8px #25334a20; }
   .tasks-shell .app-notification-tabs button.active { background:#eaf0ff; color:#2864e8; }
   .tasks-shell .task-actions a,.tasks-shell .task-card-actions a { font-size:.78rem; }
   .tasks-shell .empty-state { border:1px dashed #d8deea; border-radius:13px; background:#fff; }
@@ -213,9 +247,11 @@
     body:has(.tasks-shell) .tasks-summary strong { margin-top:.22rem; font-size:1.05rem; line-height:1.1; }
   }
   @media(max-width:520px) { body:has(.tasks-shell) .task-list-header { display:flex; flex-direction:row !important; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:.35rem; margin:.9rem 0 .55rem; } body:has(.tasks-shell) .task-list-header h2 { font-size:clamp(.72rem,3.5vw,.9rem); } body:has(.tasks-shell) .task-count-pill { flex:0 0 auto; padding:.22rem .4rem; font-size:clamp(.55rem,2.5vw,.65rem); } }
-  @media(max-width:360px) { .tasks-heading { gap:.25rem; } .tasks-heading h1 { font-size:.84rem; } .view-switch { width:90px; height:38px; } .view-switch a { height:30px; padding:.25rem .3rem; font-size:.62rem; } }
-  @media(max-width:240px) { .tasks-heading h1 { font-size:.72rem; } .view-switch { width:78px; height:34px; } .view-switch a { height:26px; font-size:.58rem; } }
   @media (max-width: 480px) { .quick-add-fields { grid-template-columns: 1fr; } .quick-add-fields > button { justify-self:end; } }
+  @media(max-width:560px) { .tasks-heading { flex-wrap:nowrap; gap:clamp(.2rem,1.2vw,.45rem); } .tasks-heading h1 { font-size:clamp(.78rem,3.5vw,1rem); } .tasks-heading-actions { margin-left:auto; gap:clamp(.25rem,1vw,.45rem); } .tasks-heading-actions .tasks-add-trigger { min-width:54px; width:auto; height:26px; min-height:26px; padding:.1rem .25rem; font-size:clamp(.52rem,1.9vw,.58rem); } .tasks-heading-actions .view-switch { width:clamp(92px,31vw,132px); height:40px; } .tasks-heading-actions .view-switch a { height:32px; padding:.25rem .35rem; font-size:clamp(.6rem,2.2vw,.7rem); } }
+  @media(max-width:360px) { .tasks-heading { gap:.2rem; } .tasks-heading h1 { font-size:clamp(.68rem,3.1vw,.78rem); } .tasks-heading-actions { gap:.25rem; } .tasks-heading-actions .tasks-add-trigger { min-width:50px; height:24px; min-height:24px; padding:.08rem .18rem; font-size:.5rem; } .tasks-heading-actions .view-switch { width:clamp(76px,28vw,100px); height:38px; } .tasks-heading-actions .view-switch a { height:30px; padding:.25rem .3rem; font-size:.62rem; } }
+  @media(max-width:240px) { .tasks-heading h1 { font-size:.65rem; } .tasks-heading-actions { gap:.15rem; } .tasks-heading-actions .tasks-add-trigger { min-width:46px; height:22px; min-height:22px; padding:.05rem .1rem; font-size:.46rem; } .tasks-heading-actions .view-switch { width:72px; height:34px; } .tasks-heading-actions .view-switch a { height:26px; font-size:.56rem; } }
+  @media(max-width:720px) { body:has(.task-create-dialog) .task-create-dialog input:not([type="hidden"]),body:has(.task-create-dialog) .task-create-dialog textarea,body:has(.task-create-dialog) .task-create-dialog select,body:has(.task-create-dialog) .task-create-dialog .task-datetime-trigger { font-size:.75rem!important; } }
   @media(max-width:720px) {
     body:has(.tasks-shell) .task-table .task-actions-cell { display:flex; width:100%; justify-content:flex-end; }
     body:has(.tasks-shell) .task-table .task-row-actions { position:static !important; display:flex; width:max-content; max-width:100%; align-items:center; gap:.1rem; padding:2px; transform:none !important; border:1px solid #d6dbe3; border-radius:12px; background:#e8ebf0; }
@@ -285,14 +321,28 @@
     .tasks-content .task-card-actions { gap:.4rem; padding-top:.55rem; }
     .tasks-content .task-card-actions .task-move-select { min-height:34px; padding:.4rem 1.6rem .4rem .6rem; font-size:.7rem; }
   }
+  body:has(.tasks-shell) .tasks-page .task-row-actions { position:static; display:inline-flex; width:auto; max-width:100%; align-items:center; justify-content:center; gap:0; padding:0; transform:none; border:0; border-radius:0; background:transparent; }
+  body:has(.tasks-shell) .tasks-page .task-row-actions .task-action-link { display:inline-flex; width:142px; min-width:142px; min-height:42px; box-sizing:border-box; align-items:center; justify-content:center; padding:.5rem .9rem; border:1px solid #cfd6e0; border-radius:9px; background:#fff; color:#202b3d; font-size:.82rem; font-weight:700; line-height:1.2; text-decoration:none; box-shadow:0 2px 6px #25334a24; }
+  body:has(.tasks-shell) .tasks-page .task-row-actions .task-action-link:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; box-shadow:0 3px 8px #25334a20; }
+  body:has(.tasks-shell) .tasks-page .task-table .task-row-actions { width:100%; box-sizing:border-box; }
+  body:has(.tasks-shell) .tasks-page .task-table .task-row-actions .task-action-link { width:100%; min-width:0; max-width:142px; }
+  @container (max-width:760px) {
+    .tasks-content .task-card-actions .task-row-actions { width:auto; flex:0 0 100px; }
+    body:has(.tasks-shell) .tasks-page .task-card-actions .task-row-actions .task-action-link { width:100px; min-width:100px; max-width:100px; min-height:34px; padding:.35rem .6rem; font-size:.72rem; }
+    .tasks-content .task-card-actions form { min-width:0; flex:0 1 150px; margin-left:auto; }
+    .tasks-content .task-card-actions .task-move-select { width:100%; min-width:0; min-height:36px; padding:.4rem 1.5rem .4rem .6rem; font-size:.72rem; }
+  }
 </style>
 
 <div class="tasks-page">
   <div class="tasks-heading">
     <div><h1>Task Tracker</h1></div>
-    <div class="view-switch" aria-label="Task view">
-      <a class="{% if view == 'table' %}active{% endif %}" href="{{ table_url }}">Table</a>
-      <a class="{% if view == 'board' %}active{% endif %}" href="{{ board_url }}">Board</a>
+    <div class="tasks-heading-actions">
+      <button type="button" class="tasks-add-trigger" data-task-create-open>Add task</button>
+      <div class="view-switch" aria-label="Task view">
+        <a class="{% if view == 'table' %}active{% endif %}" href="{{ table_url }}">Table</a>
+        <a class="{% if view == 'board' %}active{% endif %}" href="{{ board_url }}">Board</a>
+      </div>
     </div>
   </div>
 
@@ -302,21 +352,24 @@
     <article><span class="task-count-label">Overdue</span><strong class="{% if summary.overdue %}over-budget{% endif %}">{{ summary.overdue|default:0 }}</strong></article>
   </section>
 
-  {% if view == "table" %}
+  <dialog class="task-create-dialog" aria-labelledby="task-create-title">
     <section class="quick-add">
-      <h2>Add a task</h2>
+      <div class="quick-add-heading"><h2 id="task-create-title">New task</h2><button type="button" class="quick-add-close" data-task-create-close><span aria-hidden="true">×</span> Close</button></div>
+      <p class="quick-add-intro">Add the course, activity, and deadline for this task.</p>
       <form method="post" action="{% url 'tasks:create' %}?{{ request.GET.urlencode }}" novalidate data-task-validation>
-        {% csrf_token %}<input type="hidden" name="next" value="{{ current_url }}">
+        {% csrf_token %}<input type="hidden" name="next" value="{% if view == 'board' %}{{ board_url }}{% else %}{{ table_url }}{% endif %}">
         <div class="quick-add-fields">
           <div><label for="id_course">Course</label>{% include "tasks/_course_picker.html" with field=quick_form.course %}{% for error in quick_form.course.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}<p class="task-client-error" data-required-error hidden>Enter a course or subject.</p></div>
           <div><label for="id_title">Activity</label>{{ quick_form.title }}{% for error in quick_form.title.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}<p class="task-client-error" data-required-error hidden>Enter an activity name.</p></div>
           <div class="quick-add-deadline"><label for="id_due_date_trigger">Deadline</label>{% include "tasks/_datetime_picker.html" with datetime_field=quick_form.due_date trigger_id="id_due_date_trigger" panel_id="deadline-picker-panel" modal_picker=True error_text="Please select a deadline." %}{% for error in quick_form.due_date.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}</div>
-          <button type="submit">Add</button>
+          <div class="quick-add-actions"><button type="submit">Save task</button></div>
         </div>
         {% if quick_form.non_field_errors %}<p class="form-errors">{{ quick_form.non_field_errors }}</p>{% endif %}
       </form>
     </section>
+  </dialog>
 
+  {% if view == "table" %}
     <div class="task-list-header"><div><h2>Your tasks</h2></div><span class="task-count-pill">{{ tasks|length }} shown · {{ summary.total|default:0 }} total</span></div>
     {% if not summary.total %}
       <div class="empty-state"><h2>No tasks yet</h2><p class="muted">Add your first activity using the quick-add row.</p></div>
@@ -352,7 +405,6 @@
                     <div class="task-card-actions">
                       <div class="task-row-actions" role="group" aria-label="Actions for {{ task.title }}">
                         <a class="task-action-link" href="{% url 'tasks:edit' task.pk %}?next={{ current_url|urlencode }}">Edit</a>
-                        <a class="task-action-link task-action-delete" href="{% url 'tasks:delete_confirm' task.pk %}?next={{ current_url|urlencode }}" data-task-delete-trigger data-delete-url="{% url 'tasks:delete' task.pk %}" data-delete-next="{{ current_url }}" data-task-title="{{ task.title }}" data-task-course="{{ task.course }}">Delete</a>
                       </div>
                       <form method="post" action="{% url 'tasks:set_status' task.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ current_url }}"><select class="task-move-select" name="status" aria-label="Move {{ task.title }} to another status" onchange="this.form.submit()">{% for target,label in status_columns %}<option value="{{ target }}"{% if target == task.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></form>
                     </div>
@@ -399,23 +451,6 @@
       </script>
     {% endif %}
   {% endif %}
-  <dialog class="task-delete-dialog" aria-labelledby="task-delete-title" aria-describedby="task-delete-description">
-    <div class="task-delete-heading">
-      <span class="task-delete-icon" aria-hidden="true">!</span>
-      <div>
-        <h2 id="task-delete-title">Delete this task?</h2>
-        <p id="task-delete-description">This action cannot be undone.</p>
-      </div>
-    </div>
-    <form method="post" id="task-delete-form">
-      {% csrf_token %}
-      <input type="hidden" name="next" id="task-delete-next">
-      <div class="task-delete-actions">
-        <button class="task-delete-cancel" type="button" data-task-delete-cancel autofocus>Cancel</button>
-        <button class="task-delete-confirm" type="submit" data-task-delete-confirm>Delete task</button>
-      </div>
-    </form>
-  </dialog>
   <script>
     (() => {
       const statusClass = (value) => ({ NOT_STARTED: 'status-not-started', IN_PROGRESS: 'status-in-progress', DONE: 'status-done' }[value] || '');
@@ -535,28 +570,15 @@
   </script>
   <script>
     (() => {
-      const dialog = document.querySelector('.task-delete-dialog');
-      const form = document.getElementById('task-delete-form');
-      if (!dialog || !form) return;
-
-      const title = document.getElementById('task-delete-title');
-      const description = document.getElementById('task-delete-description');
-      const next = document.getElementById('task-delete-next');
-      document.querySelectorAll('[data-task-delete-trigger]').forEach((trigger) => {
-        trigger.addEventListener('click', (event) => {
-          event.preventDefault();
-          title.textContent = 'Delete "' + trigger.dataset.taskTitle + '"?';
-          description.textContent = 'Delete this task for ' + trigger.dataset.taskCourse + '? This action cannot be undone.';
-          form.action = trigger.dataset.deleteUrl;
-          next.value = trigger.dataset.deleteNext;
-          dialog.showModal();
-        });
-      });
-
-      dialog.querySelector('[data-task-delete-cancel]').addEventListener('click', () => dialog.close());
-      dialog.addEventListener('click', (event) => {
-        if (event.target === dialog) dialog.close();
-      });
+      const dialog = document.querySelector('.task-create-dialog');
+      const open = document.querySelector('[data-task-create-open]');
+      if (!dialog || !open) return;
+      const close = dialog.querySelector('[data-task-create-close]');
+      open.addEventListener('click', () => dialog.showModal());
+      close.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && dialog.open) dialog.close(); });
+      if (new URLSearchParams(window.location.search).get('add') === '1') dialog.showModal();
     })();
   </script>
 </div>

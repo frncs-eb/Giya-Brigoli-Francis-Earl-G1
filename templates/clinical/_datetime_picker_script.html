@@ -198,6 +198,28 @@
         renderCalendar();
       });
     });
+    let calendarTouchStart = null;
+    calendarDays.addEventListener("wheel", (event) => {
+      if (Math.abs(event.deltaY) < 18) return;
+      event.preventDefault();
+      visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + (event.deltaY > 0 ? 1 : -1), 1);
+      renderCalendar();
+    }, { passive: false });
+    calendarDays.addEventListener("touchstart", (event) => {
+      const touch = event.changedTouches[0];
+      calendarTouchStart = { x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+    calendarDays.addEventListener("touchend", (event) => {
+      if (!calendarTouchStart) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - calendarTouchStart.x;
+      const dy = touch.clientY - calendarTouchStart.y;
+      calendarTouchStart = null;
+      const distance = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (Math.abs(distance) < 42) return;
+      visibleMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + (distance < 0 ? 1 : -1), 1);
+      renderCalendar();
+    }, { passive: true });
     [hourSelect, minuteSelect, periodSelect].forEach((select) => {
       select.addEventListener("change", updateDraftTime);
     });

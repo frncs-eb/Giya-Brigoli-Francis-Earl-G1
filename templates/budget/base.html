@@ -67,6 +67,10 @@
   .budget-page .budget-detail-actions,.budget-page .budget-expense-actions { display:flex; width:max-content; max-width:100%; align-items:center; gap:.1rem; flex-wrap:wrap; padding:.25rem; border:1px solid #d6dbe3; border-radius:12px; background:#e8ebf0; }
   .budget-page .budget-action-edit,.budget-page .budget-action-delete { display:inline-flex; align-items:center; justify-content:center; padding:.62rem .9rem; border:1px solid transparent; border-radius:8px; font-size:.82rem; font-weight:700; text-decoration:none; }
   .budget-page .budget-detail-heading .budget-detail-actions { flex:0 0 auto; flex-wrap:nowrap; }
+  .budget-page .budget-detail-heading .budget-detail-actions { gap:0; padding:0; border:0; border-radius:0; background:transparent; }
+  .budget-page .budget-detail-heading .budget-detail-actions .budget-action-edit { min-height:50px; padding:.7rem 1.1rem; border:1px solid #cfd6e0; border-radius:10px; background:#fff; color:#202b3d; font-size:.9rem; font-weight:700; box-shadow:0 2px 6px #25334a24; }
+  .budget-page .budget-detail-heading .budget-detail-actions .budget-action-edit:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
+  .budget-page .budget-detail-heading .budget-detail-actions .budget-action-edit:focus-visible { outline:3px solid #73809655; outline-offset:3px; }
   .budget-page .budget-detail-heading .budget-action-edit,.budget-page .budget-detail-heading .budget-action-delete { min-height:34px; padding:.34rem clamp(.35rem,1.5vw,.5rem); font-size:clamp(.62rem,2.6vw,.76rem); white-space:nowrap; }
   .budget-page .budget-action-edit { border-color:#d5dbe4; background:#fff; color:#202b3d; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
   .budget-page .budget-action-edit:hover { border-color:#c9d0db; background:#fff; color:#172438; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
@@ -88,18 +92,21 @@
   .budget-page .budget-expenses-panel { padding:1.5rem; }
   .budget-page .budget-expenses-panel > .budget-head { margin-bottom:.75rem; }
   .budget-page .budget-expenses-panel > .budget-head h2 { margin:0; color:#303644; font-size:1.45rem; letter-spacing:-.025em; }
-  .budget-page .budget-expenses-panel > .budget-head .button-link { display:inline-flex; min-height:50px; align-items:center; justify-content:center; padding:.7rem 1.1rem; border:1px solid #cfd6e0; border-radius:10px; background:#fff; color:#202b3d; font-size:.9rem; font-weight:700; text-decoration:none; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+  .budget-page .budget-expenses-panel > .budget-head .button-link { display:inline-flex; width:142px; box-sizing:border-box; min-height:50px; align-items:center; justify-content:center; padding:.7rem 1.1rem; border:1px solid #cfd6e0; border-radius:10px; background:#fff; color:#202b3d; font-size:.9rem; font-weight:700; text-decoration:none; box-shadow:0 2px 6px #25334a24; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
   .budget-page .budget-expenses-panel > .budget-head .button-link:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
   .budget-page .budget-expenses-panel > .budget-head .button-link:focus-visible { outline:3px solid #73809655; outline-offset:3px; }
-  .budget-page .budget-expense-table-wrap { overflow-x:auto; margin-top:.65rem; }
-  .budget-page .budget-expense-table-wrap th,.budget-page .budget-expense-table-wrap td { padding:.82rem .75rem; }
-  .budget-page .budget-expense-actions { flex-wrap:nowrap; gap:.1rem; padding:.16rem; border-radius:9px; }
-  .budget-page .budget-expense-actions .budget-action-edit,.budget-page .budget-expense-actions .budget-action-delete { min-height:34px; padding:.35rem .55rem; font-size:.76rem; white-space:nowrap; }
-  .budget-page .expense-date-col { width:16%; }
-  .budget-page .expense-item-col { width:29%; }
-  .budget-page .expense-category-col { width:21%; }
-  .budget-page .expense-amount-col { width:17%; }
-  .budget-page .expense-actions-col { width:17%; }
+  .budget-page .budget-expense-table-wrap { width:100%; overflow-x:auto; margin-top:.65rem; }
+  .budget-page .budget-expense-table-wrap table { width:100%; }
+  .budget-page .budget-expense-table-wrap th,.budget-page .budget-expense-table-wrap td { padding:1rem 1.15rem; }
+  .budget-page .budget-expense-table-wrap th { font-size:.74rem; }
+  .budget-page .budget-expense-table-wrap td { font-size:.95rem; }
+  .budget-page .budget-expense-table-wrap th:last-child,.budget-page .budget-expense-table-wrap td:last-child { text-align:center; }
+  .budget-page .budget-expense-table-wrap .budget-expense-actions { display:flex; width:100%; max-width:none; align-items:center; justify-content:center; flex-wrap:nowrap; gap:0; padding:0; border:0; border-radius:0; background:transparent; }
+  .budget-page .budget-expense-table-wrap .budget-expense-actions .budget-action-edit { width:142px; min-width:142px; min-height:42px; box-sizing:border-box; padding:.5rem .9rem; border:1px solid #cfd6e0; border-radius:9px; background:#fff; color:#202b3d; font-size:.82rem; font-weight:700; box-shadow:0 2px 6px #25334a24; white-space:nowrap; transition:transform .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease; }
+  .budget-page .budget-expense-table-wrap .budget-expense-actions .budget-action-edit:hover { border-color:#c3cbd6; background:#e8ebf0; color:#303744; transform:translateY(-1px); box-shadow:0 3px 8px #25334a20; }
+  .budget-page .budget-expense-table-wrap .budget-expense-actions .budget-action-edit:focus-visible { outline:3px solid #73809655; outline-offset:3px; }
+  .budget-page .expense-date-col,.budget-page .expense-item-col,.budget-page .expense-category-col,.budget-page .expense-amount-col { width:calc((100% - 142px)/4); }
+  .budget-page .expense-actions-col { width:142px; }
   .budget-page .budget-form-card { width:min(100%,560px); margin:0 auto; padding:2rem; }
   .budget-page .budget-allowance-form-card { max-width:520px; }
   .budget-page .budget-form-card h1 { margin:0; }
