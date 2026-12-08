@@ -103,9 +103,9 @@
   @media(max-width:720px) {
     body:has(.schedule-shell) .schedule-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin:.7rem 0 .9rem; }
     body:has(.schedule-shell) .schedule-summary article { min-height:82px; gap:.15rem; padding:.6rem .65rem; border:1px solid #e3e9f2; border-radius:11px; background:#fff; box-shadow:0 4px 14px #34426308; }
-    body:has(.schedule-shell) .schedule-summary-label { font-size:.55rem; line-height:1.2; }
-    body:has(.schedule-shell) .schedule-summary article > strong { font-size:.84rem; line-height:1.2; }
-    body:has(.schedule-shell) .schedule-summary article > span:not(.schedule-summary-label), body:has(.schedule-shell) .schedule-summary article > small { font-size:.6rem; line-height:1.25; }
+    body:has(.schedule-shell) .schedule-summary-label { font-size:.5rem; line-height:1.2; letter-spacing:.04em; }
+    body:has(.schedule-shell) .schedule-summary article > strong { font-size:clamp(.66rem,2.6vw,.78rem); line-height:1.15; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; }
+    body:has(.schedule-shell) .schedule-summary article > span:not(.schedule-summary-label), body:has(.schedule-shell) .schedule-summary article > small { font-size:clamp(.5rem,2vw,.58rem); line-height:1.2; overflow-wrap:anywhere; }
     body:has(.schedule-shell) .schedule-summary-next { border-color:#e3e9f2 !important; background:#fff !important; }
     body:has(.schedule-shell) .schedule-summary-next::before { display:none; }
     body:has(.schedule-shell) .schedule-main .toolbar { display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; min-height:0; padding:.55rem; }
