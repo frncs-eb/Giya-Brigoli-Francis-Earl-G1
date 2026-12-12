@@ -33,6 +33,9 @@ class BudgetAllowance(models.Model):
     period_type = models.CharField(max_length=7, choices=BudgetPeriodType.choices)
     start_date = models.DateField()
     end_date = models.DateField()
+    # Retained for compatibility with deployed databases that already have
+    # this required column. It is intentionally not editable in the UI.
+    is_completed = models.BooleanField(default=False, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
